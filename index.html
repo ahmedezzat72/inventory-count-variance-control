@@ -429,7 +429,9 @@ if (typeof document !== "undefined" && document.getElementById("itemsBody")){
       var x = r.value < 0 ? mid - w : mid;
       var valX = r.value < 0 ? mid - w - 8 : mid + w + 8;
       var anchor = r.value < 0 ? "end" : "start";
-      out += '<text x="' + (W - 6) + '" y="' + (y + 14) + '" text-anchor="end" font-size="13" fill="#3b1145" font-weight="600">' + escHtml(r.label) + "</text>";
+      /* RTL text: anchor "start" is the right edge, so the label grows leftwards
+         inside the viewBox instead of being clipped at the right edge. */
+      out += '<text x="' + (W - 14) + '" y="' + (y + 14) + '" text-anchor="start" direction="rtl" font-size="13" fill="#3b1145" font-weight="600">' + escHtml(r.label) + "</text>";
       out += '<rect x="' + x.toFixed(1) + '" y="' + barY + '" width="' + w.toFixed(1) + '" height="17" rx="5" fill="' + r.color + '"><title>' + escHtml(r.label) + ": " + fmt(r.value) + "</title></rect>";
       out += '<text x="' + valX.toFixed(1) + '" y="' + (barY + 14) + '" text-anchor="' + anchor + '" font-size="12.5" fill="#6b5a78" direction="ltr">' + fmt(r.value) + "</text>";
     });
