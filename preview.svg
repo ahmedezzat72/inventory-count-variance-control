@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24082e"/><stop offset=".55" stop-color="#3b1145"/>
+      <stop offset="1" stop-color="#6d28a8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9a227"/><stop offset=".5" stop-color="#f2dd8f"/>
+      <stop offset="1" stop-color="#c9a227"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f0fd"/><stop offset="1" stop-color="#efe2fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect x="48" y="40" width="1104" height="150" rx="24" fill="url(#hero)"/>
+  <rect x="48" y="40" width="1104" height="150" rx="24" fill="none" stroke="#c9a227" stroke-opacity=".6"/>
+  <circle cx="1060" cy="60" r="120" fill="#e8c95a" opacity=".16"/>
+  <text x="1104" y="86" text-anchor="end" font-size="17" font-weight="700" fill="#ffd75e">بيانات تجريبية SAMPLE</text>
+  <text x="1104" y="132" text-anchor="end" font-size="44" font-weight="800" fill="#ffffff">التحكم في فروق جرد المخزون</text>
+  <rect x="984" y="152" width="120" height="4" rx="2" fill="url(#gold)"/>
+  <text x="96" y="86" font-size="30" fill="#e8c95a">◆</text>
+
+  <g font-size="17" fill="#6b5a78">
+    <rect x="48" y="218" width="258" height="112" rx="16" fill="#ffffff" stroke="#e2d4ef"/>
+    <rect x="48" y="218" width="6" height="112" rx="3" fill="url(#gold)"/>
+    <text x="282" y="254" text-anchor="end">أصناف تم عدّها</text>
+    <text x="282" y="302" text-anchor="end" font-size="42" font-weight="800" fill="#24082e">10</text>
+
+    <rect x="330" y="218" width="258" height="112" rx="16" fill="#ffffff" stroke="#e2d4ef"/>
+    <rect x="330" y="218" width="6" height="112" rx="3" fill="url(#gold)"/>
+    <text x="564" y="254" text-anchor="end">إجمالي قيمة الفرق</text>
+    <text x="564" y="302" text-anchor="end" font-size="42" font-weight="800" fill="#b4233a">-4,047</text>
+
+    <rect x="612" y="218" width="258" height="112" rx="16" fill="#ffffff" stroke="#e2d4ef"/>
+    <rect x="612" y="218" width="6" height="112" rx="3" fill="url(#gold)"/>
+    <text x="846" y="254" text-anchor="end">قيمة العجز</text>
+    <text x="846" y="302" text-anchor="end" font-size="42" font-weight="800" fill="#b4233a">-4,342</text>
+
+    <rect x="894" y="218" width="258" height="112" rx="16" fill="#ffffff" stroke="#e2d4ef"/>
+    <rect x="894" y="218" width="6" height="112" rx="3" fill="url(#gold)"/>
+    <text x="1128" y="254" text-anchor="end">تحتاج إعادة عدّ</text>
+    <text x="1128" y="302" text-anchor="end" font-size="42" font-weight="800" fill="#24082e">5</text>
+  </g>
+
+  <rect x="48" y="358" width="680" height="272" rx="16" fill="#ffffff" stroke="#e2d4ef"/>
+  <text x="696" y="396" text-anchor="end" font-size="21" font-weight="700" fill="#3b1145">قيمة الفرق حسب الفئة</text>
+  <line x1="388" y1="416" x2="388" y2="606" stroke="#cbb8e6" stroke-width="2"/>
+  <g font-size="16" fill="#3b1145">
+    <text x="696" y="438" text-anchor="end">مواد غذائية</text>
+    <rect x="88" y="448" width="300" height="20" rx="6" fill="#6d28a8"/>
+    <text x="80" y="464" text-anchor="end" fill="#6b5a78">-3,112</text>
+    <text x="696" y="498" text-anchor="end">مشروبات</text>
+    <rect x="358" y="508" width="30" height="20" rx="6" fill="#6d28a8"/>
+    <text x="350" y="524" text-anchor="end" fill="#6b5a78">-310</text>
+    <text x="696" y="558" text-anchor="end">مستلزمات تشغيل</text>
+    <rect x="345" y="568" width="43" height="20" rx="6" fill="#6d28a8"/>
+    <text x="337" y="584" text-anchor="end" fill="#6b5a78">-445</text>
+  </g>
+
+  <rect x="752" y="358" width="400" height="272" rx="16" fill="#fbf3d9" stroke="#ecd9a0"/>
+  <text x="1120" y="396" text-anchor="end" font-size="21" font-weight="700" fill="#3b1145">العجز مقابل الزيادة</text>
+  <g font-size="17" fill="#3b1145">
+    <text x="1120" y="448" text-anchor="end">العجز</text>
+    <rect x="820" y="460" width="300" height="24" rx="7" fill="#b4233a"/>
+    <text x="1120" y="518" text-anchor="end">-4,342 جنيه</text>
+    <text x="1120" y="556" text-anchor="end">الزيادة</text>
+    <rect x="1092" y="568" width="28" height="24" rx="7" fill="#16794c"/>
+  </g>
+  <text x="600" y="662" text-anchor="middle" font-size="15" fill="#6b5a78">Inventory Count Variance Control — portfolio / learning project · SAMPLE data only</text>
+</svg>

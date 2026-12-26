@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b1145">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>التحكم في فروق جرد المخزون — SAMPLE</title>
+<style>
+  :root{
+    --plum:#3b1145; --violet:#6d28a8; --violet-2:#8b3fc7; --lilac:#f3eafd;
+    --ink:#24162e; --muted:#6b5a78; --line:#e2d4ef; --card:#ffffff;
+    --yellow:#fff7d6; --blue:#e3ecfd; --ok:#16794c; --bad:#b4233a; --warn:#9a6200;
+    --radius:16px; --shadow:0 10px 30px rgba(59,17,69,.13);
+    --gold:#c9a227; --gold-2:#e8c95a; --gold-soft:#fbf3d9; --plum-deep:#24082e;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#f7f0fd 0%,#efe4fb 45%,#fbf8ff 100%);color:var(--ink);line-height:1.6}
+  :focus-visible{outline:3px solid var(--violet-2);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+  header.hero{position:relative;overflow:hidden;background:
+    radial-gradient(560px 240px at 88% -40px,rgba(232,201,90,.38),transparent 65%),
+    radial-gradient(420px 220px at 4% 115%,rgba(139,63,199,.55),transparent 65%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),
+    linear-gradient(135deg,var(--plum-deep),var(--plum) 42%,var(--violet) 78%,var(--violet-2));
+    color:#fff;border:1px solid rgba(201,162,39,.55);border-radius:22px;padding:32px 28px;box-shadow:var(--shadow)}
+  header.hero::after{content:"◆";position:absolute;inset-inline-end:22px;top:14px;color:var(--gold-2);font-size:1.4rem;text-shadow:0 0 18px rgba(232,201,90,.8)}
+  header.hero h1{letter-spacing:.2px}
+  header.hero h1 .gold{background:linear-gradient(90deg,var(--gold-2),#fff2c4,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-rule{width:120px;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--gold),transparent);margin:14px 0 0}
+  .kpi{position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--gold-2),var(--violet))}
+  .charts{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+  .chart-card{background:linear-gradient(180deg,#fff,#fdfaff);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+  .chart-card h3{margin:0 0 4px;color:var(--plum);font-size:1.02rem}
+  .chart-card .sub{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+  .chart-card svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);margin-top:8px}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .insight{background:var(--gold-soft);border:1px solid #ecd9a0;border-radius:14px;padding:14px 16px;min-width:0}
+  .insight .label{color:#7a5c00;font-size:.86rem;font-weight:700}
+  .insight .value{color:var(--plum-deep);font-weight:800;font-size:1.15rem;overflow-wrap:anywhere}
+  @media (max-width:900px){.charts{grid-template-columns:1fr}.insights{grid-template-columns:1fr}}
+  header.hero h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.3}
+  header.hero p{margin:0;color:#ecdffc;max-width:820px}
+  .badge{display:inline-block;background:#ffd75e;color:#4a3200;font-weight:700;font-size:.8rem;padding:2px 12px;border-radius:999px;margin-bottom:10px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--violet);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0}
+  .kpi .label{color:var(--muted);font-size:.9rem}
+  .kpi .value{font-size:clamp(1.25rem,3vw,1.8rem);font-weight:800;color:var(--plum);overflow-wrap:anywhere}
+  .kpi .hint{font-size:.82rem;color:var(--muted)}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+  section.panel h2{margin:0 0 14px;color:var(--plum);font-size:1.2rem}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:.88rem;font-weight:600;color:var(--plum)}
+  input,select{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input[type="number"]{background:var(--yellow)}
+  input:hover,select:hover{border-color:var(--violet-2)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+  button,.btn{font:inherit;font-weight:700;cursor:pointer;border-radius:10px;padding:9px 18px;border:1.5px solid var(--violet);background:var(--violet);color:#fff;text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{background:var(--plum)}
+  button.ghost,.btn.ghost{background:#fff;color:var(--violet)}
+  button.ghost:hover,.btn.ghost:hover{background:var(--lilac)}
+  button.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+  button.danger:hover{background:#fdecef}
+  button.small{padding:4px 12px;font-size:.85rem}
+  .toolbar{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+  .check{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--plum);padding-bottom:10px}
+  .check input{width:auto;accent-color:var(--violet)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+  table{border-collapse:collapse;width:100%;min-width:1080px;font-size:.93rem}
+  caption{text-align:right;padding:10px 12px;font-weight:700;color:var(--plum)}
+  th{background:var(--plum);color:#fff;padding:10px 8px;text-align:right;white-space:nowrap}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+  tbody tr:nth-child(even){background:#faf6ff}
+  tbody tr:hover{background:var(--lilac)}
+  td.num,th.num{text-align:left;direction:ltr}
+  .neg{color:var(--bad);font-weight:700}
+  .surplus{color:var(--ok);font-weight:700}
+  .flag{display:inline-block;padding:1px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+  .flag.yes{background:#fdecef;color:var(--bad);border:1px solid #f3b8c2}
+  .flag.no{background:#e6f5ec;color:var(--ok);border:1px solid #b5dfc6}
+  .actions{display:flex;gap:6px}
+  #status{min-height:1.6em;margin:10px 2px 0;color:var(--violet);font-weight:600}
+  .note{color:var(--muted);font-size:.9rem}
+  footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:22px}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}}
+  @media (max-width:540px){.kpis{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}header.hero{padding:20px 16px}}
+  @media print{
+    body{background:#fff}
+    header.hero{background:#fff;color:#000;box-shadow:none;border:1.5px solid #000}
+    header.hero p{color:#333}
+    .no-print{display:none !important}
+    section.panel,.kpi{box-shadow:none;break-inside:avoid}
+    .table-wrap{overflow:visible}
+    table{min-width:0;font-size:.8rem}
+    th{background:#eee;color:#000}
+  }
+
+/* Responsive QA 2026-12-26: phone / tablet / iPad / laptop / desktop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%;height:auto}
+svg{display:block}
+.wrap,.hero-in,.toolbar-in{width:100%;max-width:min(1280px,100%);margin-inline:auto}
+.wrap{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1{font-size:clamp(1.55rem,4.5vw,2.7rem);line-height:1.25;overflow-wrap:break-word}
+h2,h3,p,li,label,td,th,.kpi,.card,.panel,.box{overflow-wrap:break-word}
+.kpis,.charts,.grid,.grid2,.fields,.costs,.insights,.filters{min-width:0}
+.kpis>* ,.charts>* ,.grid>* ,.grid2>* ,.fields>* ,.costs>* ,.insights>* ,.filters>*{min-width:0}
+.kpi .value,.kpi .v,.kpi .amount,.amount{font-size:clamp(1.15rem,3.2vw,1.8rem);overflow-wrap:anywhere}
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,a.btn,.tabs button{min-height:44px}
+button,.btn{white-space:normal;line-height:1.35}
+input,select,textarea{max-width:100%;min-height:44px}
+nav.tabs,.tabs{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+nav.tabs>* ,.tabs>*{flex:0 0 auto}
+.toolbar,.filters,.actions,.form-actions{max-width:100%}
+.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+table{max-width:none}
+th,td{overflow-wrap:break-word}
+.bar-row,.alloc-row{min-width:0}
+.bar-row>* ,.alloc-row>*{min-width:0}
+.payslip{max-width:100%}
+@media (pointer:coarse),(max-width:900px){input,select,textarea{font-size:max(16px,1rem)!important}button,.btn,.tabs button{min-height:44px}}
+@media (max-width:1024px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.charts,.insights{grid-template-columns:1fr!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{display:flex;flex-wrap:wrap}.toolbar>*{flex:1 1 180px}.toolbar button,.toolbar .btn{flex:0 1 auto}}
+@media (max-width:640px){.wrap{padding-inline:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}.hero-in,.toolbar-in{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.grid,.grid2,.fields,.costs,.filters{grid-template-columns:1fr!important}.grid .wide{grid-column:span 1!important}.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{flex:1 1 100%}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex:1 1 calc(50% - 6px)}nav.tabs,.tabs{flex-wrap:nowrap!important;position:sticky;top:env(safe-area-inset-top);z-index:20}.bar-row{grid-template-columns:minmax(72px,1fr) minmax(60px,1.2fr) minmax(64px,auto)!important;gap:7px}.alloc-row{grid-template-columns:minmax(0,1fr) auto!important}.alloc-track{grid-column:1/-1}.doc{flex-wrap:wrap}.doc select{width:100%!important}header.hero,section.panel,.panel,.card{max-width:100%}}
+@media (max-width:390px){.kpis{grid-template-columns:1fr!important}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex-basis:100%}h1{font-size:clamp(1.35rem,8vw,1.8rem)}.bar-row{grid-template-columns:minmax(64px,1fr) minmax(48px,1fr) minmax(58px,auto)!important;font-size:.82rem}}
+@media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">بيانات تجريبية SAMPLE — ليست بيانات حقيقية</span>
+    <h1>التحكم في <span class="gold">فروق جرد المخزون</span></h1>
+    <p>قارن الكمية الدفترية بالكمية المعدودة فعليًا لكل صنف، واحسب فرق الكمية وقيمته ونسبته،
+       وحدّد تلقائيًا الأصناف التي تحتاج إعادة عدّ حسب حدود قابلة للتعديل. تُحفظ البيانات في متصفحك فقط.</p>
+    <div class="hero-rule" aria-hidden="true"></div>
+  </header>
+
+  <div class="kpis" aria-label="مؤشرات ملخص الجرد">
+    <div class="kpi"><div class="label">أصناف تم عدّها</div><div class="value" id="kpiCount">0</div><div class="hint">عدد الأصناف في القائمة الحالية</div></div>
+    <div class="kpi"><div class="label">إجمالي قيمة الفرق</div><div class="value" id="kpiVariance">0</div><div class="hint">جنيه — موجب زيادة / سالب عجز</div></div>
+    <div class="kpi"><div class="label">قيمة العجز</div><div class="value" id="kpiShortage">0</div><div class="hint">جنيه — مجموع الفروق السالبة فقط</div></div>
+    <div class="kpi"><div class="label">تحتاج إعادة عدّ</div><div class="value" id="kpiRecount">0</div><div class="hint">حسب حدود النسبة والقيمة أدناه</div></div>
+  </div>
+
+  <section class="panel" aria-labelledby="chartsTitle">
+    <h2 id="chartsTitle">لوحة تحليل الفروق</h2>
+    <div class="charts">
+      <div class="chart-card">
+        <h3>قيمة الفرق حسب الفئة</h3>
+        <p class="sub">أعمدة ذهبية للزيادة وبنفسجية داكنة للعجز — بالجنيه</p>
+        <div id="categoryChart" role="img" aria-label="رسم بياني لقيمة فرق الجرد حسب الفئة"></div>
+        <div class="legend"><span><span class="swatch" style="background:#c9a227"></span>زيادة</span><span><span class="swatch" style="background:#6d28a8"></span>عجز</span></div>
+      </div>
+      <div class="chart-card">
+        <h3>العجز مقابل الزيادة</h3>
+        <p class="sub">إجمالي قيم الفروق السالبة والموجبة</p>
+        <div id="balanceChart" role="img" aria-label="رسم بياني يقارن إجمالي العجز بإجمالي الزيادة"></div>
+        <div class="legend"><span><span class="swatch" style="background:#b4233a"></span>عجز</span><span><span class="swatch" style="background:#16794c"></span>زيادة</span></div>
+      </div>
+    </div>
+    <div class="insights">
+      <div class="insight"><div class="label">دقة الجرد (أصناف بلا فرق)</div><div class="value" id="insightAccuracy">—</div></div>
+      <div class="insight"><div class="label">قيمة الزيادة الإجمالية</div><div class="value" id="insightSurplus">—</div></div>
+      <div class="insight"><div class="label">أكبر عجز لصنف واحد</div><div class="value" id="insightWorst">—</div></div>
+    </div>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="thresholdsTitle">
+    <h2 id="thresholdsTitle">حدود إعادة العدّ (قابلة للتعديل)</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="thresholdPct">حد نسبة الفرق المطلق (%)</label>
+        <input type="number" id="thresholdPct" min="0" step="0.1" value="5">
+      </div>
+      <div class="field">
+        <label for="thresholdValue">حد قيمة الفرق المطلق (جنيه)</label>
+        <input type="number" id="thresholdValue" min="0" step="10" value="500">
+      </div>
+    </div>
+    <p class="note">يُعلَّم الصنف «إعادة عدّ» إذا بلغت نسبة فرقه المطلقة حد النسبة <strong>أو</strong> بلغت قيمة فرقه المطلقة حد القيمة.</p>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="formTitle">
+    <h2 id="formTitle">إضافة / تعديل صنف</h2>
+    <form id="itemForm">
+      <div class="grid">
+        <div class="field"><label for="fCode">كود الصنف *</label><input id="fCode" required placeholder="INV-011"></div>
+        <div class="field"><label for="fName">اسم الصنف *</label><input id="fName" required placeholder="اسم الصنف"></div>
+        <div class="field"><label for="fCategory">الفئة</label><input id="fCategory" placeholder="مواد غذائية"></div>
+        <div class="field"><label for="fUnit">الوحدة</label><input id="fUnit" placeholder="كجم / علبة / قطعة"></div>
+        <div class="field"><label for="fLocation">الموقع</label><input id="fLocation" placeholder="المخزن الرئيسي"></div>
+        <div class="field"><label for="fBookQty">الكمية الدفترية *</label><input type="number" id="fBookQty" required min="0" step="any" value="0"></div>
+        <div class="field"><label for="fCountedQty">الكمية المعدودة *</label><input type="number" id="fCountedQty" required min="0" step="any" value="0"></div>
+        <div class="field"><label for="fUnitCost">تكلفة الوحدة (جنيه) *</label><input type="number" id="fUnitCost" required min="0" step="any" value="0"></div>
+      </div>
+      <div class="row">
+        <button type="submit" id="submitBtn">إضافة الصنف</button>
+        <button type="button" class="ghost" id="cancelEditBtn" hidden>إلغاء التعديل</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="tableTitle">
+    <h2 id="tableTitle">نتائج الجرد</h2>
+    <div class="toolbar no-print">
+      <div class="field"><label for="searchInput">بحث (كود / اسم / موقع)</label><input id="searchInput" type="search" placeholder="ابحث هنا…"></div>
+      <div class="field"><label for="categoryFilter">تصفية بالفئة</label><select id="categoryFilter"><option value="">كل الفئات</option></select></div>
+      <label class="check" for="recountOnly"><input type="checkbox" id="recountOnly"> إعادة العدّ فقط</label>
+    </div>
+    <div class="row no-print">
+      <button type="button" class="ghost" id="exportBtn">تصدير CSV</button>
+      <label class="btn ghost" for="importFile">استيراد CSV</label>
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+      <button type="button" class="ghost" id="printBtn">طباعة</button>
+      <button type="button" class="ghost" id="restoreBtn">استعادة بيانات SAMPLE</button>
+      <button type="button" class="danger" id="clearBtn">مسح الكل</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="table-wrap">
+      <table>
+        <caption>فروق الجرد لكل صنف — القيم السالبة عجز والموجبة زيادة</caption>
+        <thead>
+          <tr>
+            <th scope="col">الكود</th><th scope="col">الصنف</th><th scope="col">الفئة</th>
+            <th scope="col">الوحدة</th><th scope="col">الموقع</th>
+            <th scope="col" class="num">دفتري</th><th scope="col" class="num">معدود</th>
+            <th scope="col" class="num">تكلفة الوحدة</th><th scope="col" class="num">فرق الكمية</th>
+            <th scope="col" class="num">قيمة الفرق</th><th scope="col" class="num">نسبة الفرق</th>
+            <th scope="col">إعادة عدّ؟</th><th scope="col" class="no-print">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+    <p class="note">نسبة الفرق = فرق الكمية ÷ الكمية الدفترية. إذا كانت الكمية الدفترية صفرًا تُعرض النسبة 0% حمايةً من القسمة على صفر، ويعتمد قرار إعادة العدّ حينها على قيمة الفرق.</p>
+  </section>
+
+  <footer>مشروع تعلّم وبورتفوليو — بيانات SAMPLE خيالية بالكامل لأغراض العرض والتدريب.</footer>
+</div>
+
+<script>
+"use strict";
+/* ===== Pure calculation logic (also loadable headless for tests) ===== */
+var SAMPLE_ITEMS = [
+  {code:"INV-001",name:"أرز بسمتي (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"المخزن الرئيسي",bookQty:120,countedQty:114,unitCost:68},
+  {code:"INV-002",name:"زيت قلي (SAMPLE)",category:"مواد غذائية",unit:"لتر",location:"المخزن الرئيسي",bookQty:80,countedQty:82,unitCost:95},
+  {code:"INV-003",name:"دجاج مجمد (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"الفريزر",bookQty:200,countedQty:188,unitCost:145},
+  {code:"INV-004",name:"بن قهوة (SAMPLE)",category:"مشروبات",unit:"كجم",location:"البار",bookQty:25,countedQty:24.5,unitCost:620},
+  {code:"INV-005",name:"حليب طازج (SAMPLE)",category:"مشروبات",unit:"لتر",location:"الثلاجة",bookQty:60,countedQty:60,unitCost:42},
+  {code:"INV-006",name:"أكواب ورقية (SAMPLE)",category:"مستلزمات تشغيل",unit:"علبة",location:"المخزن الرئيسي",bookQty:40,countedQty:35,unitCost:110},
+  {code:"INV-007",name:"مناديل ورقية (SAMPLE)",category:"مستلزمات تشغيل",unit:"علبة",location:"المخزن الرئيسي",bookQty:90,countedQty:93,unitCost:35},
+  {code:"INV-008",name:"ورق طباعة A4 (SAMPLE)",category:"أدوات مكتبية",unit:"رزمة",location:"المكتب",bookQty:30,countedQty:29,unitCost:180},
+  {code:"INV-009",name:"سكر أبيض (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"المخزن الرئيسي",bookQty:50,countedQty:47,unitCost:38},
+  {code:"INV-010",name:"جبن موزاريلا (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"الثلاجة",bookQty:45,countedQty:41,unitCost:260}
+];
+var DEFAULT_THRESHOLDS = {pct: 5, value: 500};
+
+function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+
+function calcVariance(item, thresholds){
+  var book = num(item.bookQty), counted = num(item.countedQty), cost = num(item.unitCost);
+  var varianceQty = counted - book;
+  var varianceValue = varianceQty * cost;
+  var variancePct = book === 0 ? 0 : (varianceQty / book) * 100; /* divide-by-zero guard */
+  var pctLimit = Math.abs(num(thresholds && thresholds.pct));
+  var valueLimit = Math.abs(num(thresholds && thresholds.value));
+  var recount = Math.abs(variancePct) >= pctLimit || Math.abs(varianceValue) >= valueLimit;
+  if (varianceQty === 0) recount = false;
+  return {varianceQty:varianceQty, varianceValue:varianceValue, variancePct:variancePct, recount:recount};
+}
+
+function computeKpis(items, thresholds){
+  var totalVariance = 0, shortage = 0, recountCount = 0;
+  (items || []).forEach(function(item){
+    var r = calcVariance(item, thresholds);
+    totalVariance += r.varianceValue;
+    if (r.varianceValue < 0) shortage += r.varianceValue;
+    if (r.recount) recountCount += 1;
+  });
+  return {count:(items || []).length, totalVariance:totalVariance, shortage:shortage, recountCount:recountCount};
+}
+
+function varianceByCategory(items, thresholds){
+  var map = {}, order = [];
+  (items || []).forEach(function(item){
+    var cat = item.category || "بدون فئة";
+    if (!(cat in map)){ map[cat] = 0; order.push(cat); }
+    map[cat] += calcVariance(item, thresholds).varianceValue;
+  });
+  return order.map(function(cat){ return {category:cat, value:map[cat]}; });
+}
+
+function shortageSurplus(items, thresholds){
+  var shortage = 0, surplus = 0, exact = 0, worst = null;
+  (items || []).forEach(function(item){
+    var r = calcVariance(item, thresholds);
+    if (r.varianceValue < 0){
+      shortage += r.varianceValue;
+      if (!worst || r.varianceValue < worst.value) worst = {code:item.code, name:item.name, value:r.varianceValue};
+    } else if (r.varianceValue > 0) surplus += r.varianceValue;
+    if (r.varianceQty === 0) exact += 1;
+  });
+  var total = (items || []).length;
+  return {shortage:shortage, surplus:surplus, exact:exact,
+    accuracyPct: total === 0 ? 0 : (exact / total) * 100, worst:worst};
+}
+
+function toCsv(items){
+  var head = "code,name,category,unit,location,bookQty,countedQty,unitCost";
+  var esc = function(v){ var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+  var lines = (items || []).map(function(it){
+    return [it.code,it.name,it.category,it.unit,it.location,it.bookQty,it.countedQty,it.unitCost].map(esc).join(",");
+  });
+  return head + "\n" + lines.join("\n") + "\n";
+}
+
+function parseCsv(text){
+  var rows = [], row = [], cell = "", inQuotes = false, i, c;
+  var src = String(text || "").replace(/^\uFEFF/, "");
+  for (i = 0; i < src.length; i++){
+    c = src[i];
+    if (inQuotes){
+      if (c === '"' && src[i+1] === '"'){ cell += '"'; i++; }
+      else if (c === '"'){ inQuotes = false; }
+      else cell += c;
+    } else if (c === '"'){ inQuotes = true; }
+    else if (c === ","){ row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r"){
+      if (c === "\r" && src[i+1] === "\n") i++;
+      row.push(cell); cell = ""; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  rows = rows.filter(function(r){ return r.some(function(x){ return String(x).trim() !== ""; }); });
+  if (!rows.length) return [];
+  var header = rows[0].map(function(h){ return String(h).trim(); });
+  var idx = {}; header.forEach(function(h, j){ idx[h] = j; });
+  var required = ["code","name","bookQty","countedQty","unitCost"];
+  for (i = 0; i < required.length; i++) if (!(required[i] in idx)) throw new Error("missing column: " + required[i]);
+  return rows.slice(1).map(function(r){
+    return {
+      code: String(r[idx.code] || "").trim(),
+      name: String(r[idx.name] || "").trim(),
+      category: idx.category != null ? String(r[idx.category] || "").trim() : "",
+      unit: idx.unit != null ? String(r[idx.unit] || "").trim() : "",
+      location: idx.location != null ? String(r[idx.location] || "").trim() : "",
+      bookQty: num(r[idx.bookQty]), countedQty: num(r[idx.countedQty]), unitCost: num(r[idx.unitCost])
+    };
+  }).filter(function(it){ return it.code && it.name; });
+}
+
+if (typeof module !== "undefined" && module.exports){
+  module.exports = {SAMPLE_ITEMS:SAMPLE_ITEMS, DEFAULT_THRESHOLDS:DEFAULT_THRESHOLDS,
+    calcVariance:calcVariance, computeKpis:computeKpis, toCsv:toCsv, parseCsv:parseCsv,
+    varianceByCategory:varianceByCategory, shortageSurplus:shortageSurplus};
+}
+
+/* ===== Browser UI (skipped when loaded headless) ===== */
+if (typeof document !== "undefined" && document.getElementById("itemsBody")){
+  var STORAGE_KEY = "inventory-count-variance-control-v1";
+  var state = loadState();
+  var editingIndex = -1;
+
+  function cloneItems(items){ return JSON.parse(JSON.stringify(items)); }
+  function loadState(){
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw){
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)){
+          return {items:parsed.items, thresholds:{
+            pct:num(parsed.thresholds && parsed.thresholds.pct),
+            value:num(parsed.thresholds && parsed.thresholds.value)}};
+        }
+      }
+    }catch(e){ /* storage unavailable: fall through to SAMPLE */ }
+    return {items:cloneItems(SAMPLE_ITEMS), thresholds:{pct:DEFAULT_THRESHOLDS.pct, value:DEFAULT_THRESHOLDS.value}};
+  }
+  function saveState(){
+    try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+  }
+  function fmt(n, digits){
+    return num(n).toLocaleString("en-US",{minimumFractionDigits:digits||0, maximumFractionDigits:digits==null?2:digits});
+  }
+  function escHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function setStatus(msg){ document.getElementById("status").textContent = msg; }
+
+  function refreshCategoryFilter(){
+    var select = document.getElementById("categoryFilter");
+    var current = select.value;
+    var cats = [];
+    state.items.forEach(function(it){ if (it.category && cats.indexOf(it.category) === -1) cats.push(it.category); });
+    select.innerHTML = '<option value="">كل الفئات</option>' + cats.map(function(c){
+      return '<option value="' + escHtml(c) + '">' + escHtml(c) + "</option>";
+    }).join("");
+    select.value = cats.indexOf(current) !== -1 ? current : "";
+  }
+
+  function barChartSvg(rows){
+    /* rows: [{label, value, color}] — diverging horizontal bars, pure SVG */
+    if (!rows.length) return '<p class="note">لا توجد بيانات بعد.</p>';
+    var max = 0;
+    rows.forEach(function(r){ max = Math.max(max, Math.abs(r.value)); });
+    if (max === 0) max = 1;
+    var W = 560, rowH = 48, mid = 280, span = 175, H = rows.length * rowH + 10;
+    var out = '<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="inherit">';
+    out += '<line x1="' + mid + '" y1="4" x2="' + mid + '" y2="' + (H - 4) + '" stroke="#cbb8e6" stroke-width="1.5"/>';
+    rows.forEach(function(r, i){
+      var y = 6 + i * rowH, barY = y + 20, w = Math.max(2, (Math.abs(r.value) / max) * span);
+      var x = r.value < 0 ? mid - w : mid;
+      var valX = r.value < 0 ? mid - w - 8 : mid + w + 8;
+      var anchor = r.value < 0 ? "end" : "start";
+      out += '<text x="' + (W - 6) + '" y="' + (y + 14) + '" text-anchor="end" font-size="13" fill="#3b1145" font-weight="600">' + escHtml(r.label) + "</text>";
+      out += '<rect x="' + x.toFixed(1) + '" y="' + barY + '" width="' + w.toFixed(1) + '" height="17" rx="5" fill="' + r.color + '"><title>' + escHtml(r.label) + ": " + fmt(r.value) + "</title></rect>";
+      out += '<text x="' + valX.toFixed(1) + '" y="' + (barY + 14) + '" text-anchor="' + anchor + '" font-size="12.5" fill="#6b5a78" direction="ltr">' + fmt(r.value) + "</text>";
+    });
+    return out + "</svg>";
+  }
+
+  function renderCharts(){
+    var cats = varianceByCategory(state.items, state.thresholds).map(function(c){
+      return {label:c.category, value:c.value, color:c.value < 0 ? "#6d28a8" : "#c9a227"};
+    });
+    document.getElementById("categoryChart").innerHTML = barChartSvg(cats);
+    var bal = shortageSurplus(state.items, state.thresholds);
+    document.getElementById("balanceChart").innerHTML = barChartSvg([
+      {label:"العجز", value:bal.shortage, color:"#b4233a"},
+      {label:"الزيادة", value:bal.surplus, color:"#16794c"}
+    ]);
+    document.getElementById("insightAccuracy").textContent =
+      fmt(bal.accuracyPct, 1) + "% (" + bal.exact + " من " + state.items.length + ")";
+    document.getElementById("insightSurplus").textContent = fmt(bal.surplus) + " جنيه";
+    document.getElementById("insightWorst").textContent = bal.worst
+      ? bal.worst.code + " — " + fmt(bal.worst.value) + " جنيه" : "لا يوجد عجز";
+  }
+
+  function render(){
+    var kpis = computeKpis(state.items, state.thresholds);
+    renderCharts();
+    document.getElementById("kpiCount").textContent = fmt(kpis.count);
+    document.getElementById("kpiVariance").textContent = fmt(kpis.totalVariance);
+    document.getElementById("kpiShortage").textContent = fmt(kpis.shortage);
+    document.getElementById("kpiRecount").textContent = fmt(kpis.recountCount);
+    document.getElementById("thresholdPct").value = state.thresholds.pct;
+    document.getElementById("thresholdValue").value = state.thresholds.value;
+    refreshCategoryFilter();
+
+    var q = document.getElementById("searchInput").value.trim().toLowerCase();
+    var cat = document.getElementById("categoryFilter").value;
+    var recountOnly = document.getElementById("recountOnly").checked;
+    var html = "";
+    state.items.forEach(function(it, i){
+      var r = calcVariance(it, state.thresholds);
+      var hay = (it.code + " " + it.name + " " + it.location).toLowerCase();
+      if (q && hay.indexOf(q) === -1) return;
+      if (cat && it.category !== cat) return;
+      if (recountOnly && !r.recount) return;
+      var cls = r.varianceValue < 0 ? "neg" : (r.varianceValue > 0 ? "surplus" : "");
+      html += "<tr>" +
+        "<td>" + escHtml(it.code) + "</td><td>" + escHtml(it.name) + "</td>" +
+        "<td>" + escHtml(it.category) + "</td><td>" + escHtml(it.unit) + "</td>" +
+        "<td>" + escHtml(it.location) + "</td>" +
+        '<td class="num">' + fmt(it.bookQty) + '</td><td class="num">' + fmt(it.countedQty) + "</td>" +
+        '<td class="num">' + fmt(it.unitCost) + '</td><td class="num ' + cls + '">' + fmt(r.varianceQty) + "</td>" +
+        '<td class="num ' + cls + '">' + fmt(r.varianceValue) + '</td><td class="num ' + cls + '">' + fmt(r.variancePct,1) + "%</td>" +
+        '<td><span class="flag ' + (r.recount ? "yes" : "no") + '">' + (r.recount ? "نعم — إعادة عدّ" : "لا") + "</span></td>" +
+        '<td class="no-print"><div class="actions">' +
+          '<button type="button" class="small ghost" data-edit="' + i + '" aria-label="تعديل ' + escHtml(it.code) + '">تعديل</button>' +
+          '<button type="button" class="small danger" data-delete="' + i + '" aria-label="حذف ' + escHtml(it.code) + '">حذف</button>' +
+        "</div></td></tr>";
+    });
+    document.getElementById("itemsBody").innerHTML =
+      html || '<tr><td colspan="13">لا توجد أصناف مطابقة. أضف صنفًا أو استعد بيانات SAMPLE.</td></tr>';
+    saveState();
+  }
+
+  function resetForm(){
+    editingIndex = -1;
+    document.getElementById("itemForm").reset();
+    document.getElementById("fBookQty").value = 0;
+    document.getElementById("fCountedQty").value = 0;
+    document.getElementById("fUnitCost").value = 0;
+    document.getElementById("submitBtn").textContent = "إضافة الصنف";
+    document.getElementById("cancelEditBtn").hidden = true;
+  }
+
+  document.getElementById("itemForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var item = {
+      code: document.getElementById("fCode").value.trim(),
+      name: document.getElementById("fName").value.trim(),
+      category: document.getElementById("fCategory").value.trim(),
+      unit: document.getElementById("fUnit").value.trim(),
+      location: document.getElementById("fLocation").value.trim(),
+      bookQty: num(document.getElementById("fBookQty").value),
+      countedQty: num(document.getElementById("fCountedQty").value),
+      unitCost: num(document.getElementById("fUnitCost").value)
+    };
+    if (!item.code || !item.name){ setStatus("الكود واسم الصنف مطلوبان."); return; }
+    if (editingIndex >= 0){ state.items[editingIndex] = item; setStatus("تم تحديث الصنف " + item.code + "."); }
+    else { state.items.push(item); setStatus("تمت إضافة الصنف " + item.code + "."); }
+    resetForm(); render();
+  });
+  document.getElementById("cancelEditBtn").addEventListener("click", function(){ resetForm(); setStatus("تم إلغاء التعديل."); });
+
+  document.getElementById("itemsBody").addEventListener("click", function(ev){
+    var editBtn = ev.target.closest("[data-edit]"), delBtn = ev.target.closest("[data-delete]");
+    if (editBtn){
+      editingIndex = Number(editBtn.getAttribute("data-edit"));
+      var it = state.items[editingIndex];
+      document.getElementById("fCode").value = it.code;
+      document.getElementById("fName").value = it.name;
+      document.getElementById("fCategory").value = it.category;
+      document.getElementById("fUnit").value = it.unit;
+      document.getElementById("fLocation").value = it.location;
+      document.getElementById("fBookQty").value = it.bookQty;
+      document.getElementById("fCountedQty").value = it.countedQty;
+      document.getElementById("fUnitCost").value = it.unitCost;
+      document.getElementById("submitBtn").textContent = "حفظ التعديل";
+      document.getElementById("cancelEditBtn").hidden = false;
+      document.getElementById("fCode").focus();
+    } else if (delBtn){
+      var idx = Number(delBtn.getAttribute("data-delete"));
+      var removed = state.items.splice(idx, 1)[0];
+      if (editingIndex === idx) resetForm();
+      setStatus("تم حذف الصنف " + (removed ? removed.code : "") + ".");
+      render();
+    }
+  });
+
+  ["thresholdPct","thresholdValue"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){
+      state.thresholds.pct = num(document.getElementById("thresholdPct").value);
+      state.thresholds.value = num(document.getElementById("thresholdValue").value);
+      render();
+    });
+  });
+  ["searchInput","categoryFilter","recountOnly"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", render);
+    document.getElementById(id).addEventListener("change", render);
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var blob = new Blob(["\uFEFF" + toCsv(state.items)], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "inventory-count-variance.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("تم تصدير " + state.items.length + " صنفًا إلى CSV.");
+  });
+  document.getElementById("importFile").addEventListener("change", function(ev){
+    var file = ev.target.files[0];
+    if (!file) return;
+    file.text().then(function(text){
+      try{
+        var items = parseCsv(text);
+        if (!items.length){ setStatus("لم يتم العثور على أصناف صالحة في الملف."); return; }
+        state.items = items;
+        resetForm(); render();
+        setStatus("تم استيراد " + items.length + " صنفًا من CSV.");
+      }catch(err){ setStatus("تعذر الاستيراد: تأكد من أعمدة الملف (code,name,category,unit,location,bookQty,countedQty,unitCost)."); }
+    });
+    ev.target.value = "";
+  });
+  document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+  document.getElementById("restoreBtn").addEventListener("click", function(){
+    state = {items:cloneItems(SAMPLE_ITEMS), thresholds:{pct:DEFAULT_THRESHOLDS.pct, value:DEFAULT_THRESHOLDS.value}};
+    resetForm(); render(); setStatus("تمت استعادة بيانات SAMPLE التجريبية.");
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    state.items = []; resetForm(); render(); setStatus("تم مسح كل الأصناف. يمكنك استعادة بيانات SAMPLE في أي وقت.");
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
