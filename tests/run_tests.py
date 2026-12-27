@@ -42,8 +42,8 @@ def test_files_and_html():
           "<script src" not in html and "<link" not in html
           and "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
           and "cdn" not in html.lower())
-    check("version banner v2 real use",
-          "الاصدار 2 — 2026-12-27 للاستخدام الحقيقي" in html)
+    check("version banner v3 real use",
+          "الاصدار 3 — 2026-12-28 للاستخدام الحقيقي" in html)
     check("no shadda in html", "\u0651" not in html)
     rems = [float(x) for x in re.findall(r"font-size:\s*([0-9.]+)rem", html)]
     check("no font below 13px in rem", all(v * 16 >= 13 for v in rems), str(rems))
@@ -56,7 +56,8 @@ def test_files_and_html():
                   "auditList", "categoryChart", "balanceChart",
                   "thresholdPct", "thresholdValue", "@media print",
                   "overflow-x:auto", "inventory-count-variance-control-v1",
-                  "مسح", "دليل الاستخدام"]:
+                  "مسح", "دليل الاستخدام", "queueBody", "paretoBody", "dailyCap",
+                  "fBin", "fTrigger", "fMoved", "prefers-color-scheme"]:
         check(f"html contains {token}", token in html)
     rows = list(csv.DictReader((ROOT / "sample-data.csv").open(encoding="utf-8")))
     check("sample-data.csv has 10 SAMPLE rows",
@@ -138,7 +139,7 @@ assert.strictEqual(app.computeKpis(sample.items, sample.thresholds).totalVarianc
 const migrated = app.migrateState({items: app.SAMPLE_ITEMS, thresholds: {pct: 5, value: 500}});
 assert.strictEqual(migrated.items.length, 10);
 assert.strictEqual(migrated.items[0].status, "pending");
-assert.strictEqual(migrated.version, 2);
+assert.strictEqual(migrated.version, 3);
 
 // import Arabic headers, numbered errors, duplicates, skip bad rows
 let rows = [["كود الصنف","اسم الصنف","الفئة","الكمية الدفترية","الكمية المعدودة","تكلفة الوحدة","شهر الجرد"],
@@ -180,8 +181,8 @@ assert.strictEqual(restored.items.length, 10);
 // recount, approval needs reason over threshold, approved locked, reopen needs reason
 let st = app.sampleState();
 let res = app.approveItem(st, "INV-003", "مدير", "2026-12-27");
-assert.strictEqual(res.ok, false); // over threshold, no reason yet
-st.items.find(i => i.code === "INV-003").reason = "تلف";
+assert.strictEqual(res.ok, false); // movement during count blocks approval
+st.items.find(i => i.code === "INV-003").reasonNote = "استلام موثق اثناء العد";
 res = app.approveItem(st, "INV-003", "مدير", "2026-12-27");
 assert.strictEqual(res.ok, true);
 assert.ok(app.guardItemEditable(st, st.items.find(i => i.code === "INV-003")).length > 0);
@@ -227,6 +228,40 @@ assert.strictEqual(j.lines.length, 4);
 // local Excel XML export, no network
 const xml = app.buildExcelXml([{name:"ملخص",headers:["المؤشر","القيمة"],rows:[["اجمالي",-4047]],totalRow:0}], "2026-12-27");
 assert.ok(xml.includes("Excel.Sheet") && xml.includes("-4047") && xml.includes("ملخص"));
+
+// v3: daily queue, Pareto, accuracy by class, separation of duties, slow moving
+const q = app.dailyCountQueue(sample.items, "2026-12-28", 15);
+assert.strictEqual(q.rows[0].code, "INV-006"); // trigger + slow moving first
+assert.ok(q.rows.some(r => r.code === "INV-003")); // movement during count
+assert.strictEqual(app.dailyCountQueue(sample.items, "2026-12-28", 1).rows.length, 1);
+assert.ok(q.annualCounts > 0);
+const par = app.rootCausePareto(sample.items, T);
+assert.strictEqual(par.totalCount, 9);
+assert.strictEqual(par.totalValue, 4637);
+assert.strictEqual(par.checkCount, 0);
+assert.strictEqual(par.checkCum, 0);
+assert.strictEqual(par.rows[0].reason, "خطا وحدة قياس");
+assert.strictEqual(par.rows[0].absValue, 1740);
+assert.ok(par.rows[0].vital && !par.rows[par.rows.length - 1].vital);
+const acc = app.accuracyByClass(sample.items, T, "2026-12-28");
+assert.strictEqual(acc.A.total + acc.B.total + acc.C.total, 10);
+assert.strictEqual(acc.C.exact, 1);
+assert.strictEqual(app.isSlowMoving(sample.items.find(i => i.code === "INV-006"), "2026-12-28"), true);
+assert.strictEqual(app.daysBetween("2026-12-01", "2026-12-28"), 27);
+let st3 = app.sampleState();
+assert.strictEqual(app.applyRecount(st3, "INV-001", 114, "قائم بالعد (SAMPLE)").ok, false);
+assert.strictEqual(app.applyRecount(st3, "INV-001", 114, "مراجع").ok, true);
+assert.strictEqual(st3.items[0].counterName, "قائم بالعد (SAMPLE)"); // original kept
+assert.strictEqual(st3.items[0].recountBy, "مراجع");
+assert.strictEqual(app.approveItem(st3, "INV-001", "مراجع", "2026-12-28").ok, false);
+assert.strictEqual(app.approveItem(st3, "INV-001", "قائم بالعد (SAMPLE)", "2026-12-28").ok, false);
+assert.ok(app.validateItem(app.normalizeItem({code:"Y",name:"y",bookQty:1,countedQty:1,unitCost:1,trigger:"غلط"}), []).length > 0);
+const rt3 = app.parseCsv(app.toCsv(sample.items));
+assert.strictEqual(rt3.find(i => i.code === "INV-003").bin, "F-2-1");
+assert.strictEqual(rt3.find(i => i.code === "INV-003").movedDuringCount, true);
+const v2backup = app.restoreBackup({app: app.APP_ID, version: 2, state: {items: [{code:"X",name:"x",bookQty:1,countedQty:1,unitCost:2,countMonth:"2026-12"}]}});
+assert.strictEqual(v2backup.items[0].bin, "");
+assert.strictEqual(v2backup.settings.dailyCap, 15);
 
 console.log("node logic assertions: all passed");
 """
@@ -276,7 +311,7 @@ def test_workbook():
         if run.returncode != 0:
             return
         wb = load_workbook(out)
-        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "فحوصات", "شرح"]
+        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "Pareto الاسباب", "فحوصات", "شرح"]
         check("workbook sheets", wb.sheetnames == expected, str(wb.sheetnames))
         check("all sheets RTL",
               all(wb[s].sheet_view.rightToLeft for s in expected))
@@ -319,7 +354,15 @@ def test_workbook():
         checks = wb["فحوصات"]
         check("checks zero-difference formulas",
               str(checks["D4"].value) == "=B4-C4"
-              and "SUMPRODUCT(ABS(" in str(checks["D12"].value))
+              and "SUMPRODUCT(ABS(" in str(checks["D14"].value))
+        check("entry v3 headers", [entry.cell(row=6, column=c).value for c in (22, 23, 24, 25, 26)]
+              == ["خانة الرف", "القائم باعادة العد", "تاريخ اخر حركة", "محفز عد اضافي", "حركة اثناء العد"])
+        pareto = wb["Pareto الاسباب"]
+        check("pareto formulas", "COUNTIFS" in str(pareto["B4"].value)
+              and "SUMIFS" in str(pareto["C4"].value) and str(pareto["B17"].value) == "=SUM(B4:B16)")
+        queue = wb["قائمة العد اليومية"]
+        check("daily queue blind sheet formulas", "إدخال" in str(queue["A4"].value)
+              and queue["G4"].value is None)
         # Recompute SAMPLE totals in Python and compare with expected values.
         items = [(entry.cell(row=r, column=6).value,
                   entry.cell(row=r, column=7).value,

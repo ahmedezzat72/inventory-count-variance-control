@@ -104,6 +104,19 @@
   @media (max-width:900px){.charts{grid-template-columns:1fr}.insights{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}header.hero{padding:20px 16px}section.panel{padding:16px 12px}}
   @media (max-width:390px){.kpis{grid-template-columns:1fr}}
+  .queue-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+  .pareto-bar{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--violet-2));min-width:2px}
+  td .pareto-bar{margin-top:4px}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#f3eafd;--muted:#c9b3e0;--line:#4a2a63;--card:#24102f;--lilac:#351a47;--yellow:#3a2f14;--gold-soft:#3a2f14;--plum:#e8c95a;--shadow:0 10px 30px rgba(0,0,0,.45)}
+    body{background:linear-gradient(160deg,#170a20 0%,#24102f 55%,#1c0d28 100%)}
+    input,select,textarea{background:#2c1438;color:var(--ink)}
+    button.ghost,.btn.ghost{background:#2c1438;color:var(--gold-2)}
+    .chart-card{background:linear-gradient(180deg,#2c1438,#24102f)}
+    tbody tr:nth-child(even){background:#2a1238}
+    .preview-box{background:#2c1438}
+    .insight .label{color:var(--gold-2)} .insight .value{color:var(--ink)}
+  }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
   @media print{
     @page{size:A4 landscape;margin:10mm}
@@ -124,7 +137,7 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="badge">الاصدار 2 — 2026-12-27 للاستخدام الحقيقي</span>
+    <span class="badge">الاصدار 3 — 2026-12-28 للاستخدام الحقيقي</span>
     <span class="badge soft">بياناتك تحفظ في متصفحك فقط</span>
     <h1>التحكم في <span class="gold">فروق جرد المخزون</span></h1>
     <p>قارن الكمية الدفترية بالكمية المعدودة فعلا لكل صنف، واحسب فرق الكمية وقيمته ونسبته،
@@ -177,6 +190,7 @@
         <label for="thresholdValue">حد قيمة الفرق المطلق (جنيه)</label>
         <input type="number" id="thresholdValue" min="0" step="10" value="500">
       </div>
+      <div class="field"><label for="dailyCap">سقف قائمة العد اليومية (صنف)</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
       <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> جرد اعمى: اخفاء الدفتري والفرق</label>
       <div class="field">
         <label aria-hidden="true">&nbsp;</label>
@@ -196,6 +210,7 @@
         <div class="field"><label for="fCategory">الفئة</label><input id="fCategory" placeholder="مواد غذائية"></div>
         <div class="field"><label for="fUnit">الوحدة</label><input id="fUnit" placeholder="كجم / علبة / قطعة"></div>
         <div class="field"><label for="fLocation">الموقع</label><input id="fLocation" placeholder="المخزن الرئيسي"></div>
+        <div class="field"><label for="fBin">خانة الرف (ممر-رف-خانة)</label><input id="fBin" placeholder="B-3-2"></div>
         <div class="field"><label for="fBookQty">الكمية الدفترية *</label><input type="number" id="fBookQty" required min="0" step="any" value="0"></div>
         <div class="field"><label for="fCountedQty">الكمية المعدودة *</label><input type="number" id="fCountedQty" required min="0" step="any" value="0"></div>
         <div class="field"><label for="fUnitCost">تكلفة الوحدة (جنيه) *</label><input type="number" id="fUnitCost" required min="0" step="any" value="0"></div>
@@ -206,10 +221,18 @@
           <select id="fReason">
             <option value="">بدون سبب بعد</option>
             <option>تلف</option><option>فقد او سرقة</option><option>خطا ادخال</option>
-            <option>خطا عد</option><option>تحويل غير مسجل</option><option>انتهاء صلاحية</option><option>اخرى</option>
+            <option>خطا عد</option><option>تحويل غير مسجل</option><option>انتهاء صلاحية</option>
+            <option>صرف بلا اذن</option><option>استلام غير مسجل</option><option>خلط اصناف متشابهة</option>
+            <option>خطا وحدة قياس</option><option>مرتجع غير مسجل</option><option>اخرى</option>
           </select>
         </div>
         <div class="field"><label for="fReasonNote">ملاحظة السبب</label><input id="fReasonNote" placeholder="تفاصيل اضافية عند الحاجة"></div>
+        <div class="field"><label for="fLastMovement">تاريخ اخر حركة</label><input type="date" id="fLastMovement"></div>
+        <div class="field"><label for="fTrigger">محفز عد اضافي</label>
+          <select id="fTrigger"><option value="">دوري فقط</option><option>دوري حسب ABC</option>
+          <option>رصيد صفر او سالب</option><option>شكوى نفاد</option><option>استلام كبير</option>
+          <option>عينة عشوائية</option><option>راكد يحتاج قرار</option></select></div>
+        <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حصلت حركة اثناء العد</label>
       </div>
       <div class="row">
         <button type="submit" id="submitBtn">اضافة الصنف</button>
@@ -235,7 +258,7 @@
     </div>
     <p class="note">حالات الصنف: قيد العد، ثم تمت اعادة العد، ثم معتمد. الصنف المعتمد يقفل من التعديل والحذف
     ولا يفتح الا بسبب مكتوب يسجل في سجل الاحداث. اذا تجاوز الفرق الحد فسبب الفرق مطلوب قبل الاعتماد.
-    كمية اعادة العد، ان وجدت، هي الكمية النهائية المستخدمة في حساب الفرق.</p>
+    كمية اعادة العد، ان وجدت، هي الكمية النهائية المستخدمة في حساب الفرق. اعادة العد بشخص غير القائم بالعد الاول، والمعتمد شخص ثالث غير الاتنين. لو حصلت حركة اثناء العد، الاعتماد يقف لحد اعادة عد او توثيق في ملاحظة السبب.</p>
   </section>
 
   <section class="panel" aria-labelledby="tableTitle">
@@ -296,6 +319,32 @@
     <p class="note">نسبة الفرق تساوي فرق الكمية مقسوما على الكمية الدفترية. اذا كانت الكمية الدفترية صفرا
     تعرض النسبة 0% حماية من القسمة على صفر، ويعتمد قرار اعادة العد حينها على قيمة الفرق.
     المؤشرات والرسوم والجدول تتحرك معا حسب الفلاتر.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="queueTitle">
+    <h2 id="queueTitle">قائمة العد اليومية وورقة العد الاعمى</h2>
+    <p class="note" id="queueNote"></p>
+    <div class="table-wrap"><table class="narrow">
+      <caption>اصناف تستحق العد اليوم مرتبة بالمخاطرة، الورقة المطبوعة بلا كمية دفترية</caption>
+      <thead><tr><th scope="col">الكود</th><th scope="col">الصنف</th><th scope="col">ABC</th>
+      <th scope="col">الموقع والخانة</th><th scope="col">الوحدة</th><th scope="col">ليه يعد اليوم؟</th>
+      <th scope="col">الكمية المعدودة (تكتب يدويا)</th></tr></thead>
+      <tbody id="queueBody"></tbody></table></div>
+    <p class="note">اطبع الصفحة وخد الورقة دي للمخزن: فيها الاسم والمكان والوحدة بس، من غير دفتري ولا فرق.
+    العد الاضافي عند رصيد صفر او شكوى نفاد او استلام كبير او عينة عشوائية او راكد فوق 180 يوم.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="paretoTitle">
+    <h2 id="paretoTitle">اسباب الفروق، تحليل Pareto ودقة الفئات</h2>
+    <p class="note">الاسباب مرتبة بقيمة الفرق المطلقة مع حصتها التراكمية. الاسباب الحيوية هي اللي قبل ما التراكمي يعدي 80%، عالجها من جذرها الاول.</p>
+    <div class="table-wrap"><table class="narrow">
+      <caption>Pareto اسباب فروق الجرد بالعدد والقيمة</caption>
+      <thead><tr><th scope="col">السبب</th><th scope="col" class="num">عدد الاصناف</th>
+      <th scope="col" class="num">قيمة الفرق المطلقة</th><th scope="col" class="num">حصة القيمة</th>
+      <th scope="col" class="num">التراكمي</th><th scope="col">حيوي؟</th></tr></thead>
+      <tbody id="paretoBody"></tbody></table></div>
+    <p class="note" id="paretoCheck"></p>
+    <div class="insights" id="accuracyCards"></div>
   </section>
 
   <section class="panel" aria-labelledby="abcTitle">
@@ -364,18 +413,20 @@
       <li>معاينة قيد التسوية للمراجعة فقط، ولا ترحل اي قيود ولا تغير حساباتك. راجع الحسابات المقابلة مع محاسبك قبل اي تسجيل فعلي.</li>
       <li>اقفل شهر الجرد بعد الاعتماد حتى لا تتغير ارقامه، وفك القفل يكون بسبب مسجل.</li>
       <li>خذ نسخة JSON احتياطية بانتظام. البيانات تحفظ في هذا المتصفح فقط، ومسح بيانات المتصفح يمسحها.</li>
+      <li>قائمة العد اليومية تجمع المتاخر عن دوريته ومحفزات العد الاضافي والراكد، بسقف تختاره، واطبعها ورقة عد اعمى بالمكان والخانة فقط.</li>
+      <li>تحليل Pareto يرتب اسباب الفروق بالقيمة والعدد مع التراكمي، ودقة كل فئة ABC تظهر تحتها. سجل سبب كل فرق من القائمة عشان تعرف الجذر بعد شهر.</li>
       <li>زر بيانات SAMPLE يحمل 10 اصناف خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تاكيدك، فلا تستخدمه على بيانات حقيقية الا بعد نسخة احتياطية.</li>
     </ol>
   </section>
 
-  <footer>الاصدار 2 — 2026-12-27 للاستخدام الحقيقي. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
+  <footer>الاصدار 3 — 2026-12-28 للاستخدام الحقيقي. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
 </div>
 
 <script>
 "use strict";
 /* ===== Pure logic, also loadable headless for tests ===== */
 var APP_ID = "inventory-count-variance-control";
-var APP_VERSION = 2;
+var APP_VERSION = 3;
 var SAMPLE_ITEMS = [
   {code:"INV-001",name:"أرز بسمتي (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"المخزن الرئيسي",bookQty:120,countedQty:114,unitCost:68},
   {code:"INV-002",name:"زيت قلي (SAMPLE)",category:"مواد غذائية",unit:"لتر",location:"المخزن الرئيسي",bookQty:80,countedQty:82,unitCost:95},
@@ -391,7 +442,8 @@ var SAMPLE_ITEMS = [
 var DEFAULT_THRESHOLDS = {pct: 5, value: 500};
 var STATUSES = ["pending", "recounted", "approved"];
 var STATUS_LABELS = {pending:"قيد العد", recounted:"تمت اعادة العد", approved:"معتمد"};
-var REASONS = ["تلف","فقد او سرقة","خطا ادخال","خطا عد","تحويل غير مسجل","انتهاء صلاحية","اخرى"];
+var REASONS = ["تلف","فقد او سرقة","خطا ادخال","خطا عد","تحويل غير مسجل","انتهاء صلاحية","صرف بلا اذن","استلام غير مسجل","خلط اصناف متشابهة","خطا وحدة قياس","مرتجع غير مسجل","اخرى"];
+var TRIGGERS = ["","دوري حسب ABC","رصيد صفر او سالب","شكوى نفاد","استلام كبير","عينة عشوائية","راكد يحتاج قرار"];
 var DEFAULT_ACCOUNTS = {shortage:"فروق جرد، عجز", surplus:"فروق جرد، زيادة", inventory:"المخزون"};
 
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
@@ -403,10 +455,12 @@ function normalizeItem(raw){
   var recount = (raw.recountQty === "" || raw.recountQty == null) ? null : num(raw.recountQty);
   return {
     code: str(raw.code), name: str(raw.name), category: str(raw.category),
-    unit: str(raw.unit), location: str(raw.location),
+    unit: str(raw.unit), location: str(raw.location), bin: str(raw.bin),
     bookQty: num(raw.bookQty), countedQty: num(raw.countedQty), unitCost: num(raw.unitCost),
     recountQty: recount,
-    counterName: str(raw.counterName),
+    counterName: str(raw.counterName), recountBy: str(raw.recountBy),
+    lastMovementDate: str(raw.lastMovementDate), trigger: str(raw.trigger),
+    movedDuringCount: raw.movedDuringCount === true || str(raw.movedDuringCount) === "نعم" || ["yes","true","1"].indexOf(str(raw.movedDuringCount).toLowerCase()) >= 0,
     countMonth: str(raw.countMonth) || "2026-12",
     countDate: str(raw.countDate),
     status: STATUSES.indexOf(raw.status) >= 0 ? raw.status : "pending",
@@ -496,6 +550,8 @@ function validateItem(item, existingCodes, selfCode){
   if (it.countDate && !isValidDateStr(it.countDate)) errors.push("تاريخ العد غير صالح");
   if (it.approvalDate && !isValidDateStr(it.approvalDate)) errors.push("تاريخ الاعتماد غير صالح");
   if (it.reason && REASONS.indexOf(it.reason) < 0) errors.push("سبب الفرق غير معروف: " + it.reason);
+  if (it.trigger && TRIGGERS.indexOf(it.trigger) < 0) errors.push("محفز عد غير معروف: " + it.trigger);
+  if (it.lastMovementDate && !isValidDateStr(it.lastMovementDate)) errors.push("تاريخ اخر حركة غير صالح");
   if (it.status === "approved"){
     if (!it.approver) errors.push("الصنف المعتمد يحتاج اسم المعتمد");
     if (!it.approvalDate) errors.push("الصنف المعتمد يحتاج تاريخ اعتماد");
@@ -508,7 +564,7 @@ function validateItem(item, existingCodes, selfCode){
 /* ---- state, migration, backup ---- */
 function emptyState(){
   return {version:APP_VERSION, items:[], thresholds:clone(DEFAULT_THRESHOLDS),
-    settings:{blind:false, revealed:true, accounts:clone(DEFAULT_ACCOUNTS)},
+    settings:{blind:false, revealed:true, dailyCap:15, accounts:clone(DEFAULT_ACCOUNTS)},
     lockedMonths:{}, auditLog:[]};
 }
 function sampleState(){
@@ -516,6 +572,12 @@ function sampleState(){
   st.items = SAMPLE_ITEMS.map(function(it){
     var n = normalizeItem(it);
     n.countMonth = "2026-12"; n.countDate = "2026-12-27"; n.counterName = "قائم بالعد (SAMPLE)";
+    var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بلا اذن",lastMovementDate:"2026-12-20"},
+      "INV-003":{bin:"F-2-1",reason:"خطا وحدة قياس",lastMovementDate:"2026-12-26",movedDuringCount:true},
+      "INV-006":{bin:"B-3-2",reason:"خلط اصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"راكد يحتاج قرار"},
+      "INV-009":{bin:"A-2-1",reason:"استلام غير مسجل",lastMovementDate:"2026-12-18"},
+      "INV-010":{bin:"C-1-3",reason:"تلف",lastMovementDate:"2026-12-25"}}[n.code];
+    if (extra) Object.keys(extra).forEach(function(k){ n[k] = extra[k]; });
     return n;
   });
   return st;
@@ -528,6 +590,7 @@ function migrateState(raw){
   if (raw.settings){
     st.settings.blind = !!raw.settings.blind;
     st.settings.revealed = raw.settings.revealed !== false;
+    st.settings.dailyCap = Math.max(1, Math.min(200, num(raw.settings.dailyCap) || 15));
     if (raw.settings.accounts) st.settings.accounts = {
       shortage:str(raw.settings.accounts.shortage) || DEFAULT_ACCOUNTS.shortage,
       surplus:str(raw.settings.accounts.surplus) || DEFAULT_ACCOUNTS.surplus,
@@ -586,10 +649,12 @@ function applyRecount(state, code, recountQty, counterName){
   if (recountQty === "" || recountQty == null || !isFinite(Number(recountQty)) || Number(recountQty) < 0)
     return {ok:false, error:"كمية اعادة العد يجب ان تكون رقما غير سالب"};
   if (!str(counterName)) return {ok:false, error:"اسم القائم باعادة العد مطلوب"};
+  if (item.counterName && str(counterName).toLowerCase() === str(item.counterName).toLowerCase())
+    return {ok:false, error:"اعادة العد لازم تكون بشخص غير القائم بالعد الاول"};
   item.recountQty = Number(recountQty);
-  item.counterName = str(counterName);
+  item.recountBy = str(counterName);
   item.status = "recounted";
-  audit(state, "اعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.counterName);
+  audit(state, "اعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.recountBy);
   return {ok:true, item:item};
 }
 function approveItem(state, code, approver, approvalDate){
@@ -600,6 +665,12 @@ function approveItem(state, code, approver, approvalDate){
   if (!str(approver)) return {ok:false, error:"اسم المعتمد مطلوب"};
   var date = str(approvalDate) || new Date().toISOString().slice(0, 10);
   if (!isValidDateStr(date)) return {ok:false, error:"تاريخ الاعتماد غير صالح"};
+  var ap = str(approver).toLowerCase();
+  if ((item.counterName && ap === str(item.counterName).toLowerCase()) ||
+      (item.recountBy && ap === str(item.recountBy).toLowerCase()))
+    return {ok:false, error:"المعتمد لازم يكون شخصا غير القائم بالعد واعادة العد"};
+  if (item.movedDuringCount && item.status !== "recounted" && !str(item.reasonNote))
+    return {ok:false, error:"حصلت حركة اثناء العد، اعد العد او وثق السبب في ملاحظة السبب قبل الاعتماد"};
   var r = calcVariance(item, state.thresholds);
   if (r.overThreshold && !str(item.reason))
     return {ok:false, error:"الفرق تجاوز الحد، سبب الفرق مطلوب قبل الاعتماد"};
@@ -658,6 +729,84 @@ function abcClassification(items, todayStr){
   return out;
 }
 
+/* ---- v3: daily queue, root cause Pareto, accuracy by class, slow moving ---- */
+function daysBetween(fromStr, toStr){
+  if (!isValidDateStr(fromStr) || !isValidDateStr(toStr)) return null;
+  var a = Date.UTC(+fromStr.slice(0,4), +fromStr.slice(5,7)-1, +fromStr.slice(8,10));
+  var b = Date.UTC(+toStr.slice(0,4), +toStr.slice(5,7)-1, +toStr.slice(8,10));
+  return Math.round((b - a) / 86400000);
+}
+function isSlowMoving(item, todayStr, days){
+  var d = daysBetween(str(item.lastMovementDate), todayStr);
+  return d !== null && d > (days || 180) && num(item.bookQty) > 0;
+}
+function dailyCountQueue(items, todayStr, cap){
+  var today = isValidDateStr(todayStr) ? todayStr : new Date().toISOString().slice(0,10);
+  var limit = Math.max(1, Math.min(200, num(cap) || 15));
+  var abc = abcClassification(items, today);
+  var rows = (items || []).filter(function(it){ return it.status !== "approved"; }).map(function(it){
+    var a = abc[it.code] || {};
+    var overdueDays = a.nextDue ? Math.max(0, daysBetween(a.nextDue, today) || 0) : 999;
+    var reasons = [];
+    if (a.overdue) reasons.push("متاخر عن دورية " + a.cls);
+    if (!it.countDate) reasons.push("لم يسجل له عد");
+    if (it.trigger) reasons.push(it.trigger);
+    if (num(it.bookQty) === 0) reasons.push("رصيد دفتري صفر");
+    if (isSlowMoving(it, today)) reasons.push("راكد فوق 180 يوم بلا حركة");
+    if (it.movedDuringCount && it.status !== "recounted") reasons.push("حركة اثناء العد تحتاج اعادة عد");
+    return {code:it.code, name:it.name, cls:a.cls || "C", location:it.location, bin:it.bin,
+      unit:it.unit, bookValue:a.bookValue || 0, nextDue:a.nextDue || "", overdueDays:overdueDays,
+      reasons:reasons, score:(a.overdue ? 1000 + overdueDays : 0) + (it.trigger ? 500 : 0) +
+        (num(it.bookQty) === 0 ? 300 : 0) + (isSlowMoving(it, today) ? 200 : 0) + (a.bookValue || 0) / 100000};
+  }).filter(function(r){ return r.reasons.length; });
+  rows.sort(function(x, y){ return y.score - x.score || y.bookValue - x.bookValue; });
+  return {rows:rows.slice(0, limit), totalDue:rows.length, cap:limit,
+    annualCounts:(items || []).reduce(function(s, it){
+      var a = abc[it.code]; return s + (a ? Math.round(12 / a.cycleMonths) : 0); }, 0)};
+}
+function rootCausePareto(items, thresholds){
+  var map = {}, totalCount = 0, totalValue = 0;
+  (items || []).forEach(function(it){
+    var r = calcVariance(it, thresholds);
+    if (r.varianceQty === 0) return;
+    var reason = str(it.reason) || "سبب غير مسجل";
+    if (!map[reason]) map[reason] = {reason:reason, count:0, absValue:0};
+    map[reason].count += 1; map[reason].absValue += Math.abs(r.varianceValue);
+    totalCount += 1; totalValue += Math.abs(r.varianceValue);
+  });
+  var rows = Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a, b){ return b.absValue - a.absValue || b.count - a.count; });
+  var cumCount = 0, cumValue = 0;
+  rows.forEach(function(r){
+    cumCount += r.count; cumValue += r.absValue;
+    r.countSharePct = totalCount ? (r.count / totalCount) * 100 : 0;
+    r.valueSharePct = totalValue ? (r.absValue / totalValue) * 100 : 0;
+    r.cumCountPct = totalCount ? (cumCount / totalCount) * 100 : 0;
+    r.cumValuePct = totalValue ? (cumValue / totalValue) * 100 : 0;
+    r.vital = (r.cumValuePct - r.valueSharePct) < 80;
+  });
+  return {rows:rows, totalCount:totalCount, totalValue:totalValue,
+    checkCount:rows.reduce(function(s, r){ return s + r.count; }, 0) - totalCount,
+    checkCum:rows.length ? Math.round((rows[rows.length-1].cumValuePct - 100) * 100) / 100 : 0};
+}
+function accuracyByClass(items, thresholds, todayStr){
+  var abc = abcClassification(items, todayStr), out = {};
+  ["A","B","C"].forEach(function(c){ out[c] = {cls:c, total:0, exact:0, within:0, exactPct:0, withinPct:0}; });
+  (items || []).forEach(function(it){
+    var a = abc[it.code]; if (!a) return;
+    var r = calcVariance(it, thresholds), o = out[a.cls];
+    o.total += 1;
+    if (r.varianceQty === 0) o.exact += 1;
+    if (!r.overThreshold) o.within += 1;
+  });
+  ["A","B","C"].forEach(function(c){
+    var o = out[c];
+    o.exactPct = o.total ? (o.exact / o.total) * 100 : 0;
+    o.withinPct = o.total ? (o.within / o.total) * 100 : 0;
+  });
+  return out;
+}
+
 /* ---- adjustment journal preview, preview only ---- */
 function journalPreview(items, thresholds, accounts){
   var acc = accounts || DEFAULT_ACCOUNTS;
@@ -680,8 +829,9 @@ function journalPreview(items, thresholds, accounts){
 }
 
 /* ---- CSV and import with Arabic or English headers ---- */
-var CSV_FIELDS = ["code","name","category","unit","location","bookQty","countedQty","unitCost",
-  "recountQty","counterName","countMonth","countDate","status","reason","reasonNote","approver","approvalDate"];
+var CSV_FIELDS = ["code","name","category","unit","location","bin","bookQty","countedQty","unitCost",
+  "recountQty","counterName","recountBy","countMonth","countDate","status","reason","reasonNote",
+  "approver","approvalDate","lastMovementDate","trigger","movedDuringCount"];
 function toCsv(items){
   var esc = function(v){ var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
   var lines = (items || []).map(function(it){
@@ -725,14 +875,19 @@ var HEADER_MAP = {};
  ["countedQty",["countedqty","countedquantity","الكمية المعدودة","معدود"]],
  ["unitCost",["unitcost","cost","تكلفة الوحدة","التكلفة"]],
  ["recountQty",["recountqty","كمية اعادة العد","اعادة العد"]],
- ["counterName",["countername","counter","القائم بالعد","القائم باعادة العد","العداد"]],
+ ["counterName",["countername","counter","القائم بالعد","العداد"]],
  ["countMonth",["countmonth","month","شهر الجرد","الشهر"]],
  ["countDate",["countdate","date","تاريخ العد","التاريخ"]],
  ["status",["status","الحالة","الحاله"]],
  ["reason",["reason","سبب الفرق","السبب"]],
  ["reasonNote",["reasonnote","ملاحظة السبب"]],
  ["approver",["approver","المعتمد"]],
- ["approvalDate",["approvaldate","تاريخ الاعتماد"]]
+ ["approvalDate",["approvaldate","تاريخ الاعتماد"]],
+ ["bin",["bin","الخانة","الرف","مكان الرف"]],
+ ["recountBy",["recountby","القائم باعادة العد"]],
+ ["lastMovementDate",["lastmovementdate","تاريخ اخر حركة","اخر حركة"]],
+ ["trigger",["trigger","محفز العد","سبب العد الاضافي"]],
+ ["movedDuringCount",["movedduringcount","حركة اثناء العد"]]
 ].forEach(function(pair){
   pair[1].forEach(function(alias){ HEADER_MAP[normHeader(alias)] = pair[0]; });
 });
@@ -761,8 +916,10 @@ function importPreview(rows, existingCodes, lockedMonths){
   for (var i = 1; i < rows.length; i++){
     var r = rows[i], rowNo = i + 1, errors = [];
     var raw = {code:cell(r,"code"), name:cell(r,"name"), category:cell(r,"category"),
-      unit:cell(r,"unit"), location:cell(r,"location"),
-      counterName:cell(r,"counterName"), countMonth:cell(r,"countMonth") || "2026-12",
+      unit:cell(r,"unit"), location:cell(r,"location"), bin:cell(r,"bin"),
+      counterName:cell(r,"counterName"), recountBy:cell(r,"recountBy"),
+      lastMovementDate:cell(r,"lastMovementDate"), trigger:cell(r,"trigger"),
+      movedDuringCount:cell(r,"movedDuringCount"), countMonth:cell(r,"countMonth") || "2026-12",
       countDate:cell(r,"countDate"), reason:cell(r,"reason"), reasonNote:cell(r,"reasonNote"),
       approver:cell(r,"approver"), approvalDate:cell(r,"approvalDate")};
     ["bookQty","countedQty","unitCost"].forEach(function(f){
@@ -824,7 +981,7 @@ function buildExcelXml(sheets, dateStr){
     out += '<Row ss:Height="26"><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="title"><Data ss:Type="String">' +
       escXml("التحكم في فروق جرد المخزون، " + sh.name) + "</Data></Cell></Row>";
     out += '<Row><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="sub"><Data ss:Type="String">' +
-      escXml((dateStr || "") + " | الاصدار 2، 2026-12-27 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
+      escXml((dateStr || "") + " | الاصدار 3، 2026-12-28 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
     out += '<Row ss:Height="30">' + sh.headers.map(function(h){
       return '<Cell ss:StyleID="head"><Data ss:Type="String">' + escXml(h) + "</Data></Cell>";
     }).join("") + "</Row>";
@@ -853,7 +1010,7 @@ function buildExcelXml(sheets, dateStr){
 if (typeof module !== "undefined" && module.exports){
   module.exports = {APP_ID:APP_ID, APP_VERSION:APP_VERSION, SAMPLE_ITEMS:SAMPLE_ITEMS,
     DEFAULT_THRESHOLDS:DEFAULT_THRESHOLDS, STATUSES:STATUSES, STATUS_LABELS:STATUS_LABELS,
-    REASONS:REASONS, DEFAULT_ACCOUNTS:DEFAULT_ACCOUNTS, normalizeItem:normalizeItem,
+    REASONS:REASONS, TRIGGERS:TRIGGERS, DEFAULT_ACCOUNTS:DEFAULT_ACCOUNTS, normalizeItem:normalizeItem,
     effectiveQty:effectiveQty, calcVariance:calcVariance, computeKpis:computeKpis,
     varianceByCategory:varianceByCategory, shortageSurplus:shortageSurplus,
     isValidDateStr:isValidDateStr, isValidMonth:isValidMonth, addMonths:addMonths,
@@ -862,6 +1019,8 @@ if (typeof module !== "undefined" && module.exports){
     audit:audit, isMonthLocked:isMonthLocked, guardItemEditable:guardItemEditable,
     applyRecount:applyRecount, approveItem:approveItem, reopenItem:reopenItem,
     lockMonth:lockMonth, unlockMonth:unlockMonth, abcClassification:abcClassification,
+    daysBetween:daysBetween, isSlowMoving:isSlowMoving, dailyCountQueue:dailyCountQueue,
+    rootCausePareto:rootCausePareto, accuracyByClass:accuracyByClass,
     journalPreview:journalPreview, toCsv:toCsv, parseCsv:parseCsv, parseCsvRows:parseCsvRows,
     normHeader:normHeader, importPreview:importPreview, buildExcelXml:buildExcelXml};
 }
@@ -871,17 +1030,18 @@ if (typeof module !== "undefined" && module.exports){
 "use strict";
 /* ===== Browser UI ===== */
 (function(){
-  var STORAGE_KEY = "inventory-count-variance-control-v2";
-  var OLD_KEY = "inventory-count-variance-control-v1";
+  var STORAGE_KEY = "inventory-count-variance-control-v3";
+  var OLD_KEY = "inventory-count-variance-control-v2";
+  var OLDER_KEY = "inventory-count-variance-control-v1";
   function $(id){ return document.getElementById(id); }
   function loadState(){
     try{
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) return migrateState(JSON.parse(raw));
-      var old = window.localStorage.getItem(OLD_KEY);
+      var old = window.localStorage.getItem(OLD_KEY) || window.localStorage.getItem(OLDER_KEY);
       if (old){
         var migrated = migrateState(JSON.parse(old));
-        audit(migrated, "ترحيل بيانات", "نقلت بيانات الاصدار الاول الى الاصدار 2");
+        audit(migrated, "ترحيل بيانات", "نقلت بيانات اصدار سابق الى الاصدار 3");
         return migrated;
       }
     }catch(e){ /* storage unavailable, start empty */ }
@@ -974,6 +1134,42 @@ if (typeof module !== "undefined" && module.exports){
     $("insightSurplus").textContent = fmt(bal.surplus) + " جنيه";
     $("insightWorst").textContent = bal.worst ? bal.worst.code + "، " + fmt(bal.worst.value) + " جنيه" : "لا يوجد عجز";
   }
+  function renderQueue(){
+    var q = dailyCountQueue(state.items, todayStr(), state.settings.dailyCap);
+    $("dailyCap").value = state.settings.dailyCap;
+    $("queueNote").textContent = "مستحق للعد " + q.totalDue + " صنفا، المعروض اليوم " + q.rows.length +
+      " بسقف " + q.cap + ". اجمالي مرات العد بالسنة حسب ABC نحو " + q.annualCounts +
+      " مرة، اقسمها على ايام شغلك تعرف عدك اليومي المعقول.";
+    $("queueBody").innerHTML = q.rows.map(function(r){
+      return "<tr><td>" + escHtml(r.code) + "</td><td>" + escHtml(r.name) + "</td><td>" + r.cls + "</td><td>" +
+        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "غير مسجل") + "</td><td>" + escHtml(r.unit) +
+        "</td><td>" + escHtml(r.reasons.join("، ")) + '</td><td aria-label="خانة كتابة الكمية المعدودة"></td></tr>';
+    }).join("") || '<tr><td colspan="7">لا اصناف مستحقة للعد اليوم حسب الدورية والمحفزات المسجلة.</td></tr>';
+  }
+  function renderPareto(items){
+    if (blindHidden()){
+      $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي في الجرد الاعمى حتى كشف النتائج.</td></tr>';
+      $("paretoCheck").textContent = ""; $("accuracyCards").innerHTML = ""; return;
+    }
+    var par = rootCausePareto(items, state.thresholds);
+    $("paretoBody").innerHTML = par.rows.map(function(r){
+      return "<tr><td>" + escHtml(r.reason) + '<div class="pareto-bar" style="width:' +
+        Math.max(2, Math.min(100, r.valueSharePct)).toFixed(1) + '%"></div></td>' +
+        '<td class="num">' + fmt(r.count) + '</td><td class="num">' + fmt(r.absValue) + '</td>' +
+        '<td class="num">' + fmt(r.valueSharePct, 1) + '%</td><td class="num">' + fmt(r.cumValuePct, 1) + '%</td>' +
+        "<td>" + (r.vital ? '<span class="flag warn">حيوي، عالجه اولا</span>' : '<span class="flag info">بعد الحيوي</span>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="6">لا فروق في العرض الحالي، فلا اسباب لتحليلها.</td></tr>';
+    $("paretoCheck").textContent = par.rows.length ?
+      "فحص Pareto: مجموع عد الاسباب ناقص اجمالي اصناف الفروق يساوي " + par.checkCount +
+      "، واخر تراكمي ناقص 100% يساوي " + fmt(par.checkCum, 2) + ". الاتنين لازم صفر." : "";
+    var acc = accuracyByClass(state.items, state.thresholds, todayStr());
+    $("accuracyCards").innerHTML = ["A","B","C"].map(function(c){
+      var o = acc[c];
+      return '<div class="insight"><div class="label">دقة فئة ' + c + "، داخل الحد</div>" +
+        '<div class="value">' + (o.total ? fmt(o.withinPct, 1) + "% (" + o.within + " من " + o.total + ")" : "لا اصناف") +
+        '</div><div class="label">مطابق تماما ' + (o.total ? fmt(o.exactPct, 1) + "%" : "—") + "</div></div>";
+    }).join("");
+  }
   function renderAbc(items){
     var map = abcClassification(state.items, todayStr());
     var overdue = [];
@@ -1053,7 +1249,7 @@ if (typeof module !== "undefined" && module.exports){
       var locked = guardItemEditable(state, it) !== "";
       var mask = function(v){ return hidden ? "مخفي" : v; };
       return "<tr><td>" + escHtml(it.code) + "</td><td>" + escHtml(it.name) + "</td>" +
-        "<td>" + escHtml(it.category) + "</td><td>" + escHtml(it.location) + "</td>" +
+        "<td>" + escHtml(it.category) + "</td><td>" + escHtml([it.location, it.bin].filter(Boolean).join(" / ")) + "</td>" +
         "<td>" + escHtml(it.countMonth) + (isMonthLocked(state, it.countMonth) ? " (مقفول)" : "") + "</td>" +
         '<td class="num">' + mask(fmt(it.bookQty)) + '</td><td class="num">' + fmt(it.countedQty) + "</td>" +
         '<td class="num">' + (it.recountQty === null ? "—" : fmt(it.recountQty)) + "</td>" +
@@ -1063,7 +1259,7 @@ if (typeof module !== "undefined" && module.exports){
         '<td class="num ' + cls + '">' + mask(fmt(r.variancePct, 1) + "%") + "</td>" +
         "<td>" + (abcMap[it.code] ? abcMap[it.code].cls : "—") + "</td>" +
         '<td><span class="flag ' + (it.status === "approved" ? "no" : "info") + '">' + STATUS_LABELS[it.status] + "</span></td>" +
-        "<td>" + escHtml(it.reason || "—") + "</td>" +
+        "<td>" + escHtml(it.reason || "—") + (it.movedDuringCount ? ' <span class="flag warn">حركة اثناء العد</span>' : "") + "</td>" +
         "<td>" + (hidden ? "مخفي" : '<span class="flag ' + (r.recount ? "yes" : "no") + '">' +
           (r.recount ? "نعم، اعادة عد" : "لا") + "</span>") + "</td>" +
         '<td class="no-print"><div class="actions">' +
@@ -1073,6 +1269,8 @@ if (typeof module !== "undefined" && module.exports){
     }).join("");
     $("itemsBody").innerHTML = html ||
       '<tr><td colspan="17">لا توجد اصناف في العرض الحالي. اضف صنفا او استورد ملفا، او حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
+    renderQueue();
+    renderPareto(items);
     renderAbc(items);
     renderJournal(items);
     renderLockAndAudit();
@@ -1098,10 +1296,12 @@ if (typeof module !== "undefined" && module.exports){
     ev.preventDefault();
     var item = normalizeItem({
       code:$("fCode").value, name:$("fName").value, category:$("fCategory").value,
-      unit:$("fUnit").value, location:$("fLocation").value,
+      unit:$("fUnit").value, location:$("fLocation").value, bin:$("fBin").value,
       bookQty:$("fBookQty").value, countedQty:$("fCountedQty").value, unitCost:$("fUnitCost").value,
       countMonth:$("fCountMonth").value, countDate:$("fCountDate").value,
-      counterName:$("fCounter").value, reason:$("fReason").value, reasonNote:$("fReasonNote").value
+      counterName:$("fCounter").value, reason:$("fReason").value, reasonNote:$("fReasonNote").value,
+      lastMovementDate:$("fLastMovement").value, trigger:$("fTrigger").value,
+      movedDuringCount:$("fMoved").checked
     });
     var existing = state.items.map(function(i){ return i.code; });
     var errors = validateItem(item, existing, editingCode);
@@ -1114,7 +1314,7 @@ if (typeof module !== "undefined" && module.exports){
       var old = state.items[idx];
       var guard = guardItemEditable(state, old);
       if (guard){ setStatus(guard); return; }
-      item.recountQty = old.recountQty; item.status = old.status;
+      item.recountQty = old.recountQty; item.recountBy = old.recountBy; item.status = old.status;
       item.approver = old.approver; item.approvalDate = old.approvalDate;
       state.items[idx] = item;
       audit(state, "تعديل صنف", item.code);
@@ -1134,11 +1334,13 @@ if (typeof module !== "undefined" && module.exports){
       var it = state.items.filter(function(i){ return i.code === editingCode; })[0];
       if (!it) return;
       $("fCode").value = it.code; $("fName").value = it.name; $("fCategory").value = it.category;
-      $("fUnit").value = it.unit; $("fLocation").value = it.location;
+      $("fUnit").value = it.unit; $("fLocation").value = it.location; $("fBin").value = it.bin || "";
       $("fBookQty").value = it.bookQty; $("fCountedQty").value = it.countedQty;
       $("fUnitCost").value = it.unitCost; $("fCountMonth").value = it.countMonth;
       $("fCountDate").value = it.countDate; $("fCounter").value = it.counterName;
       $("fReason").value = it.reason; $("fReasonNote").value = it.reasonNote;
+      $("fLastMovement").value = it.lastMovementDate || ""; $("fTrigger").value = it.trigger || "";
+      $("fMoved").checked = !!it.movedDuringCount;
       $("submitBtn").textContent = "حفظ التعديل";
       $("cancelEditBtn").hidden = false;
       $("wfCode").value = it.code;
@@ -1156,6 +1358,10 @@ if (typeof module !== "undefined" && module.exports){
       setStatus("تم حذف الصنف " + code + ".");
       render();
     }
+  });
+  $("dailyCap").addEventListener("input", function(){
+    state.settings.dailyCap = Math.max(1, Math.min(200, num($("dailyCap").value) || 15));
+    renderQueue(); saveState();
   });
   ["thresholdPct","thresholdValue"].forEach(function(id){
     $(id).addEventListener("input", function(){
@@ -1244,6 +1450,13 @@ if (typeof module !== "undefined" && module.exports){
          return [it.code,it.name,a.cls || "",a.bookValue || 0,a.cycleLabel || "",a.lastCount || "",
            a.nextDue || "",a.overdue ? "نعم" : "لا"];
        })},
+      {name:"قائمة العد اليومية", headers:["الكود","الصنف","ABC","الموقع","الخانة","الوحدة","ليه يعد اليوم"],
+       totalRow:-1, rows:dailyCountQueue(state.items, todayStr(), state.settings.dailyCap).rows.map(function(r){
+         return [r.code,r.name,r.cls,r.location,r.bin,r.unit,r.reasons.join("، ")]; })},
+      {name:"Pareto الاسباب", headers:["السبب","عدد الاصناف","قيمة مطلقة","حصة القيمة %","التراكمي %","حيوي"],
+       totalRow:-1, rows:rootCausePareto(items, state.thresholds).rows.map(function(r){
+         return [r.reason,r.count,Math.round(r.absValue*100)/100,Math.round(r.valueSharePct*10)/10,
+           Math.round(r.cumValuePct*10)/10,r.vital ? "نعم" : "لا"]; })},
       {name:"معاينة القيد", headers:["الحساب","مدين","دائن","البيان"], totalRow:j.lines.length,
        rows:j.lines.map(function(l){ return [l.account,l.debit,l.credit,l.note]; })
          .concat([["الاجمالي، معاينة فقط",j.totalDebit,j.totalCredit,"الفرق " + j.difference]])}

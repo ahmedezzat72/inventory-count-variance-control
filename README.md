@@ -1,6 +1,6 @@
 # التحكم في فروق جرد المخزون، Inventory Count Variance Control
 
-> الاصدار 2 — 2026-12-27 للاستخدام الحقيقي
+> الاصدار 3 — 2026-12-28 للاستخدام الحقيقي
 >
 > تطبيق ويب عربي RTL من ملف واحد مع ملف Excel مصاحب، لمقارنة الكمية الدفترية بالكمية
 > المعدودة فعلا، وحساب فروق الجرد واعادة العد والاعتماد وتصنيف ABC.
@@ -15,13 +15,21 @@
 | الواجهة | `index.html` ملف واحد، من غير مكتبات ومن غير اتصال بالانترنت |
 | اللغة والاتجاه | عربي RTL، خطوط لا تقل عن 13px، تصميم متجاوب من 320 الى 1440 |
 | الهوية البصرية | بنفسجي عميق plum وviolet مع لمسات ذهبية |
-| ملف Excel | يبنى بـ `build_workbook.py`، ثمانية شيتات عربية RTL، Home اول شيت والشرح اخر شيت |
+| ملف Excel | يبنى بـ `build_workbook.py`، عشرة شيتات عربية RTL، Home اول شيت والشرح اخر شيت |
 | البيانات | بداية فارغة، و10 اصناف SAMPLE اختيارية في التطبيق و`sample-data.csv` وملف Excel |
-| الحفظ | `localStorage` في متصفحك فقط، مع ترحيل بيانات الاصدار الاول تلقائيا |
+| الحفظ | `localStorage` في متصفحك فقط، مع ترحيل بيانات الاصدارين الاول والثاني تلقائيا |
 
 اجماليات SAMPLE ثابتة كما هي: 10 اصناف، اجمالي قيمة الفرق ‎-4,047 جنيه،
 قيمة العجز ‎-4,342 جنيه، قيمة الزيادة 295 جنيه، اصناف تحتاج اعادة عد 5،
 دقة الجرد 10%، واكبر عجز لصنف واحد INV-003 بقيمة ‎-1,740 جنيه.
+
+## مميزات الاصدار 3
+
+- قائمة عد يومية بالاكثر استحقاقا وبسقف قابل للتعديل، تجمع المتاخر عن دورية ABC ومحفزات العد الاضافي (رصيد صفر او سالب، شكوى نفاد، استلام كبير، عينة عشوائية، راكد) والراكد فوق 180 يوم بلا حركة، وتطبع ورقة عد اعمى بالموقع وخانة الرف والوحدة من غير كمية دفترية.
+- تحليل Pareto لاسباب الفروق بالعدد والقيمة المطلقة والحصة التراكمية والاسباب الحيوية لحد 80%، مع فحصي صفر، ودقة الجرد لكل فئة ABC (مطابق تماما وداخل الحد).
+- فصل ادوار: اعادة العد بشخص غير القائم بالعد الاول ويحفظ اسما الاول منفصلا، والمعتمد شخص ثالث. حركة اثناء العد توقف الاعتماد لحد اعادة عد او توثيق في ملاحظة السبب.
+- خانة رف مرمزة وتاريخ اخر حركة ومحفز عد وحركة اثناء العد في النموذج والاستيراد والتصدير، واسباب فروق اوسع: صرف بلا اذن، استلام غير مسجل، خلط اصناف متشابهة، خطا وحدة قياس، مرتجع غير مسجل، مع ابقاء الاسباب القديمة.
+- وضع داكن تلقائي حسب نظام الجهاز، وارقام ثابتة العرض وتركيز واضح وازرار 44 بكسل وحركة مخفضة، متجاوب من 320 الى 1440.
 
 ## مميزات الاصدار 2
 
@@ -50,8 +58,8 @@
   تحرك الجدول والمؤشرات والرسوم معا.
 
 ### ملف Excel المصاحب
-- ثمانية شيتات: Home بروابط لكل الشيتات، لوحة المتابعة، ادخال، تقرير، قيد التسوية،
-  جدول الجرد الدوري، فحوصات، شرح في الاخر. كل شيت بعد Home فيه رابط رجوع الى Home.
+- عشرة شيتات: Home بروابط لكل الشيتات، لوحة المتابعة، ادخال، تقرير، قيد التسوية،
+  جدول الجرد الدوري، قائمة العد اليومية، Pareto الاسباب، فحوصات، شرح في الاخر. كل شيت بعد Home فيه رابط رجوع الى Home.
 - شيت ادخال فيه الحالة وسبب الفرق والقائم بالعد وكمية اعادة العد والمعتمد وتاريخ الاعتماد
   وشهر الجرد والقيمة الدفترية وتصنيف ABC، مع ملاحظة قفل الشهر.
 - خلايا صفراء للادخال وزرقاء للمعادلات، وصفوف احتياطية، وتجميد عناوين وفلاتر وطباعة A4.
@@ -126,14 +134,14 @@ inventory-count-variance-control/
 
 ## English summary
 
-**Inventory Count Variance Control v2 (2026-12-27)** is a single-file Arabic RTL web app
+**Inventory Count Variance Control v3 (2026-12-28)** is a single-file Arabic RTL web app
 plus a companion Excel workbook. It starts empty for real data, keeps the labelled SAMPLE
-data optional, migrates v1 browser data, imports xlsx, formatted xls, and CSV with Arabic
+data optional, migrates v1 and v2 browser data, imports xlsx, formatted xls, and CSV with Arabic
 or English headers and a preview with numbered row errors, and exports CSV, formatted
 Excel locally with no CDN, and validated JSON backups. It adds blind counting, a recount
 and approval workflow with variance reasons, ABC cycle-count scheduling, an adjustment
 journal preview only, month locking with an audit log, and an in-app Arabic guide.
-The workbook has Home first, a guide last, and eight RTL sheets. SAMPLE totals are
+Version 3 adds a capped daily count queue with a printable blind count sheet, root-cause Pareto by count and value with zero checks, accuracy by ABC class, separation of counter, recounter, and approver, a movement-during-count approval guard, bin locations, last-movement and slow-moving flags, and automatic dark mode. The workbook has Home first, a guide last, and ten RTL sheets. SAMPLE totals are
 unchanged: total variance -4,047 EGP, shortage -4,342 EGP, surplus 295 EGP, 5 recounts.
 All SAMPLE data is fictional. This is a portfolio and learning project by Ahmed Ezzat
 Ahmed, an accountant working in financial reporting, P&L, and revenue reconciliation
