@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build the inventory count variance control workbook (SAMPLE data only).
+"""Build the inventory count variance control workbook v2 (SAMPLE data only).
+
+Version 2, 2026-12-27, real use companion: Home sheet first, guide last.
 
 Usage:
     python3 build_workbook.py [output_path]
@@ -76,7 +78,7 @@ def setup_sheet(ws, title, widths, landscape=True):
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
     ws.print_options.horizontalCentered = True
-    ws.oddHeader.center.text = "التحكم في فروق جرد المخزون — SAMPLE"
+    ws.oddHeader.center.text = "التحكم في فروق جرد المخزون: SAMPLE"
     ws.oddFooter.center.text = "صفحة &P من &N"
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
@@ -92,23 +94,87 @@ def header_row(ws, row, headers):
     ws.row_dimensions[row].height = 30
 
 
+def back_link(ws):
+    c = ws["A2"]
+    c.value = "رجوع الى Home"
+    c.hyperlink = "#Home!A1"
+    c.font = Font(name="Calibri", size=11, bold=True, color=VIOLET, underline="single")
+    c.alignment = RIGHT
+
+
+def build_home(ws):
+    setup_sheet(ws, "Home", [34, 80], landscape=False)
+    style_title(ws, "A1:B1", "التحكم في فروق جرد المخزون")
+    ws["A2"] = "الاصدار 2، 2026-12-27، للاستخدام الحقيقي"
+    ws["A2"].font = BOLD_PLUM
+    ws["A2"].alignment = RIGHT
+    ws.merge_cells("A3:B3")
+    ws["A3"] = "بيانات الاصناف في هذا الملف خيالية وعليها كلمة SAMPLE للتعلم فقط. استبدلها ببياناتك قبل الاستخدام الفعلي."
+    ws["A3"].font = NORMAL
+    ws["A3"].alignment = RIGHT
+    ws.row_dimensions[3].height = 34
+    links = [
+        ("لوحة المتابعة", "المؤشرات الرئيسية ورسم قيمة الفرق حسب الفئة."),
+        ("إدخال", "بيانات الاصناف وحدود اعادة العد والحالة وسبب الفرق والاعتماد."),
+        ("تقرير", "ملخص قيمة الفرق وعدد الاصناف واعادات العد لكل فئة."),
+        ("قيد التسوية", "معاينة قيد تسوية الفروق فقط، من غير ترحيل."),
+        ("جدول الجرد الدوري", "تصنيف ABC وموعد الجرد التالي والمتاخر."),
+        ("فحوصات", "مطابقات يجب ان تكون فروقها صفرا."),
+        ("شرح", "طريقة الاستخدام خطوة بخطوة."),
+    ]
+    r = 5
+    for name, desc in links:
+        a = ws.cell(row=r, column=1, value=name)
+        a.hyperlink = f"#'{name}'!A1"
+        a.font = Font(name="Calibri", size=12, bold=True, color=VIOLET, underline="single")
+        a.fill = PatternFill("solid", fgColor=GOLD_SOFT)
+        a.alignment = RIGHT
+        a.border = BORDER
+        b = ws.cell(row=r, column=2, value=desc)
+        b.font = NORMAL
+        b.alignment = RIGHT
+        b.border = BORDER
+        ws.row_dimensions[r].height = 28
+        r += 1
+    r += 1
+    notes = [
+        "الخلايا الصفراء للادخال والزرقاء للمعادلات، لا تكتب فوق الزرقاء.",
+        "قفل الشهر: تطبيق الويب يقفل شهر الجرد ويمنع تعديله، وفك القفل عنده بسبب مسجل. في ملف Excel اكتب شهر الجرد في عمود شهر الجرد، وبعد اعتماد الشهر احفظ نسخة من الملف ولا تعدل ارقام الشهر المقفول.",
+        "الصنف المعتمد في تطبيق الويب يقفل من التعديل. في هذا الملف سجل الحالة والمعتمد وتاريخ الاعتماد في شيت ادخال.",
+        "اذا تجاوز الفرق الحد فاكتب سبب الفرق قبل الاعتماد.",
+    ]
+    for note in notes:
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+        c = ws.cell(row=r, column=1, value=note)
+        c.font = NORMAL
+        c.alignment = RIGHT
+        ws.row_dimensions[r].height = 36
+        r += 1
+    ws.sheet_properties.tabColor = GOLD
+
+
 def build_guide(ws):
     setup_sheet(ws, "شرح", [28, 95], landscape=False)
-    style_title(ws, "A1:B1", "◆ التحكم في فروق جرد المخزون — شرح الاستخدام (SAMPLE)")
+    style_title(ws, "A1:B1", "شرح الاستخدام (SAMPLE)")
+    back_link(ws)
     rows = [
-        ("الهدف", "مقارنة الكمية الدفترية بالكمية المعدودة فعليًا لكل صنف، وحساب فرق الكمية وقيمته ونسبته، وتحديد الأصناف التي تحتاج إعادة عدّ."),
-        ("بيانات SAMPLE", "كل البيانات في هذا الملف خيالية ومُعلَّمة بكلمة SAMPLE، لأغراض العرض والتعلّم فقط — ليست بيانات شركة حقيقية."),
-        ("الخلايا الصفراء", "خلايا إدخال: اكتب فيها فقط (بيانات الأصناف وحدود إعادة العدّ في شيت «إدخال»)."),
-        ("الخلايا الزرقاء", "خلايا معادلات: لا تكتب فوقها، فهي تحسب فرق الكمية وقيمة الفرق والنسبة وعلم إعادة العدّ تلقائيًا."),
-        ("حدود إعادة العدّ", "يُعلَّم الصنف «نعم» إذا بلغت نسبة فرقه المطلقة حد النسبة أو بلغت قيمة فرقه المطلقة حد القيمة (الخليتان B3 وB4 في شيت «إدخال»)."),
+        ("الهدف", "مقارنة الكمية الدفترية بالكمية المعدودة فعليًا لكل صنف، وحساب فرق الكمية وقيمته ونسبته، وتحديد الأصناف التي تحتاج إعادة عد."),
+        ("بيانات SAMPLE", "كل البيانات في هذا الملف خيالية ومُعلَمة بكلمة SAMPLE، لأغراض العرض والتعلم فقط: ليست بيانات شركة حقيقية."),
+        ("الخلايا الصفراء", "خلايا إدخال: اكتب فيها فقط (بيانات الأصناف وحدود إعادة العد في شيت «إدخال»)."),
+        ("الخلايا الزرقاء", "خلايا معادلات: لا تكتب فوقها، فهي تحسب فرق الكمية وقيمة الفرق والنسبة وعلم إعادة العد تلقائيًا."),
+        ("حدود إعادة العد", "يُعلَم الصنف «نعم» إذا بلغت نسبة فرقه المطلقة حد النسبة أو بلغت قيمة فرقه المطلقة حد القيمة (الخليتان B3 وB4 في شيت «إدخال»)."),
         ("نسبة الفرق", "فرق الكمية ÷ الكمية الدفترية. إذا كانت الكمية الدفترية صفرًا تظهر النسبة صفرًا حمايةً من القسمة على صفر."),
         ("لوحة المتابعة", "شيت «لوحة المتابعة» يعرض المؤشرات الرئيسية ورسمًا لقيمة الفرق حسب الفئة، ويتحدث تلقائيًا من شيت «إدخال»."),
-        ("التقرير", "شيت «تقرير» يلخّص قيمة الفرق وعدد الأصناف وإعادات العدّ لكل فئة."),
+        ("التقرير", "شيت «تقرير» يلخص قيمة الفرق وعدد الأصناف وإعادات العد لكل فئة."),
         ("الفحوصات", "شيت «فحوصات» يقارن الإجماليات من أكثر من مصدر؛ يجب أن تكون كل الفروق صفرًا والحالة «✓ صفر»."),
-        ("إضافة أصناف", "توجد صفوف احتياطية بمعادلات جاهزة حتى الصف 36 في شيت «إدخال» — املأ الخلايا الصفراء فقط."),
+        ("إضافة أصناف", "توجد صفوف احتياطية بمعادلات جاهزة حتى الصف 36 في شيت «إدخال»: املأ الخلايا الصفراء فقط."),
+        ("الحالة وسبب الفرق", "في شيت ادخال سجل حالة كل صنف: قيد العد او تمت اعادة العد او معتمد، وسبب الفرق والقائم بالعد وكمية اعادة العد والمعتمد وتاريخ الاعتماد وشهر الجرد. كمية اعادة العد ان وجدت هي الكمية النهائية في حساب الفرق."),
+        ("تصنيف ABC", "يحسب من القيمة الدفترية للصنف في شيت ادخال، ويعرض شيت جدول الجرد الدوري الدورية وموعد الجرد التالي والمتاخر."),
+        ("قيد التسوية", "شيت قيد التسوية معاينة فقط لمدين ودائن العجز والزيادة بحسابات قابلة للتعديل، ولا يرحل اي قيد."),
+        ("قفل الشهر", "قفل شهر الجرد وفك القفل بسبب مسجل يكونان في تطبيق الويب. في ملف Excel احفظ نسخة بعد اعتماد الشهر ولا تعدل ارقامه."),
         ("الطباعة", "كل شيت مضبوط للطباعة على A4 أفقيًا (عدا الشرح عمودي) مع ملاءمة العرض لصفحة واحدة."),
     ]
-    r = 3
+    r = 4
     for label, text in rows:
         a = ws.cell(row=r, column=1, value=label)
         a.font = BOLD_PLUM
@@ -125,15 +191,17 @@ def build_guide(ws):
 
 
 def build_input(ws):
-    setup_sheet(ws, "إدخال", [13, 26, 17, 10, 17, 13, 13, 14, 13, 15, 13, 14])
-    style_title(ws, "A1:L1", "◆ إدخال نتائج الجرد — أصفر = إدخال / أزرق = معادلة (SAMPLE)")
+    setup_sheet(ws, "إدخال", [13, 26, 17, 10, 17, 13, 13, 14, 13, 15, 13, 14,
+                             16, 18, 18, 14, 18, 14, 12, 16, 12])
+    style_title(ws, "A1:U1", "ادخال نتائج الجرد، اصفر للادخال وازرق للمعادلات (SAMPLE)")
+    back_link(ws)
 
-    ws["A3"] = "حد نسبة الفرق المطلق لإعادة العدّ"
+    ws["A3"] = "حد نسبة الفرق المطلق لإعادة العد"
     ws["A3"].font = BOLD_PLUM
     ws.merge_cells("A3:A3")
     ws["B3"] = 0.05
     ws["B3"].number_format = "0.0%"
-    ws["A4"] = "حد قيمة الفرق المطلق لإعادة العدّ (جنيه)"
+    ws["A4"] = "حد قيمة الفرق المطلق لإعادة العد (جنيه)"
     ws["A4"].font = BOLD_PLUM
     ws["B4"] = 500
     ws["B4"].number_format = '#,##0'
@@ -143,14 +211,21 @@ def build_input(ws):
         ws[cell].alignment = CENTER
         ws[cell].border = BORDER
     ws.column_dimensions["A"].width = 13
-    ws.merge_cells("C3:L3")
-    ws["C3"] = "عدّل الحدين في الخليتين الصفراوين B3 وB4 وسيتحدث علم «إعادة عدّ؟» فورًا."
+    ws.merge_cells("C3:U3")
+    ws["C3"] = "عدل الحدين في الخليتين الصفراوين B3 وB4 وسيتحدث علم «إعادة عد؟» فورًا."
     ws["C3"].font = SMALL_GREY
     ws["C3"].alignment = RIGHT
+    ws.merge_cells("C4:U4")
+    ws["C4"] = "شهر الجرد في العمود S. قفل الشهر يكون في تطبيق الويب، وبعد الاعتماد لا تعدل ارقام الشهر المقفول."
+    ws["C4"].font = SMALL_GREY
+    ws["C4"].alignment = RIGHT
 
     headers = ["كود الصنف", "اسم الصنف", "الفئة", "الوحدة", "الموقع",
                "الكمية الدفترية", "الكمية المعدودة", "تكلفة الوحدة (جنيه)",
-               "فرق الكمية", "قيمة الفرق (جنيه)", "نسبة الفرق", "إعادة عدّ؟"]
+               "فرق الكمية", "قيمة الفرق (جنيه)", "نسبة الفرق", "إعادة عد؟",
+               "الحالة", "سبب الفرق", "القائم بالعد", "كمية اعادة العد",
+               "المعتمد", "تاريخ الاعتماد", "شهر الجرد", "القيمة الدفترية",
+               "تصنيف ABC"]
     header_row(ws, 6, headers)
 
     for offset in range(LAST_ROW - FIRST_ROW + 1):
@@ -165,11 +240,28 @@ def build_input(ws):
         ws.cell(row=r, column=6).number_format = '#,##0.00'
         ws.cell(row=r, column=7).number_format = '#,##0.00'
         ws.cell(row=r, column=8).number_format = '#,##0.00'
+        reasons = {2: "تلف", 5: "خطا عد", 9: "تلف"}
+        extra = [("قيد العد" if item else None),
+                 (reasons.get(offset) if item else None),
+                 ("قائم بالعد (SAMPLE)" if item else None),
+                 None, None, None,
+                 ("2026-12" if item else None)]
+        for j, value in enumerate(extra, start=13):
+            c = ws.cell(row=r, column=j, value=value)
+            c.fill = PatternFill("solid", fgColor=YELLOW_INPUT)
+            c.font = NORMAL
+            c.alignment = CENTER
+            c.border = BORDER
+        ws.cell(row=r, column=16).number_format = '#,##0.00'
         formulas = {
-            9:  f'=IF($A{r}="","",G{r}-F{r})',
+            9:  f'=IF($A{r}="","",IF(P{r}="",G{r},P{r})-F{r})',
             10: f'=IF($A{r}="","",I{r}*H{r})',
             11: f'=IF($A{r}="","",IF(F{r}=0,0,I{r}/F{r}))',
             12: f'=IF($A{r}="","",IF(AND(I{r}<>0,OR(ABS(K{r})>=$B$3,ABS(J{r})>=$B$4)),"نعم","لا"))',
+            20: f'=IF($A{r}="","",F{r}*H{r})',
+            21: (f'=IF($A{r}="","",IF(SUM($T${FIRST_ROW}:$T${LAST_ROW})=0,"C",'
+                 f'IF((SUMIF($T${FIRST_ROW}:$T${LAST_ROW},">"&T{r}))/SUM($T${FIRST_ROW}:$T${LAST_ROW})<0.7,"A",'
+                 f'IF((SUMIF($T${FIRST_ROW}:$T${LAST_ROW},">"&T{r}))/SUM($T${FIRST_ROW}:$T${LAST_ROW})<0.9,"B","C"))))'),
         }
         for col, formula in formulas.items():
             c = ws.cell(row=r, column=col, value=formula)
@@ -180,8 +272,9 @@ def build_input(ws):
         ws.cell(row=r, column=9).number_format = '#,##0.00;[Red]-#,##0.00'
         ws.cell(row=r, column=10).number_format = '#,##0.00;[Red]-#,##0.00'
         ws.cell(row=r, column=11).number_format = '0.0%;[Red]-0.0%'
+        ws.cell(row=r, column=20).number_format = '#,##0.00'
 
-    ws.auto_filter.ref = f"A6:L{LAST_ROW}"
+    ws.auto_filter.ref = f"A6:U{LAST_ROW}"
     ws.freeze_panes = "A7"
     ws.print_title_rows = "1:6"
     ws.sheet_properties.tabColor = VIOLET
@@ -189,8 +282,9 @@ def build_input(ws):
 
 def build_report(ws):
     setup_sheet(ws, "تقرير", [24, 16, 20, 18, 20])
-    style_title(ws, "A1:E1", "◆ تقرير فروق الجرد حسب الفئة (SAMPLE)")
-    header_row(ws, 3, ["الفئة", "عدد الأصناف", "قيمة الفرق (جنيه)", "تحتاج إعادة عدّ", "ملاحظة"])
+    style_title(ws, "A1:E1", "تقرير فروق الجرد حسب الفئة (SAMPLE)")
+    back_link(ws)
+    header_row(ws, 3, ["الفئة", "عدد الأصناف", "قيمة الفرق (جنيه)", "تحتاج إعادة عد", "ملاحظة"])
     first, last = FIRST_ROW, LAST_ROW
     r = 4
     for cat in CATEGORIES:
@@ -221,7 +315,7 @@ def build_report(ws):
         letter = get_column_letter(col)
         ws.cell(row=total_row, column=col, value=f"=SUM({letter}4:{letter}{total_row - 1})")
     ws.cell(row=total_row, column=3).number_format = '#,##0.00;[Red]-#,##0.00'
-    ws.cell(row=total_row, column=5, value="—")
+    ws.cell(row=total_row, column=5, value="")
     ws.freeze_panes = "A4"
     ws.print_title_rows = "1:3"
     ws.sheet_properties.tabColor = GOLD
@@ -230,15 +324,16 @@ def build_report(ws):
 
 def build_dashboard(ws, report_total_row):
     setup_sheet(ws, "لوحة المتابعة", [24, 22, 24, 22, 24, 22])
-    style_title(ws, "A1:F1", "◆ لوحة متابعة فروق الجرد (SAMPLE)")
+    style_title(ws, "A1:F1", "لوحة متابعة فروق الجرد (SAMPLE)")
+    back_link(ws)
     first, last = FIRST_ROW, LAST_ROW
     kpis = [
-        ("أصناف تم عدّها", f"=COUNTA('إدخال'!$A${first}:$A${last})", '#,##0'),
+        ("أصناف تم عدها", f"=COUNTA('إدخال'!$A${first}:$A${last})", '#,##0'),
         ("إجمالي قيمة الفرق (جنيه)", f"=SUM('إدخال'!$J${first}:$J${last})", '#,##0.00;[Red]-#,##0.00'),
         ("قيمة العجز (جنيه)", f"=SUMIF('إدخال'!$J${first}:$J${last},\"<0\")", '#,##0.00;[Red]-#,##0.00'),
         ("قيمة الزيادة (جنيه)", f"=SUMIF('إدخال'!$J${first}:$J${last},\">0\")", '#,##0.00'),
-        ("تحتاج إعادة عدّ", f"=COUNTIF('إدخال'!$L${first}:$L${last},\"نعم\")", '#,##0'),
-        ("دقة الجرد — أصناف بلا فرق",
+        ("تحتاج إعادة عد", f"=COUNTIF('إدخال'!$L${first}:$L${last},\"نعم\")", '#,##0'),
+        ("دقة الجرد: أصناف بلا فرق",
          f"=IF(COUNTA('إدخال'!$A${first}:$A${last})=0,0,"
          f"COUNTIFS('إدخال'!$I${first}:$I${last},0,'إدخال'!$A${first}:$A${last},\"?*\")"
          f"/COUNTA('إدخال'!$A${first}:$A${last}))", '0.0%'),
@@ -263,13 +358,13 @@ def build_dashboard(ws, report_total_row):
 
     ws.merge_cells("A10:F10")
     note = ws["A10"]
-    note.value = "كل المؤشرات أعلاه معادلات حية من شيت «إدخال» — عدّل البيانات أو حدود إعادة العدّ وستتحدث اللوحة فورًا."
+    note.value = "كل المؤشرات أعلاه معادلات حية من شيت «إدخال»: عدل البيانات أو حدود إعادة العد وستتحدث اللوحة فورًا."
     note.font = SMALL_GREY
     note.alignment = RIGHT
 
     chart = BarChart()
     chart.type = "col"
-    chart.title = "قيمة فرق الجرد حسب الفئة (جنيه) — SAMPLE"
+    chart.title = "قيمة فرق الجرد حسب الفئة (جنيه): SAMPLE"
     chart.y_axis.title = "جنيه"
     chart.x_axis.title = "الفئة"
     chart.style = 10
@@ -285,9 +380,113 @@ def build_dashboard(ws, report_total_row):
     ws.freeze_panes = "A2"
 
 
+def build_journal(ws):
+    setup_sheet(ws, "قيد التسوية", [34, 20, 20, 44])
+    style_title(ws, "A1:D1", "معاينة قيد تسوية فروق الجرد، معاينة فقط")
+    back_link(ws)
+    accounts = [("حساب فروق العجز", "فروق جرد، عجز"),
+                ("حساب فروق الزيادة", "فروق جرد، زيادة"),
+                ("حساب المخزون", "المخزون")]
+    for i, (label, value) in enumerate(accounts, start=3):
+        ws.cell(row=i, column=1, value=label).font = BOLD_PLUM
+        ws.cell(row=i, column=1).alignment = RIGHT
+        c = ws.cell(row=i, column=2, value=value)
+        c.fill = PatternFill("solid", fgColor=YELLOW_INPUT)
+        c.font = NORMAL
+        c.alignment = CENTER
+        c.border = BORDER
+    ws.merge_cells("A6:D6")
+    ws["A6"] = "عدل اسماء الحسابات في الخلايا الصفراء. هذه معاينة للمراجعة فقط ولا ترحل اي قيد."
+    ws["A6"].font = SMALL_GREY
+    ws["A6"].alignment = RIGHT
+    header_row(ws, 7, ["الحساب", "مدين", "دائن", "البيان"])
+    first, last = FIRST_ROW, LAST_ROW
+    shortage = f"ABS(SUMIF('إدخال'!$J${first}:$J${last},\"<0\"))"
+    surplus = f"SUMIF('إدخال'!$J${first}:$J${last},\">0\")"
+    lines = [
+        ("=$B$3", f"={shortage}", 0, "عجز جرد"),
+        ("=$B$5", 0, f"={shortage}", "تخفيض المخزون بقيمة العجز"),
+        ("=$B$5", f"={surplus}", 0, "زيادة المخزون بقيمة الزيادة"),
+        ("=$B$4", 0, f"={surplus}", "زيادة جرد"),
+    ]
+    for i, (account, debit, credit, note) in enumerate(lines, start=8):
+        ws.cell(row=i, column=1, value=account)
+        ws.cell(row=i, column=2, value=debit)
+        ws.cell(row=i, column=3, value=credit)
+        ws.cell(row=i, column=4, value=note)
+        for col in range(1, 5):
+            c = ws.cell(row=i, column=col)
+            c.border = BORDER
+            c.alignment = CENTER if col > 1 else RIGHT
+            c.font = NORMAL
+            if col > 1:
+                c.fill = PatternFill("solid", fgColor=BLUE_FORMULA)
+            if col in (2, 3):
+                c.number_format = '#,##0.00'
+    ws.cell(row=12, column=1, value="الاجمالي")
+    ws.cell(row=12, column=2, value="=SUM(B8:B11)")
+    ws.cell(row=12, column=3, value="=SUM(C8:C11)")
+    ws.cell(row=12, column=4, value='=IF(ROUND(B12-C12,2)=0,"متوازن، الفرق صفر","غير متوازن")')
+    for col in range(1, 5):
+        c = ws.cell(row=12, column=col)
+        c.fill = PatternFill("solid", fgColor=PLUM)
+        c.font = Font(name="Calibri", size=12, bold=True, color=WHITE)
+        c.alignment = CENTER if col > 1 else RIGHT
+        c.border = BORDER
+        if col in (2, 3):
+            c.number_format = '#,##0.00'
+    ws.freeze_panes = "A8"
+    ws.sheet_properties.tabColor = GOLD
+
+
+def build_abc_schedule(ws):
+    setup_sheet(ws, "جدول الجرد الدوري", [13, 26, 12, 18, 20, 14, 16, 16])
+    style_title(ws, "A1:H1", "تصنيف ABC وجدول الجرد الدوري (SAMPLE)")
+    back_link(ws)
+    ws.merge_cells("A3:H3")
+    ws["A3"] = "A يجرد شهريا وB كل ثلاثة اشهر وC كل ستة اشهر. تاريخ اخر عد في العمود F اصفر للادخال."
+    ws["A3"].font = SMALL_GREY
+    ws["A3"].alignment = RIGHT
+    header_row(ws, 5, ["كود الصنف", "اسم الصنف", "تصنيف ABC", "القيمة الدفترية",
+                       "الدورية", "تاريخ اخر عد", "الاستحقاق التالي", "الحالة"])
+    from datetime import date
+    for offset in range(LAST_ROW - FIRST_ROW + 1):
+        r = 6 + offset
+        src = FIRST_ROW + offset
+        formulas = {
+            1: f"=IF('إدخال'!$A{src}=\"\",\"\",'إدخال'!$A{src})",
+            2: f"=IF('إدخال'!$A{src}=\"\",\"\",'إدخال'!$B{src})",
+            3: f"=IF('إدخال'!$A{src}=\"\",\"\",'إدخال'!$U{src})",
+            4: f"=IF('إدخال'!$A{src}=\"\",\"\",'إدخال'!$T{src})",
+            5: f'=IF($A{r}="","",IF($C{r}="A","شهري",IF($C{r}="B","كل ثلاثة اشهر","كل ستة اشهر")))',
+            7: f'=IF(OR($A{r}="",$F{r}=""),"",EDATE($F{r},IF($C{r}="A",1,IF($C{r}="B",3,6))))',
+            8: f'=IF($G{r}="","",IF($G{r}<TODAY(),"متاخر عن الجرد","في الموعد"))',
+        }
+        for col, formula in formulas.items():
+            c = ws.cell(row=r, column=col, value=formula)
+            c.fill = PatternFill("solid", fgColor=BLUE_FORMULA)
+            c.font = NORMAL
+            c.alignment = CENTER if col != 2 else RIGHT
+            c.border = BORDER
+        c = ws.cell(row=r, column=6,
+                    value=date(2026, 12, 27) if offset < len(SAMPLE_ITEMS) else None)
+        c.fill = PatternFill("solid", fgColor=YELLOW_INPUT)
+        c.font = NORMAL
+        c.alignment = CENTER
+        c.border = BORDER
+        c.number_format = "yyyy-mm-dd"
+        ws.cell(row=r, column=4).number_format = '#,##0.00'
+        ws.cell(row=r, column=7).number_format = "yyyy-mm-dd"
+    ws.auto_filter.ref = f"A5:H{5 + LAST_ROW - FIRST_ROW + 1}"
+    ws.freeze_panes = "A6"
+    ws.print_title_rows = "1:5"
+    ws.sheet_properties.tabColor = VIOLET
+
+
 def build_checks(ws, report_total_row):
     setup_sheet(ws, "فحوصات", [52, 22, 22, 16], landscape=False)
-    style_title(ws, "A1:D1", "◆ فحوصات المطابقة — يجب أن تكون كل الفروق صفرًا")
+    style_title(ws, "A1:D1", "فحوصات المطابقة، يجب ان تكون كل الفروق صفرا")
+    back_link(ws)
     header_row(ws, 3, ["الفحص", "القيمة الأولى", "القيمة الثانية", "الفرق / الحالة"])
     first, last = FIRST_ROW, LAST_ROW
     checks = [
@@ -295,13 +494,17 @@ def build_checks(ws, report_total_row):
          f"='تقرير'!C{report_total_row}", f"=SUM('إدخال'!$J${first}:$J${last})"),
         ("عدد الأصناف: التقرير مقابل الإدخال",
          f"='تقرير'!B{report_total_row}", f"=COUNTA('إدخال'!$A${first}:$A${last})"),
-        ("إعادات العدّ: التقرير مقابل الإدخال",
+        ("إعادات العد: التقرير مقابل الإدخال",
          f"='تقرير'!D{report_total_row}", f"=COUNTIF('إدخال'!$L${first}:$L${last},\"نعم\")"),
         ("العجز + الزيادة مقابل إجمالي قيمة الفرق",
          f"=SUMIF('إدخال'!$J${first}:$J${last},\"<0\")+SUMIF('إدخال'!$J${first}:$J${last},\">0\")",
          f"=SUM('إدخال'!$J${first}:$J${last})"),
         ("إجمالي اللوحة مقابل إجمالي التقرير",
          "='لوحة المتابعة'!C4", f"='تقرير'!C{report_total_row}"),
+        ("توازن معاينة قيد التسوية، مدين مقابل دائن",
+         "='قيد التسوية'!B12", "='قيد التسوية'!C12"),
+        ("عدد اصناف ABC مقابل عدد الاصناف",
+         f"=COUNTIF('إدخال'!$U${first}:$U${last},\"A\")+COUNTIF('إدخال'!$U${first}:$U${last},\"B\")+COUNTIF('إدخال'!$U${first}:$U${last},\"C\")", f"=COUNTA('إدخال'!$A${first}:$A${last})"),
     ]
     r = 4
     for label, first_f, second_f in checks:
@@ -322,7 +525,7 @@ def build_checks(ws, report_total_row):
     ws.cell(row=r + 1, column=1, value="النتيجة العامة").font = BOLD_PLUM
     ws.cell(row=r + 1, column=1).alignment = RIGHT
     status = ws.cell(row=r + 1, column=4,
-                     value=f'=IF(SUMPRODUCT(ABS(D4:D{r - 1}))<0.01,"✓ صفر — مطابق","✗ راجع الفروق")')
+                     value=f'=IF(SUMPRODUCT(ABS(D4:D{r - 1}))<0.01,"✓ صفر: مطابق","✗ راجع الفروق")')
     status.font = Font(name="Calibri", size=13, bold=True, color=PLUM_DEEP)
     status.fill = PatternFill("solid", fgColor=GREEN_SOFT)
     status.alignment = CENTER
@@ -333,21 +536,27 @@ def build_checks(ws, report_total_row):
 
 def build(output_path):
     wb = Workbook()
-    guide = wb.active
+    home = wb.active
     dashboard = wb.create_sheet()
     entry = wb.create_sheet()
     report = wb.create_sheet()
+    journal = wb.create_sheet()
+    abc = wb.create_sheet()
     checks = wb.create_sheet()
+    guide = wb.create_sheet()
 
-    build_guide(guide)
+    build_home(home)
     build_input(entry)
     report_total_row = build_report(report)
     build_dashboard(dashboard, report_total_row)
+    build_journal(journal)
+    build_abc_schedule(abc)
     build_checks(checks, report_total_row)
+    build_guide(guide)
 
-    wb.active = wb["لوحة المتابعة"]
-    wb.properties.creator = "Ahmed Ezzat Ahmed — portfolio/learning project (SAMPLE data)"
-    wb.properties.title = "التحكم في فروق جرد المخزون — SAMPLE"
+    wb.active = wb["Home"]
+    wb.properties.creator = "Ahmed Ezzat Ahmed, portfolio and learning project (SAMPLE data)"
+    wb.properties.title = "التحكم في فروق جرد المخزون، الاصدار 2 (SAMPLE)"
     wb.save(output_path)
     return output_path
 

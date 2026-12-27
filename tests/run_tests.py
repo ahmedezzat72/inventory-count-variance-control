@@ -15,9 +15,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILURES = []
+PASSED = 0
 
 
 def check(name, condition, detail=""):
+    global PASSED
+    if condition:
+        PASSED += 1
     status = "PASS" if condition else "FAIL"
     print(f"[{status}] {name}" + (f" — {detail}" if detail and not condition else ""))
     if not condition:
@@ -34,13 +38,25 @@ def test_files_and_html():
         check(f"exists: {rel}", (ROOT / rel).is_file())
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     check("html is Arabic RTL", 'lang="ar"' in html and 'dir="rtl"' in html)
-    check("no external dependencies",
+    check("no external deps and no CDN",
           "<script src" not in html and "<link" not in html
+          and "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
           and "cdn" not in html.lower())
-    for token in ["localStorage", "restoreBtn", "clearBtn", "exportBtn",
-                  "importFile", "categoryChart", "balanceChart",
+    check("version banner v2 real use",
+          "الاصدار 2 — 2026-12-27 للاستخدام الحقيقي" in html)
+    check("no shadda in html", "\u0651" not in html)
+    rems = [float(x) for x in re.findall(r"font-size:\s*([0-9.]+)rem", html)]
+    check("no font below 13px in rem", all(v * 16 >= 13 for v in rems), str(rems))
+    check("reduced motion and tabular nums",
+          "prefers-reduced-motion" in html and "tabular-nums" in html)
+    for token in ["localStorage", "sampleBtn", "clearBtn", "exportBtn", "excelBtn",
+                  "importFile", "backupBtn", "restoreFile", "blindToggle", "revealBtn",
+                  "recountBtn", "approveBtn", "reopenBtn", "lockBtn", "unlockBtn",
+                  "statusFilter", "abcFilter", "importPreview", "journalBody", "abcBody",
+                  "auditList", "categoryChart", "balanceChart",
                   "thresholdPct", "thresholdValue", "@media print",
-                  "overflow-x:auto"]:
+                  "overflow-x:auto", "inventory-count-variance-control-v1",
+                  "مسح", "دليل الاستخدام"]:
         check(f"html contains {token}", token in html)
     rows = list(csv.DictReader((ROOT / "sample-data.csv").open(encoding="utf-8")))
     check("sample-data.csv has 10 SAMPLE rows",
@@ -113,6 +129,105 @@ const shipped = app.parseCsv(fs.readFileSync(process.argv[3], "utf8"));
 assert.strictEqual(shipped.length, 10);
 assert.strictEqual(app.computeKpis(shipped, T).totalVariance, -4047);
 
+
+// v2: empty start, sample state totals unchanged, migration from v1 shape
+assert.strictEqual(app.emptyState().items.length, 0);
+const sample = app.sampleState();
+assert.strictEqual(sample.items.length, 10);
+assert.strictEqual(app.computeKpis(sample.items, sample.thresholds).totalVariance, -4047);
+const migrated = app.migrateState({items: app.SAMPLE_ITEMS, thresholds: {pct: 5, value: 500}});
+assert.strictEqual(migrated.items.length, 10);
+assert.strictEqual(migrated.items[0].status, "pending");
+assert.strictEqual(migrated.version, 2);
+
+// import Arabic headers, numbered errors, duplicates, skip bad rows
+let rows = [["كود الصنف","اسم الصنف","الفئة","الكمية الدفترية","الكمية المعدودة","تكلفة الوحدة","شهر الجرد"],
+  ["A1","صنف اول","فئة",10,9,5,"2026-12"],
+  ["A1","مكرر","فئة",1,1,1,"2026-12"],
+  ["A2","سالب","فئة",-1,1,1,"2026-12"],
+  ["A3","شهر غلط","فئة",1,1,1,"2026-13"]];
+let prev = app.importPreview(rows, [], {});
+assert.strictEqual(prev.accepted.length, 1);
+assert.strictEqual(prev.rejected.length, 3);
+assert.strictEqual(prev.rejected[0].row, 3);
+assert.ok(prev.rejected[0].errors.join(" ").includes("مكرر"));
+// import English headers + duplicate against existing + locked month
+rows = [["code","name","bookQty","countedQty","unitCost","countMonth","status"],
+  ["A1","dup existing",1,1,1,"2026-12","pending"],
+  ["B1","locked",1,1,1,"2026-11","pending"],
+  ["B2","ok arabic status",2,2,3,"2026-12","معتمد"]];
+prev = app.importPreview(rows, ["A1"], {"2026-11": {}});
+assert.strictEqual(prev.accepted.length, 0); // approved without approver also rejected
+assert.strictEqual(prev.rejected.length, 3);
+// CSV round trip keeps v2 fields
+const rtItem = app.normalizeItem({code:"X1",name:"صنف, بفاصلة",category:"ف",unit:"قطعة",location:"مخزن",
+  bookQty:10,countedQty:8,unitCost:2,recountQty:9,counterName:"احمد",countMonth:"2026-12",
+  countDate:"2026-12-27",status:"recounted",reason:"تلف"});
+const rt = app.parseCsv(app.toCsv([rtItem]));
+assert.strictEqual(rt.length, 1);
+assert.strictEqual(rt[0].recountQty, 9);
+assert.strictEqual(rt[0].status, "recounted");
+assert.strictEqual(rt[0].reason, "تلف");
+assert.strictEqual(app.calcVariance(rt[0], T).varianceQty, -1); // recount qty is final
+
+// backup validation: foreign, duplicate, invalid rejected; good round trip
+assert.throws(() => app.restoreBackup({app: "other", state: {items: []}}));
+assert.throws(() => app.restoreBackup({app: app.APP_ID, state: {items: [rtItem, rtItem]}}));
+assert.throws(() => app.restoreBackup({app: app.APP_ID, state: {items: [{code:"Z",name:"z",bookQty:-1,countedQty:0,unitCost:1}]}}));
+const restored = app.restoreBackup(JSON.parse(JSON.stringify(app.makeBackup(sample))));
+assert.strictEqual(restored.items.length, 10);
+
+// recount, approval needs reason over threshold, approved locked, reopen needs reason
+let st = app.sampleState();
+let res = app.approveItem(st, "INV-003", "مدير", "2026-12-27");
+assert.strictEqual(res.ok, false); // over threshold, no reason yet
+st.items.find(i => i.code === "INV-003").reason = "تلف";
+res = app.approveItem(st, "INV-003", "مدير", "2026-12-27");
+assert.strictEqual(res.ok, true);
+assert.ok(app.guardItemEditable(st, st.items.find(i => i.code === "INV-003")).length > 0);
+assert.strictEqual(app.applyRecount(st, "INV-003", 190, "احمد").ok, false);
+assert.strictEqual(app.reopenItem(st, "INV-003", "").ok, false);
+assert.strictEqual(app.reopenItem(st, "INV-003", "مراجعة").ok, true);
+res = app.applyRecount(st, "INV-003", 190, "احمد");
+assert.strictEqual(res.ok, true);
+assert.strictEqual(st.items.find(i => i.code === "INV-003").status, "recounted");
+assert.strictEqual(app.applyRecount(st, "INV-003", -1, "احمد").ok, false);
+assert.strictEqual(app.applyRecount(st, "INV-003", 190, "").ok, false);
+
+// month lock blocks recount, approval, import; unlock needs reason and audits
+assert.strictEqual(app.lockMonth(st, "2026-12").ok, true);
+assert.strictEqual(app.applyRecount(st, "INV-001", 114, "احمد").ok, false);
+assert.strictEqual(app.approveItem(st, "INV-005", "مدير", "2026-12-27").ok, false);
+assert.strictEqual(app.unlockMonth(st, "2026-12", "").ok, false);
+assert.strictEqual(app.unlockMonth(st, "2026-12", "تصحيح").ok, true);
+assert.ok(st.auditLog.some(e => e.action === "فك قفل شهر"));
+
+// ABC classification, cycle, next due, overdue
+const abc = app.abcClassification(sample.items, "2027-02-01");
+assert.strictEqual(abc["INV-003"].cls, "A");
+assert.strictEqual(abc["INV-003"].cycleMonths, 1);
+assert.strictEqual(abc["INV-003"].nextDue, "2027-01-27");
+assert.strictEqual(abc["INV-003"].overdue, true);
+assert.strictEqual(abc["INV-005"].cls, "C");
+assert.strictEqual(abc["INV-005"].cycleMonths, 6);
+assert.strictEqual(app.addMonths("2026-01-31", 1), "2026-02-28");
+assert.strictEqual(app.isValidDateStr("2026-02-30"), false);
+assert.strictEqual(app.isValidMonth("2026-13"), false);
+
+// journal preview balanced, shortage and surplus lines
+const j = app.journalPreview(sample.items, T, app.DEFAULT_ACCOUNTS);
+assert.strictEqual(j.shortage, 4342);
+assert.strictEqual(j.surplus, 295);
+assert.strictEqual(j.totalDebit, 4637);
+assert.strictEqual(j.totalCredit, 4637);
+assert.strictEqual(j.difference, 0);
+assert.strictEqual(j.balanced, true);
+assert.strictEqual(j.lines.length, 4);
+
+// local Excel XML export, no network
+const xml = app.buildExcelXml([{name:"ملخص",headers:["المؤشر","القيمة"],rows:[["اجمالي",-4047]],totalRow:0}], "2026-12-27");
+assert.ok(xml.includes("Excel.Sheet") && xml.includes("-4047") && xml.includes("ملخص"));
+
 console.log("node logic assertions: all passed");
 """
 
@@ -129,6 +244,12 @@ def test_js(html):
         syntax = subprocess.run([node, "--check", str(app_js)],
                                 capture_output=True, text=True)
         check("node --check on extracted JS", syntax.returncode == 0, syntax.stderr)
+        blocks = re.findall(r"<script>(.*?)</script>", html, re.S)
+        ui_js = Path(tmp) / "ui.js"
+        ui_js.write_text("\n".join(blocks), encoding="utf-8")
+        syntax2 = subprocess.run([node, "--check", str(ui_js)],
+                                 capture_output=True, text=True)
+        check("node --check on all script blocks", syntax2.returncode == 0, syntax2.stderr)
         harness = Path(tmp) / "harness.js"
         harness.write_text(NODE_HARNESS, encoding="utf-8")
         run = subprocess.run(
@@ -155,18 +276,31 @@ def test_workbook():
         if run.returncode != 0:
             return
         wb = load_workbook(out)
-        expected = ["شرح", "لوحة المتابعة", "إدخال", "تقرير", "فحوصات"]
+        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "فحوصات", "شرح"]
         check("workbook sheets", wb.sheetnames == expected, str(wb.sheetnames))
         check("all sheets RTL",
               all(wb[s].sheet_view.rightToLeft for s in expected))
         entry = wb["إدخال"]
         check("thresholds seeded", entry["B3"].value == 0.05 and entry["B4"].value == 500)
-        check("variance qty formula", "G7-F7" in str(entry["I7"].value))
+        check("variance qty formula uses recount qty when present", "P7" in str(entry["I7"].value) and "G7" in str(entry["I7"].value))
         check("variance value formula", "I7*H7" in str(entry["J7"].value))
         check("variance % zero-guard formula", "IF(F7=0,0" in str(entry["K7"].value))
         check("recount formula uses thresholds",
               "$B$3" in str(entry["L7"].value) and "$B$4" in str(entry["L7"].value))
         check("spare rows carry formulas", str(entry["I36"].value).startswith("="))
+        check("home first and guide last", wb.sheetnames[0] == "Home" and wb.sheetnames[-1] == "شرح")
+        check("back link on every sheet after Home",
+              all("Home" in str(wb[s]["A2"].value) for s in expected[1:]))
+        check("home links to sheets", wb["Home"]["A5"].hyperlink is not None)
+        check("entry v2 headers", [entry.cell(row=6, column=c).value for c in (13, 14, 16, 17, 19, 21)]
+              == ["الحالة", "سبب الفرق", "كمية اعادة العد", "المعتمد", "شهر الجرد", "تصنيف ABC"])
+        check("abc formula in entry", "SUMIF" in str(entry["U7"].value))
+        journal = wb["قيد التسوية"]
+        check("journal preview formulas", "SUMIF" in str(journal["B8"].value)
+              and str(journal["B12"].value) == "=SUM(B8:B11)")
+        abc_sheet = wb["جدول الجرد الدوري"]
+        check("abc schedule formulas", "EDATE" in str(abc_sheet["G6"].value)
+              and "TODAY" in str(abc_sheet["H6"].value))
         check("input cells yellow / formula cells blue",
               entry["F7"].fill.fgColor.rgb.endswith("FFF2CC")
               and entry["J7"].fill.fgColor.rgb.endswith("DDEBF7"))
@@ -185,7 +319,7 @@ def test_workbook():
         checks = wb["فحوصات"]
         check("checks zero-difference formulas",
               str(checks["D4"].value) == "=B4-C4"
-              and "SUMPRODUCT(ABS(" in str(checks["D10"].value))
+              and "SUMPRODUCT(ABS(" in str(checks["D12"].value))
         # Recompute SAMPLE totals in Python and compare with expected values.
         items = [(entry.cell(row=r, column=6).value,
                   entry.cell(row=r, column=7).value,
@@ -196,7 +330,7 @@ def test_workbook():
 
 FORBIDDEN = [
     r"\bPOS\b", r"\bOdoo\b", r"\bSAP\b", r"\bQuickBooks\b", r"\bXero\b",
-    r"Power\s*BI", r"fluent\s+English", r"tax\s+filing",
+    r"Power\s*BI", r"\bIFRS\b", r"fluent\s+English", r"tax\s+filing",
     r"full\s+month-end\s+closing", r"professional\s+programmer",
     r"expert\s+developer",
 ]
@@ -221,11 +355,14 @@ def main():
     test_workbook()
     test_forbidden_claims()
     print()
+    print(f"checks passed: {PASSED}, failed: {len(FAILURES)}")
     if FAILURES:
         print(f"FAILED: {len(FAILURES)} check(s): {', '.join(FAILURES)}")
         return 1
     print("ALL TESTS PASSED")
     return 0
+
+
 
 
 if __name__ == "__main__":
