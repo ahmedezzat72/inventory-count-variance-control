@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b1145">
 <meta name="mobile-web-app-capable" content="yes">
-<title>التحكم في فروق جرد المخزون</title>
+<title>فروق جرد المخزون</title>
 <style>
   :root{
     --plum:#3b1145; --violet:#6d28a8; --violet-2:#8b3fc7; --lilac:#f3eafd;
@@ -137,72 +137,74 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="badge">الاصدار 4 — 2026-12-29 للاستخدام الحقيقي</span>
-    <span class="badge soft">بياناتك تحفظ في متصفحك فقط</span>
-    <h1>التحكم في <span class="gold">فروق جرد المخزون</span></h1>
-    <p>قارن الكمية الدفترية بالكمية المعدودة فعلا لكل صنف، واحسب فرق الكمية وقيمته ونسبته،
-       وحدد الاصناف التي تحتاج اعادة عد حسب حدود قابلة للتعديل. البداية فارغة لبياناتك الحقيقية،
-       وزر بيانات SAMPLE التجريبية موجود للتعلم فقط ولا يحمل تلقائيا.</p>
+    <span class="badge">الإصدار 4 بتاريخ 29/12/2026</span>
+    <span class="badge soft">بياناتك محفوظة في متصفحك فقط</span>
+    <h1><span class="gold">فروق جرد المخزون</span></h1>
+    <p>قارن الكمية المكتوبة في الدفاتر بالكمية المعدودة فعليا في المخزن لكل صنف،
+       واعرف فرق الكمية وقيمته بالجنيه ونسبته، والأصناف التي تحتاج إعادة عد.
+       كل التواريخ هنا بصيغة يوم/شهر/سنة، مثل 27/12/2026.
+       البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE التجريبية للتعلم فقط ولا تحمل إلا إذا ضغطت زرها.</p>
     <div class="hero-rule" aria-hidden="true"></div>
   </header>
 
-  <div class="kpis" aria-label="مؤشرات ملخص الجرد">
-    <div class="kpi"><div class="label">اصناف في العرض الحالي</div><div class="value" id="kpiCount">0</div><div class="hint">حسب الفلاتر المختارة</div></div>
-    <div class="kpi"><div class="label">اجمالي قيمة الفرق</div><div class="value" id="kpiVariance">0</div><div class="hint">جنيه، موجب زيادة وسالب عجز</div></div>
-    <div class="kpi"><div class="label">قيمة العجز</div><div class="value" id="kpiShortage">0</div><div class="hint">جنيه، مجموع الفروق السالبة فقط</div></div>
-    <div class="kpi"><div class="label">تحتاج اعادة عد</div><div class="value" id="kpiRecount">0</div><div class="hint">حسب حدود النسبة والقيمة</div></div>
+  <div class="kpis" aria-label="ملخص نتيجة الجرد">
+    <div class="kpi"><div class="label">عدد الأصناف المعروضة</div><div class="value" id="kpiCount">0</div><div class="hint">حسب البحث والتصفية المختارة</div></div>
+    <div class="kpi"><div class="label">إجمالي قيمة الفرق</div><div class="value" id="kpiVariance">0</div><div class="hint">بالجنيه، الموجب زيادة والسالب عجز</div></div>
+    <div class="kpi"><div class="label">قيمة العجز</div><div class="value" id="kpiShortage">0</div><div class="hint">بالجنيه، مجموع قيم العجز فقط</div></div>
+    <div class="kpi"><div class="label">أصناف تحتاج إعادة عد</div><div class="value" id="kpiRecount">0</div><div class="hint">لأن فرقها أكبر من الحد المسموح</div></div>
   </div>
 
   <section class="panel" aria-labelledby="chartsTitle">
-    <h2 id="chartsTitle">لوحة تحليل الفروق</h2>
-    <p class="note" id="blindChartNote" hidden>الوضع الاعمى مفعول: الرسوم وقيم الفروق مخفية حتى تكشف النتائج.</p>
+    <h2 id="chartsTitle">رسوم توضح الفروق</h2>
+    <p class="note" id="blindChartNote" hidden>العد من غير رؤية الكمية في الدفاتر شغال الآن: الرسوم وقيم الفروق مخفية حتى تضغط زر إظهار النتائج.</p>
     <div id="chartsWrap">
     <div class="charts">
       <div class="chart-card">
         <h3>قيمة الفرق حسب الفئة</h3>
-        <p class="sub">اعمدة ذهبية للزيادة وبنفسجية داكنة للعجز، بالجنيه</p>
+        <p class="sub">الأعمدة الذهبية للزيادة والبنفسجية للعجز، والقيم بالجنيه</p>
         <div id="categoryChart" role="img" aria-label="رسم بياني لقيمة فرق الجرد حسب الفئة"></div>
         <div class="legend"><span><span class="swatch" style="background:#c9a227"></span>زيادة</span><span><span class="swatch" style="background:#6d28a8"></span>عجز</span></div>
       </div>
       <div class="chart-card">
-        <h3>العجز مقابل الزيادة</h3>
-        <p class="sub">اجمالي قيم الفروق السالبة والموجبة</p>
+        <h3>العجز والزيادة</h3>
+        <p class="sub">إجمالي قيم العجز وإجمالي قيم الزيادة بالجنيه</p>
         <div id="balanceChart" role="img" aria-label="رسم بياني يقارن اجمالي العجز باجمالي الزيادة"></div>
         <div class="legend"><span><span class="swatch" style="background:#b4233a"></span>عجز</span><span><span class="swatch" style="background:#16794c"></span>زيادة</span></div>
       </div>
     </div>
     <div class="insights">
-      <div class="insight"><div class="label">دقة الجرد، اصناف بلا فرق</div><div class="value" id="insightAccuracy">—</div></div>
-      <div class="insight"><div class="label">قيمة الزيادة الاجمالية</div><div class="value" id="insightSurplus">—</div></div>
-      <div class="insight"><div class="label">اكبر عجز لصنف واحد</div><div class="value" id="insightWorst">—</div></div>
+      <div class="insight"><div class="label">دقة الجرد: أصناف بلا أي فرق</div><div class="value" id="insightAccuracy">—</div></div>
+      <div class="insight"><div class="label">إجمالي قيمة الزيادة</div><div class="value" id="insightSurplus">—</div></div>
+      <div class="insight"><div class="label">أكبر عجز في صنف واحد</div><div class="value" id="insightWorst">—</div></div>
     </div>
     </div>
   </section>
 
   <section class="panel no-print" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle">حدود اعادة العد والوضع الاعمى</h2>
+    <h2 id="settingsTitle">متى يحتاج الصنف إعادة عد؟</h2>
     <div class="grid">
       <div class="field">
-        <label for="thresholdPct">حد نسبة الفرق المطلق (%)</label>
+        <label for="thresholdPct">أكبر نسبة فرق مسموحة (%)</label>
         <input type="number" id="thresholdPct" min="0" step="0.1" value="5">
       </div>
       <div class="field">
-        <label for="thresholdValue">حد قيمة الفرق المطلق (جنيه)</label>
+        <label for="thresholdValue">أكبر قيمة فرق مسموحة (جنيه)</label>
         <input type="number" id="thresholdValue" min="0" step="10" value="500">
       </div>
-      <div class="field"><label for="dailyCap">سقف قائمة العد اليومية (صنف)</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
-      <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> جرد اعمى: اخفاء الدفتري والفرق</label>
+      <div class="field"><label for="dailyCap">أقصى عدد أصناف تعد في اليوم</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
+      <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> عد من غير رؤية الكمية في الدفاتر ولا الفرق</label>
       <div class="field">
         <label aria-hidden="true">&nbsp;</label>
-        <button type="button" class="ghost" id="revealBtn">كشف النتائج</button>
+        <button type="button" class="ghost" id="revealBtn">إظهار النتائج</button>
       </div>
     </div>
-    <p class="note">يعلم الصنف باعادة العد اذا بلغت نسبة فرقه المطلقة حد النسبة او بلغت قيمة فرقه المطلقة حد القيمة.
-    في الجرد الاعمى يعد القائم بالعد من غير ما يشوف الكمية الدفترية ولا الفرق، وبعد الانتهاء اضغط كشف النتائج.</p>
+    <p class="note">يحتاج الصنف إعادة عد إذا كانت نسبة فرقه، بالزيادة أو النقص، أكبر من النسبة المسموحة
+    أو كانت قيمة فرقه أكبر من القيمة المسموحة. وفي العد من غير رؤية الدفاتر، من يعد لا يرى الكمية
+    المكتوبة في الدفاتر ولا الفرق، وبعد ما يخلص العد اضغط زر إظهار النتائج.</p>
   </section>
 
   <section class="panel no-print" aria-labelledby="formTitle">
-    <h2 id="formTitle">اضافة / تعديل صنف</h2>
+    <h2 id="formTitle">إضافة صنف أو تعديله</h2>
     <form id="itemForm">
       <div class="grid">
         <div class="field"><label for="fCode">كود الصنف *</label><input id="fCode" required placeholder="INV-011"></div>
@@ -210,161 +212,168 @@
         <div class="field"><label for="fCategory">الفئة</label><input id="fCategory" placeholder="مواد غذائية"></div>
         <div class="field"><label for="fUnit">الوحدة</label><input id="fUnit" placeholder="كجم / علبة / قطعة"></div>
         <div class="field"><label for="fLocation">الموقع</label><input id="fLocation" placeholder="المخزن الرئيسي"></div>
-        <div class="field"><label for="fBin">خانة الرف (ممر-رف-خانة)</label><input id="fBin" placeholder="B-3-2"></div>
-        <div class="field"><label for="fBookQty">الكمية الدفترية *</label><input type="number" id="fBookQty" required min="0" step="any" value="0"></div>
-        <div class="field"><label for="fCountedQty">الكمية المعدودة *</label><input type="number" id="fCountedQty" required min="0" step="any" value="0"></div>
+        <div class="field"><label for="fBin">مكان الصنف على الرف</label><input id="fBin" placeholder="مثال: ممر B، رف 3، خانة 2"></div>
+        <div class="field"><label for="fBookQty">الكمية في الدفاتر *</label><input type="number" id="fBookQty" required min="0" step="any" value="0"></div>
+        <div class="field"><label for="fCountedQty">الكمية المعدودة فعليا *</label><input type="number" id="fCountedQty" required min="0" step="any" value="0"></div>
         <div class="field"><label for="fUnitCost">تكلفة الوحدة (جنيه) *</label><input type="number" id="fUnitCost" required min="0" step="any" value="0"></div>
-        <div class="field"><label for="fCountMonth">شهر الجرد *</label><input type="month" id="fCountMonth" required></div>
-        <div class="field"><label for="fCountDate">تاريخ العد</label><input type="date" id="fCountDate"></div>
-        <div class="field"><label for="fCounter">القائم بالعد</label><input id="fCounter" placeholder="اسم القائم بالعد"></div>
+        <div class="field"><label for="fCountMonth">شهر الجرد * (شهر/سنة)</label><input type="month" id="fCountMonth" required></div>
+        <div class="field"><label for="fCountDate">تاريخ العد (يوم/شهر/سنة)</label><input type="date" id="fCountDate"></div>
+        <div class="field"><label for="fCounter">اسم من قام بالعد</label><input id="fCounter" placeholder="اكتب الاسم"></div>
         <div class="field"><label for="fReason">سبب الفرق</label>
           <select id="fReason">
-            <option value="">بدون سبب بعد</option>
-            <option>تلف</option><option>فقد او سرقة</option><option>خطا ادخال</option>
-            <option>خطا عد</option><option>تحويل غير مسجل</option><option>انتهاء صلاحية</option>
-            <option>صرف بلا اذن</option><option>استلام غير مسجل</option><option>خلط اصناف متشابهة</option>
-            <option>خطا وحدة قياس</option><option>مرتجع غير مسجل</option><option>اخرى</option>
+            <option value="">لم يكتب السبب بعد</option>
+            <option>تلف</option><option>فقد أو سرقة</option><option>خطأ إدخال</option>
+            <option>خطأ في العد</option><option>تحويل غير مسجل</option><option>انتهاء الصلاحية</option>
+            <option>صرف بدون إذن</option><option>استلام غير مسجل</option><option>خلط أصناف متشابهة</option>
+            <option>خطأ في وحدة القياس</option><option>مرتجع غير مسجل</option><option>أخرى</option>
           </select>
         </div>
-        <div class="field"><label for="fReasonNote">ملاحظة السبب</label><input id="fReasonNote" placeholder="تفاصيل اضافية عند الحاجة"></div>
-        <div class="field"><label for="fLastMovement">تاريخ اخر حركة</label><input type="date" id="fLastMovement"></div>
-        <div class="field"><label for="fTrigger">محفز عد اضافي</label>
-          <select id="fTrigger"><option value="">دوري فقط</option><option>دوري حسب ABC</option>
-          <option>رصيد صفر او سالب</option><option>شكوى نفاد</option><option>استلام كبير</option>
-          <option>عينة عشوائية</option><option>راكد يحتاج قرار</option></select></div>
-        <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حصلت حركة اثناء العد</label>
+        <div class="field"><label for="fReasonNote">ملاحظة عن سبب الفرق</label><input id="fReasonNote" placeholder="اكتب تفاصيل إضافية عند الحاجة"></div>
+        <div class="field"><label for="fLastMovement">تاريخ آخر حركة (يوم/شهر/سنة)</label><input type="date" id="fLastMovement"></div>
+        <div class="field"><label for="fTrigger">سبب إضافي لعد الصنف</label>
+          <select id="fTrigger"><option value="">لا يوجد، العد الدوري فقط</option><option>موعد الجرد الدوري</option>
+          <option>الرصيد في الدفاتر صفر أو سالب</option><option>شكوى أن الصنف نفد</option><option>استلام كبير</option>
+          <option>عينة عشوائية</option><option>صنف راكد يحتاج قرار</option></select></div>
+        <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حصل صرف أو استلام وقت العد</label>
       </div>
       <div class="row">
-        <button type="submit" id="submitBtn">اضافة الصنف</button>
-        <button type="button" class="ghost" id="cancelEditBtn" hidden>الغاء التعديل</button>
+        <button type="submit" id="submitBtn">إضافة الصنف</button>
+        <button type="button" class="ghost" id="cancelEditBtn" hidden>إلغاء التعديل</button>
       </div>
     </form>
   </section>
 
   <section class="panel no-print" aria-labelledby="workflowTitle">
-    <h2 id="workflowTitle">اعادة العد والاعتماد</h2>
+    <h2 id="workflowTitle">إعادة العد واعتماد النتيجة</h2>
     <div class="grid">
       <div class="field"><label for="wfCode">الصنف</label><select id="wfCode"></select></div>
-      <div class="field"><label for="wfRecountQty">كمية اعادة العد</label><input type="number" id="wfRecountQty" min="0" step="any" placeholder="الكمية بعد اعادة العد"></div>
-      <div class="field"><label for="wfCounter">القائم باعادة العد *</label><input id="wfCounter" placeholder="الاسم"></div>
-      <div class="field"><label for="wfApprover">المعتمد *</label><input id="wfApprover" placeholder="اسم المعتمد"></div>
-      <div class="field"><label for="wfApprovalDate">تاريخ الاعتماد</label><input type="date" id="wfApprovalDate"></div>
-      <div class="field"><label for="wfReopenReason">سبب اعادة الفتح</label><input id="wfReopenReason" placeholder="مطلوب لاعادة فتح صنف معتمد"></div>
-      <div class="field"><label for="wfEscalationDecision">قرار التصعيد عند بقاء الفرق فوق الحد</label>
-        <select id="wfEscalationDecision"><option value="">اختر قرار المعتمد</option>
+      <div class="field"><label for="wfRecountQty">الكمية بعد إعادة العد</label><input type="number" id="wfRecountQty" min="0" step="any" placeholder="اكتب الكمية المعدودة في إعادة العد"></div>
+      <div class="field"><label for="wfCounter">اسم من قام بإعادة العد *</label><input id="wfCounter" placeholder="الاسم"></div>
+      <div class="field"><label for="wfApprover">اسم المعتمد *</label><input id="wfApprover" placeholder="اسم المعتمد"></div>
+      <div class="field"><label for="wfApprovalDate">تاريخ الاعتماد (يوم/شهر/سنة)</label><input type="date" id="wfApprovalDate"></div>
+      <div class="field"><label for="wfReopenReason">سبب إعادة فتح الصنف المعتمد</label><input id="wfReopenReason" placeholder="لازم تكتبه عشان تفتح صنفا معتمدا"></div>
+      <div class="field"><label for="wfEscalationDecision">قرار المعتمد إذا بقي الفرق أكبر من الحد بعد إعادة العد</label>
+        <select id="wfEscalationDecision"><option value="">اختر القرار</option>
         <option value="accept_variance">قبول الفرق كما هو</option>
         <option value="third_count">عد ثالث</option></select></div>
-      <div class="field"><label for="wfEscalationNote">ملاحظة التصعيد</label><input id="wfEscalationNote" placeholder="مطلوبة مع قرار التصعيد"></div>
+      <div class="field"><label for="wfEscalationNote">ملاحظة توضح سبب القرار</label><input id="wfEscalationNote" placeholder="لازم تكتبها مع القرار"></div>
     </div>
     <div class="row">
-      <button type="button" id="recountBtn">تسجيل اعادة العد</button>
-      <button type="button" id="approveBtn">اعتماد الصنف</button>
-      <button type="button" class="ghost" id="reopenBtn">اعادة فتح المعتمد</button>
-      <button type="button" class="ghost" id="escalateBtn">تسجيل قرار التصعيد</button>
+      <button type="button" id="recountBtn">تسجيل إعادة العد</button>
+      <button type="button" id="approveBtn">اعتماد نتيجة الصنف</button>
+      <button type="button" class="ghost" id="reopenBtn">إعادة فتح الصنف المعتمد</button>
+      <button type="button" class="ghost" id="escalateBtn">تسجيل قرار المعتمد</button>
     </div>
-    <p class="note">حالات الصنف: قيد العد، ثم تمت اعادة العد، ثم معتمد. الصنف المعتمد يقفل من التعديل والحذف
-    ولا يفتح الا بسبب مكتوب يسجل في سجل الاحداث. اذا تجاوز الفرق الحد فسبب الفرق مطلوب قبل الاعتماد.
-    كمية اعادة العد، ان وجدت، هي الكمية النهائية المستخدمة في حساب الفرق، وكمية العد الثالث ان سجلت تتقدم عليها. اعادة العد بشخص غير القائم بالعد الاول، والمعتمد شخص ثالث غير الاتنين. لو حصلت حركة اثناء العد، الاعتماد يقف لحد اعادة عد او توثيق في ملاحظة السبب.
-    لو فضل الفرق فوق الحد بعد اعادة العد يبقى الصنف مصعدا، ولازم المعتمد يقرر: قبول الفرق او عد ثالث، مع ملاحظة مكتوبة، قبل الاعتماد.</p>
+    <p class="note">حالة الصنف تمر بثلاث مراحل: لم يعتمد بعد، ثم تمت إعادة العد، ثم معتمد.
+    الصنف المعتمد لا يقبل التعديل أو الحذف، ولا يفتح مرة أخرى إلا بسبب مكتوب يسجل في سجل الأحداث.
+    إذا كان الفرق أكبر من الحد المسموح فلازم تكتب سبب الفرق قبل الاعتماد.
+    كمية إعادة العد، إذا سجلت، هي الكمية النهائية التي يحسب عليها الفرق، وإذا سجل عد ثالث فكميته هي النهائية.
+    إعادة العد تكون بشخص غير من قام بالعد الأول، والمعتمد شخص ثالث غير الاثنين.
+    إذا حصل صرف أو استلام وقت العد، يقف الاعتماد حتى تعيد العد أو تكتب ما حدث في ملاحظة سبب الفرق.
+    وإذا بقي الفرق أكبر من الحد بعد إعادة العد، لازم المعتمد يقرر أولا: قبول الفرق كما هو أو عد ثالث،
+    مع ملاحظة مكتوبة توضح السبب، وبعدها فقط يمكن الاعتماد.</p>
   </section>
 
   <section class="panel" aria-labelledby="tableTitle">
     <h2 id="tableTitle">نتائج الجرد</h2>
     <div class="toolbar no-print">
-      <div class="field"><label for="searchInput">بحث (كود / اسم / موقع)</label><input id="searchInput" type="search" placeholder="ابحث هنا"></div>
-      <div class="field"><label for="categoryFilter">تصفية بالفئة</label><select id="categoryFilter"><option value="">كل الفئات</option></select></div>
-      <div class="field"><label for="statusFilter">تصفية بالحالة</label>
+      <div class="field"><label for="searchInput">ابحث بكود الصنف أو اسمه أو مكانه</label><input id="searchInput" type="search" placeholder="ابحث هنا"></div>
+      <div class="field"><label for="categoryFilter">اعرض فئة واحدة</label><select id="categoryFilter"><option value="">كل الفئات</option></select></div>
+      <div class="field"><label for="statusFilter">اعرض حالة واحدة</label>
         <select id="statusFilter">
           <option value="">كل الحالات</option>
-          <option value="pending">قيد العد</option>
-          <option value="recounted">تمت اعادة العد</option>
+          <option value="pending">لم يعتمد بعد</option>
+          <option value="recounted">تمت إعادة العد</option>
           <option value="approved">معتمد</option>
         </select>
       </div>
-      <div class="field"><label for="abcFilter">تصفية بتصنيف ABC</label>
+      <div class="field"><label for="abcFilter">اعرض فئة ABC واحدة</label>
         <select id="abcFilter">
           <option value="">كل التصنيفات</option>
-          <option value="A">A شهري</option>
-          <option value="B">B ربع سنوي</option>
-          <option value="C">C نصف سنوي</option>
+          <option value="A">A: يجرد كل شهر</option>
+          <option value="B">B: يجرد كل 3 أشهر</option>
+          <option value="C">C: يجرد كل 6 أشهر</option>
         </select>
       </div>
-      <label class="check" for="recountOnly"><input type="checkbox" id="recountOnly"> اعادة العد فقط</label>
+      <label class="check" for="recountOnly"><input type="checkbox" id="recountOnly"> الأصناف التي تحتاج إعادة عد فقط</label>
     </div>
     <div class="row no-print">
-      <button type="button" class="ghost" id="exportBtn">تصدير CSV</button>
-      <button type="button" class="ghost" id="excelBtn">تصدير تقرير Excel</button>
-      <label class="btn ghost" for="importFile">استيراد Excel / CSV</label>
+      <button type="button" class="ghost" id="exportBtn">تنزيل ملف CSV</button>
+      <button type="button" class="ghost" id="excelBtn">تنزيل تقرير Excel</button>
+      <label class="btn ghost" for="importFile">استيراد ملف Excel أو CSV</label>
       <input type="file" id="importFile" accept=".csv,.xlsx,.xls,text/csv" hidden>
-      <button type="button" class="ghost" id="backupBtn">نسخة JSON احتياطية</button>
-      <label class="btn ghost" for="restoreFile">استعادة JSON</label>
+      <button type="button" class="ghost" id="backupBtn">تنزيل نسخة احتياطية</button>
+      <label class="btn ghost" for="restoreFile">استعادة نسخة احتياطية</label>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       <button type="button" class="ghost" id="printBtn">طباعة التقرير</button>
-      <button type="button" class="ghost" id="sampleBtn">تحميل بيانات SAMPLE التجريبية</button>
-      <button type="button" class="danger" id="clearBtn">مسح الكل</button>
+      <button type="button" class="ghost" id="sampleBtn">عرض بيانات SAMPLE التجريبية للتعلم</button>
+      <button type="button" class="danger" id="clearBtn">مسح كل البيانات</button>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
     <div class="preview-box no-print" id="importPreview" aria-live="polite"></div>
     <div class="table-wrap">
       <table>
-        <caption>فروق الجرد لكل صنف، القيم السالبة عجز والموجبة زيادة</caption>
+        <caption>نتيجة جرد كل صنف، القيمة السالبة عجز والموجبة زيادة، وشهر الجرد مكتوب بيوم 01 من الشهر</caption>
         <thead>
           <tr>
-            <th scope="col">الكود</th><th scope="col">الصنف</th><th scope="col">الفئة</th>
-            <th scope="col">الموقع</th><th scope="col">شهر الجرد</th>
-            <th scope="col" class="num">دفتري</th><th scope="col" class="num">معدود</th>
-            <th scope="col" class="num">اعادة عد</th><th scope="col" class="num">تكلفة الوحدة</th>
-            <th scope="col" class="num">فرق الكمية</th><th scope="col" class="num">قيمة الفرق</th>
-            <th scope="col" class="num">نسبة الفرق</th><th scope="col">ABC</th>
+            <th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">الفئة</th>
+            <th scope="col">المكان</th><th scope="col">شهر الجرد</th>
+            <th scope="col" class="num">الكمية في الدفاتر</th><th scope="col" class="num">الكمية المعدودة فعليا</th>
+            <th scope="col" class="num">كمية إعادة العد</th><th scope="col" class="num">تكلفة الوحدة بالجنيه</th>
+            <th scope="col" class="num">فرق الكمية</th><th scope="col" class="num">قيمة الفرق بالجنيه</th>
+            <th scope="col" class="num">نسبة الفرق</th><th scope="col">تصنيف ABC</th>
             <th scope="col">الحالة</th><th scope="col">سبب الفرق</th>
-            <th scope="col">اعادة عد؟</th><th scope="col" class="no-print">اجراءات</th>
+            <th scope="col">يحتاج إعادة عد؟</th><th scope="col" class="no-print">تعديل أو حذف</th>
           </tr>
         </thead>
         <tbody id="itemsBody"></tbody>
       </table>
     </div>
-    <p class="note">نسبة الفرق تساوي فرق الكمية مقسوما على الكمية الدفترية. اذا كانت الكمية الدفترية صفرا
-    تعرض النسبة 0% حماية من القسمة على صفر، ويعتمد قرار اعادة العد حينها على قيمة الفرق.
-    المؤشرات والرسوم والجدول تتحرك معا حسب الفلاتر.</p>
+    <p class="note">نسبة الفرق تساوي فرق الكمية مقسوما على الكمية في الدفاتر. إذا كانت الكمية في الدفاتر صفرا
+    تظهر النسبة 0% حتى لا نقسم على صفر، وقرار إعادة العد وقتها يعتمد على قيمة الفرق بالجنيه.
+    الملخص والرسوم والجدول يتغيرون معا حسب البحث والتصفية التي اخترتها.</p>
   </section>
 
   <section class="panel" aria-labelledby="queueTitle">
-    <h2 id="queueTitle">قائمة العد اليومية وورقة العد الاعمى</h2>
+    <h2 id="queueTitle">أصناف تعد اليوم، وورقة عد للطباعة</h2>
     <p class="note" id="queueNote"></p>
     <div class="table-wrap"><table class="narrow">
-      <caption>اصناف تستحق العد اليوم مرتبة بالمخاطرة، الورقة المطبوعة بلا كمية دفترية</caption>
-      <thead><tr><th scope="col">الكود</th><th scope="col">الصنف</th><th scope="col">ABC</th>
-      <th scope="col">الموقع والخانة</th><th scope="col">الوحدة</th><th scope="col">ليه يعد اليوم؟</th>
-      <th scope="col">الكمية المعدودة (تكتب يدويا)</th></tr></thead>
+      <caption>أصناف تحتاج أن تعد اليوم، الأهم أولا، والورقة المطبوعة لا تظهر الكمية في الدفاتر</caption>
+      <thead><tr><th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">تصنيف ABC</th>
+      <th scope="col">المكان على الرف</th><th scope="col">الوحدة</th><th scope="col">لماذا يعد اليوم؟</th>
+      <th scope="col">الكمية المعدودة، تكتب باليد</th></tr></thead>
       <tbody id="queueBody"></tbody></table></div>
-    <p class="note">اطبع الصفحة وخد الورقة دي للمخزن: فيها الاسم والمكان والوحدة بس، من غير دفتري ولا فرق.
-    العد الاضافي عند رصيد صفر او شكوى نفاد او استلام كبير او عينة عشوائية او راكد فوق 180 يوم.</p>
+    <p class="note">اطبع الصفحة وخذ هذه الورقة إلى المخزن: فيها اسم الصنف ومكانه ووحدته فقط،
+    من غير الكمية في الدفاتر ولا الفرق، حتى يعد من يقوم بالعد من غير ما يتأثر برقم الدفاتر.
+    ويعد الصنف مرة إضافية إذا كان رصيده في الدفاتر صفرا، أو جاءت شكوى أنه نفد، أو حصل استلام كبير،
+    أو اختير في عينة عشوائية، أو كان راكدا بلا حركة أكثر من 180 يوم.</p>
   </section>
 
   <section class="panel" aria-labelledby="paretoTitle">
-    <h2 id="paretoTitle">اسباب الفروق، تحليل Pareto ودقة الفئات</h2>
-    <p class="note">الاسباب مرتبة بقيمة الفرق المطلقة مع حصتها التراكمية. الاسباب الحيوية هي اللي قبل ما التراكمي يعدي 80%، عالجها من جذرها الاول.</p>
+    <h2 id="paretoTitle">أسباب الفروق مرتبة من الأكبر إلى الأصغر</h2>
+    <p class="note">الأسباب مرتبة بقيمة الفرق من غير إشارة، من الأكبر إلى الأصغر، وهذا هو ترتيب Pareto المعروف. أهم الأسباب هي التي تجمع أول 80% من قيمة الفروق، عالجها من أصلها أولا لأنها سبب أغلب الخسارة.</p>
     <div class="table-wrap"><table class="narrow">
-      <caption>Pareto اسباب فروق الجرد بالعدد والقيمة</caption>
-      <thead><tr><th scope="col">السبب</th><th scope="col" class="num">عدد الاصناف</th>
-      <th scope="col" class="num">قيمة الفرق المطلقة</th><th scope="col" class="num">حصة القيمة</th>
-      <th scope="col" class="num">التراكمي</th><th scope="col">حيوي؟</th></tr></thead>
+      <caption>أسباب فروق الجرد بعدد الأصناف وقيمة الفرق</caption>
+      <thead><tr><th scope="col">سبب الفرق</th><th scope="col" class="num">عدد الأصناف</th>
+      <th scope="col" class="num">قيمة الفرق بالجنيه من غير إشارة</th><th scope="col" class="num">حصة السبب من القيمة</th>
+      <th scope="col" class="num">المجموع التراكمي</th><th scope="col">من أهم الأسباب؟</th></tr></thead>
       <tbody id="paretoBody"></tbody></table></div>
     <p class="note" id="paretoCheck"></p>
     <div class="insights" id="accuracyCards"></div>
   </section>
 
   <section class="panel" aria-labelledby="abcTitle">
-    <h2 id="abcTitle">تصنيف ABC وجدول الجرد الدوري</h2>
-    <p class="note">التصنيف حسب القيمة الدفترية للصنف: A الاهم ويجرد شهريا، B كل ثلاثة اشهر، C كل ستة اشهر.
-    تاريخ الاستحقاق التالي يحسب من تاريخ العد المسجل، والمتاخر يظهر بوضوح.</p>
+    <h2 id="abcTitle">تصنيف الأصناف ABC ومواعيد جردها الدوري</h2>
+    <p class="note">التصنيف حسب قيمة الصنف في الدفاتر: فئة A هي الأعلى قيمة وتجرد كل شهر،
+    وفئة B تجرد كل 3 أشهر، وفئة C تجرد كل 6 أشهر. تاريخ الجرد القادم يحسب من تاريخ آخر عد مسجل،
+    والصنف المتأخر عن موعده يظهر بوضوح.</p>
     <div class="table-wrap">
       <table class="narrow">
-        <caption>جدول الجرد الدوري حسب تصنيف ABC</caption>
+        <caption>مواعيد الجرد الدوري حسب تصنيف ABC</caption>
         <thead><tr>
-          <th scope="col">الكود</th><th scope="col">الصنف</th><th scope="col">التصنيف</th>
-          <th scope="col" class="num">القيمة الدفترية</th><th scope="col">الدورية</th>
-          <th scope="col">اخر عد</th><th scope="col">الاستحقاق التالي</th><th scope="col">الحالة</th>
+          <th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">تصنيف ABC</th>
+          <th scope="col" class="num">القيمة في الدفاتر بالجنيه</th><th scope="col">كل كم يجرد؟</th>
+          <th scope="col">تاريخ آخر عد</th><th scope="col">تاريخ الجرد القادم</th><th scope="col">الحالة</th>
         </tr></thead>
         <tbody id="abcBody"></tbody>
       </table>
@@ -373,81 +382,85 @@
   </section>
 
   <section class="panel" aria-labelledby="recountQueueTitle">
-    <h2 id="recountQueueTitle">قائمة اعادة العد والتصعيد</h2>
+    <h2 id="recountQueueTitle">أصناف تحتاج إعادة عد أو قرار المعتمد</h2>
     <p class="note" id="recountQueueNote"></p>
     <div class="table-wrap"><table class="narrow">
-      <caption>اصناف تجاوزت حد اعادة العد مرتبة بقيمة الفرق المطلقة، الاكبر اولا</caption>
-      <thead><tr><th scope="col">الاولوية</th><th scope="col">الكود</th><th scope="col">الصنف</th>
-      <th scope="col" class="num">قيمة الفرق</th><th scope="col" class="num">نسبة الفرق</th>
-      <th scope="col">سبب التجاوز</th><th scope="col">الحالة</th><th scope="col" class="num">العمر بالايام</th>
-      <th scope="col">اعادة العد / القرار</th></tr></thead>
+      <caption>أصناف فرقها أكبر من الحد المسموح، مرتبة بقيمة الفرق من الأكبر إلى الأصغر</caption>
+      <thead><tr><th scope="col">الأولوية</th><th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th>
+      <th scope="col" class="num">قيمة الفرق بالجنيه</th><th scope="col" class="num">نسبة الفرق</th>
+      <th scope="col">تجاوز الحد بسبب</th><th scope="col">الحالة</th><th scope="col" class="num">عدد الأيام من ظهور الحاجة لإعادة العد</th>
+      <th scope="col">إعادة العد أو قرار المعتمد</th></tr></thead>
       <tbody id="recountQueueBody"></tbody></table></div>
-    <p class="note">الحالات: بانتظار اعادة العد، ثم تمت اعادة العد وحل الفرق او مصعد لو فضل فوق الحد، ثم محلول بقبول الفرق او بالاعتماد.
-    العمر يحسب من تاريخ ظهور الحاجة لاعادة العد او تاريخ العد المسجل.</p>
+    <p class="note">الحالات: بانتظار إعادة العد، ثم تمت إعادة العد وانتهى الفرق، أو بانتظار قرار المعتمد
+    إذا بقي الفرق أكبر من الحد، ثم انتهى بقبول الفرق أو بالاعتماد.
+    عدد الأيام يحسب من تاريخ ظهور الحاجة لإعادة العد أو من تاريخ العد المسجل.</p>
   </section>
 
   <section class="panel" aria-labelledby="planTitle">
-    <h2 id="planTitle">خطة الجرد الدوري حسب ABC</h2>
+    <h2 id="planTitle">خطة الجرد الدوري القادمة حسب ABC</h2>
     <div class="grid no-print">
-      <div class="field"><label for="planWeeks">افق الخطة (اسابيع)</label>
-        <select id="planWeeks"><option value="4">4 اسابيع</option><option value="6">6 اسابيع</option><option value="8">8 اسابيع</option></select></div>
-      <div class="field"><label for="planCapacity">سعة العد اليومية (صنف في اليوم)</label>
+      <div class="field"><label for="planWeeks">مدة الخطة</label>
+        <select id="planWeeks"><option value="4">4 أسابيع</option><option value="6">6 أسابيع</option><option value="8">8 أسابيع</option></select></div>
+      <div class="field"><label for="planCapacity">أقصى عدد أصناف تعد في اليوم</label>
         <input type="number" id="planCapacity" min="1" max="200" step="1" value="5"></div>
       <div class="field"><label aria-hidden="true">&nbsp;</label>
         <button type="button" class="ghost" id="printPlanBtn">طباعة الخطة</button></div>
     </div>
     <p class="note" id="planNote"></p>
     <div class="table-wrap"><table class="narrow">
-      <caption>عبء العد لكل اسبوع وحسب فئة ABC</caption>
-      <thead><tr><th scope="col">الاسبوع</th><th scope="col">من</th><th scope="col">الى</th>
-      <th scope="col" class="num">الاجمالي</th><th scope="col" class="num">A</th><th scope="col" class="num">B</th>
-      <th scope="col" class="num">C</th><th scope="col" class="num">السعة</th></tr></thead>
+      <caption>عدد الأصناف التي ستعد في كل أسبوع وحسب فئة ABC</caption>
+      <thead><tr><th scope="col">الأسبوع</th><th scope="col">من تاريخ</th><th scope="col">إلى تاريخ</th>
+      <th scope="col" class="num">إجمالي الأصناف</th><th scope="col" class="num">فئة A</th><th scope="col" class="num">فئة B</th>
+      <th scope="col" class="num">فئة C</th><th scope="col" class="num">أقصى عدد في الأسبوع</th></tr></thead>
       <tbody id="planWeeksBody"></tbody></table></div>
     <div class="table-wrap"><table class="narrow">
-      <caption>جدول العد المخطط، المتاخر اولا ثم الاقرب استحقاقا</caption>
-      <thead><tr><th scope="col">تاريخ العد المخطط</th><th scope="col">الاسبوع</th><th scope="col">الكود</th>
-      <th scope="col">الصنف</th><th scope="col">ABC</th><th scope="col">الموقع والخانة</th>
-      <th scope="col">الاستحقاق</th><th scope="col">الحالة</th></tr></thead>
+      <caption>جدول العد المخطط، المتأخر عن موعده أولا ثم الأقرب في الموعد</caption>
+      <thead><tr><th scope="col">تاريخ العد المخطط</th><th scope="col">الأسبوع</th><th scope="col">كود الصنف</th>
+      <th scope="col">اسم الصنف</th><th scope="col">تصنيف ABC</th><th scope="col">المكان على الرف</th>
+      <th scope="col">تاريخ الاستحقاق</th><th scope="col">الحالة</th></tr></thead>
       <tbody id="planBody"></tbody></table></div>
-    <p class="note">الخطة تبنى من دورية ABC وتاريخ اخر عد المسجل لكل صنف، والمتاخر يجدول اولا، ولا يتجاوز عدد اصناف اليوم الواحد السعة المختارة.
-    الايام متتالية، فعدل السعة حسب ايام شغلك الفعلية. الصنف بلا تاريخ عد يعتبر مستحقا فورا.</p>
+    <p class="note">الخطة تبنى من مواعيد جرد كل فئة ABC وتاريخ آخر عد مسجل لكل صنف، والمتأخر عن موعده
+    يوضع في أول الخطة، ولا يزيد عدد أصناف اليوم الواحد عن العدد الذي اخترته.
+    الأيام في الخطة متتالية، فعدل العدد اليومي حسب أيام شغلك الفعلية. والصنف الذي لا يوجد له تاريخ عد
+    يعتبر مستحقا للعد فورا.</p>
   </section>
 
   <section class="panel" aria-labelledby="trendTitle">
-    <h2 id="trendTitle">اتجاه العجز حسب شهر الجرد</h2>
-    <p class="note">العجز والزيادة والصافي ونسبة العجز من القيمة الدفترية ودقة الجرد لكل شهر مسجل، مع تفصيل حسب فئة ABC.
-    التقرير يشتق من اصنافك المسجلة فقط، من غير اي شهور مضافة.</p>
+    <h2 id="trendTitle">العجز والزيادة في كل شهر جرد</h2>
+    <p class="note">العجز والزيادة والصافي ونسبة العجز من القيمة في الدفاتر ودقة الجرد لكل شهر مسجل،
+    مع تفصيل حسب فئة ABC. التقرير يبنى من أصنافك المسجلة فقط، من غير أي شهور مضافة من عندنا،
+    وشهر الجرد مكتوب بيوم 01 من الشهر.</p>
     <div id="trendChart" role="img" aria-label="رسم اتجاه قيمة العجز ونسبته حسب شهر الجرد"></div>
     <div class="table-wrap"><table class="narrow">
-      <caption>العجز والزيادة حسب شهر الجرد</caption>
-      <thead><tr><th scope="col">الشهر</th><th scope="col" class="num">اصناف</th>
-      <th scope="col" class="num">القيمة الدفترية</th><th scope="col" class="num">العجز</th>
-      <th scope="col" class="num">الزيادة</th><th scope="col" class="num">الصافي</th>
-      <th scope="col" class="num">العجز من الدفتري</th><th scope="col" class="num">دقة الجرد</th></tr></thead>
+      <caption>العجز والزيادة في كل شهر جرد</caption>
+      <thead><tr><th scope="col">شهر الجرد</th><th scope="col" class="num">عدد الأصناف</th>
+      <th scope="col" class="num">القيمة في الدفاتر بالجنيه</th><th scope="col" class="num">العجز بالجنيه</th>
+      <th scope="col" class="num">الزيادة بالجنيه</th><th scope="col" class="num">الصافي بالجنيه</th>
+      <th scope="col" class="num">نسبة العجز من القيمة في الدفاتر</th><th scope="col" class="num">دقة الجرد</th></tr></thead>
       <tbody id="trendBody"></tbody></table></div>
     <div class="table-wrap"><table class="narrow">
-      <caption>تفصيل الشهر حسب فئة ABC</caption>
-      <thead><tr><th scope="col">الشهر</th><th scope="col">ABC</th><th scope="col" class="num">اصناف</th>
-      <th scope="col" class="num">العجز</th><th scope="col" class="num">الزيادة</th>
-      <th scope="col" class="num">الصافي</th><th scope="col" class="num">العجز من الدفتري</th>
+      <caption>تفصيل كل شهر حسب فئة ABC</caption>
+      <thead><tr><th scope="col">شهر الجرد</th><th scope="col">تصنيف ABC</th><th scope="col" class="num">عدد الأصناف</th>
+      <th scope="col" class="num">العجز بالجنيه</th><th scope="col" class="num">الزيادة بالجنيه</th>
+      <th scope="col" class="num">الصافي بالجنيه</th><th scope="col" class="num">نسبة العجز من القيمة في الدفاتر</th>
       <th scope="col" class="num">دقة الجرد</th></tr></thead>
       <tbody id="trendClassBody"></tbody></table></div>
     <p class="note" id="trendCheck"></p>
   </section>
 
   <section class="panel" aria-labelledby="journalTitle">
-    <h2 id="journalTitle">معاينة قيد تسوية الفروق</h2>
+    <h2 id="journalTitle">شكل قيد تسوية الفروق، للمراجعة فقط</h2>
     <div class="grid no-print">
-      <div class="field"><label for="accShortage">حساب فروق العجز</label><input id="accShortage" value="فروق جرد، عجز"></div>
-      <div class="field"><label for="accSurplus">حساب فروق الزيادة</label><input id="accSurplus" value="فروق جرد، زيادة"></div>
-      <div class="field"><label for="accInventory">حساب المخزون</label><input id="accInventory" value="المخزون"></div>
+      <div class="field"><label for="accShortage">اسم حساب عجز الجرد</label><input id="accShortage" value="فروق الجرد - عجز"></div>
+      <div class="field"><label for="accSurplus">اسم حساب زيادة الجرد</label><input id="accSurplus" value="فروق الجرد - زيادة"></div>
+      <div class="field"><label for="accInventory">اسم حساب المخزون</label><input id="accInventory" value="المخزون"></div>
     </div>
     <div class="table-wrap">
       <table class="narrow">
-        <caption>معاينة فقط لقيد التسوية، لا يتم ترحيل اي قيد من هذه الصفحة</caption>
+        <caption>هذا شكل القيد للمراجعة فقط، ولا يسجل أي قيد من هذه الصفحة</caption>
         <thead><tr>
-          <th scope="col">الحساب</th><th scope="col" class="num">مدين</th>
-          <th scope="col" class="num">دائن</th><th scope="col">البيان</th>
+          <th scope="col">الحساب</th><th scope="col" class="num">مدين بالجنيه</th>
+          <th scope="col" class="num">دائن بالجنيه</th><th scope="col">البيان</th>
         </tr></thead>
         <tbody id="journalBody"></tbody>
       </table>
@@ -456,43 +469,65 @@
   </section>
 
   <section class="panel no-print" aria-labelledby="lockTitle">
-    <h2 id="lockTitle">قفل شهر الجرد وسجل الاحداث</h2>
+    <h2 id="lockTitle">قفل شهر الجرد وسجل الأحداث</h2>
     <div class="grid">
-      <div class="field"><label for="lockMonth">الشهر</label><input type="month" id="lockMonth"></div>
-      <div class="field"><label for="unlockReason">سبب فك القفل</label><input id="unlockReason" placeholder="مطلوب عند فك القفل"></div>
+      <div class="field"><label for="lockMonth">شهر الجرد (شهر/سنة)</label><input type="month" id="lockMonth"></div>
+      <div class="field"><label for="unlockReason">سبب فك قفل الشهر</label><input id="unlockReason" placeholder="لازم تكتبه عند فك القفل"></div>
     </div>
     <div class="row">
-      <button type="button" id="lockBtn">قفل الشهر</button>
-      <button type="button" class="ghost" id="unlockBtn">فك قفل الشهر</button>
+      <button type="button" id="lockBtn">قفل هذا الشهر</button>
+      <button type="button" class="ghost" id="unlockBtn">فك قفل هذا الشهر</button>
     </div>
-    <p class="note" id="lockedNote">لا يوجد شهر مقفول حاليا.</p>
-    <p class="note">الشهر المقفول يمنع التعديل والحذف والاستيراد والاعتماد واعادة العد لاصنافه.
-    فك القفل يحتاج سببا مكتوبا ويسجل في سجل الاحداث اسفل.</p>
-    <h3>سجل الاحداث</h3>
+    <p class="note" id="lockedNote">لا يوجد شهر مقفول الآن.</p>
+    <p class="note">الشهر المقفول لا يقبل التعديل أو الحذف أو الاستيراد أو الاعتماد أو إعادة العد لأصنافه.
+    وفك القفل يحتاج سببا مكتوبا ويسجل في سجل الأحداث تحت.</p>
+    <h3>سجل الأحداث</h3>
     <ul class="audit" id="auditList"></ul>
   </section>
 
   <section class="panel" aria-labelledby="guideTitle">
     <h2 id="guideTitle">دليل الاستخدام</h2>
     <ol class="guide">
-      <li>ابدأ فارغا وادخل اصنافك من نموذج الاضافة او استورد ملف Excel او CSV. الاستيراد يعرض معاينة واخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تتخطى واكواد التكرار ترفض.</li>
-      <li>عناوين الاستيراد تقبل العربي او الانجليزي، مثل كود الصنف او code، والكمية الدفترية او bookQty. ملف xlsx يقرأ اول شيت فيه، وملف xls المقصود به صيغة Excel النصية المنسقة.</li>
-      <li>للجرد الاعمى فعل الخيار في الاعلى فيختفي الدفتري والفرق عن القائم بالعد، وبعد انتهاء العد اضغط كشف النتائج.</li>
-      <li>الاصناف التي تتجاوز الحد تحتاج اعادة عد وسبب فرق مكتوبا قبل الاعتماد. بعد الاعتماد يقفل الصنف، واعادة فتحه تحتاج سببا.</li>
-      <li>تصنيف ABC يرتب الاصناف بقيمتها الدفترية ويعطي موعد الجرد الدوري التالي لكل صنف وقائمة المتاخر.</li>
-      <li>معاينة قيد التسوية للمراجعة فقط، ولا ترحل اي قيود ولا تغير حساباتك. راجع الحسابات المقابلة مع محاسبك قبل اي تسجيل فعلي.</li>
-      <li>اقفل شهر الجرد بعد الاعتماد حتى لا تتغير ارقامه، وفك القفل يكون بسبب مسجل.</li>
-      <li>خذ نسخة JSON احتياطية بانتظام. البيانات تحفظ في هذا المتصفح فقط، ومسح بيانات المتصفح يمسحها.</li>
-      <li>قائمة العد اليومية تجمع المتاخر عن دوريته ومحفزات العد الاضافي والراكد، بسقف تختاره، واطبعها ورقة عد اعمى بالمكان والخانة فقط.</li>
-      <li>تحليل Pareto يرتب اسباب الفروق بالقيمة والعدد مع التراكمي، ودقة كل فئة ABC تظهر تحتها. سجل سبب كل فرق من القائمة عشان تعرف الجذر بعد شهر.</li>
-      <li>قائمة اعادة العد ترتب المتجاوزين للحد بقيمة الفرق المطلقة مع عمر كل واحد، ولو فضل الفرق فوق الحد بعد اعادة العد صعد الصنف لقرار المعتمد: قبول الفرق او عد ثالث بملاحظة مكتوبة.</li>
-      <li>خطة الجرد الدوري تولد جدول عد من 4 الى 8 اسابيع حسب دورية ABC وتاريخ اخر عد، بسعة يومية تختارها والمتاخر اولا، وتطبع مع عبء كل اسبوع.</li>
-      <li>اتجاه العجز يجمع العجز والزيادة والصافي ونسبة العجز من القيمة الدفترية ودقة الجرد حسب شهر الجرد وفئة ABC، من اصنافك المسجلة فقط.</li>
-      <li>زر بيانات SAMPLE يحمل 10 اصناف خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تاكيدك، فلا تستخدمه على بيانات حقيقية الا بعد نسخة احتياطية.</li>
+      <li>ابدأ والصفحة فارغة، واكتب أصنافك من نموذج الإضافة أو استورد ملف Excel أو CSV من عندك.
+      قبل ما يطبق الاستيراد، ستظهر معاينة فيها الأعمدة التي تعرف عليها التطبيق وأول صفوف صالحة
+      والأخطاء برقم الصف، والصفوف الخاطئة تتخطى والأكواد المكررة ترفض.</li>
+      <li>عناوين الأعمدة في ملفك تقبل بالعربي أو الإنجليزي وبأسماء مختلفة، مثل: كود الصنف أو رقم الصنف
+      أو SKU، والكمية في الدفاتر أو الرصيد الدفتري أو bookQty، والكمية المعدودة فعليا أو الكمية الفعلية،
+      وتكلفة الوحدة أو سعر الوحدة. الأعمدة الزائدة التي لا يعرفها التطبيق تتجاهل ويخبرك بها في المعاينة.</li>
+      <li>كل التواريخ تكتب وتظهر بصيغة يوم/شهر/سنة، مثل 27/12/2026. والاستيراد يقبل أيضا تاريخا
+      مكتوبا بالسنة أولا ثم الشهر ثم اليوم، أو خلية تاريخ حقيقية في Excel، وشهر الجرد يقبل 01/12/2026 أو 12/2026.
+      الأرقام تقبل بالفواصل، مثل 1,200.50، وبالأرقام العربية ١٢٠٠.</li>
+      <li>ملف Excel الذي تنزله من هنا أول شيت فيه اسمه «بيانات الجرد» وفيه كل البيانات بعناوين عربية
+      واضحة وتواريخ حقيقية بصيغة يوم/شهر/سنة، وتقدر تستورده مرة أخرى كما هو. وملف CSV المنزل
+      بنفس العناوين والتواريخ ويستورد مرة أخرى أيضا.</li>
+      <li>لعد الصنف من غير ما يرى من يعد الكمية في الدفاتر، فعل الخيار في أعلى الصفحة،
+      وبعد ما يخلص العد اضغط زر إظهار النتائج.</li>
+      <li>الصنف الذي فرقه أكبر من الحد المسموح يحتاج إعادة عد وسبب فرق مكتوبا قبل الاعتماد.
+      وبعد الاعتماد يقفل الصنف من التعديل، وإعادة فتحه تحتاج سببا مكتوبا.</li>
+      <li>تصنيف ABC يرتب الأصناف حسب قيمتها في الدفاتر: A الأعلى قيمة ويجرد كل شهر،
+      وB كل 3 أشهر، وC كل 6 أشهر، ويظهر تاريخ الجرد القادم والأصناف المتأخرة عن موعدها.</li>
+      <li>شكل قيد التسوية للمراجعة فقط، ولا يسجل أي قيد ولا يغير حساباتك.
+      راجع أسماء الحسابات مع محاسبك قبل أي تسجيل فعلي في دفاترك.</li>
+      <li>اقفل شهر الجرد بعد الاعتماد حتى لا تتغير أرقامه، وفك القفل يكون بسبب مكتوب يسجل في سجل الأحداث.</li>
+      <li>خذ نسخة احتياطية بانتظام من زر تنزيل نسخة احتياطية. البيانات محفوظة في هذا المتصفح فقط،
+      ومسح بيانات المتصفح يمسحها.</li>
+      <li>قائمة أصناف تعد اليوم تجمع المتأخر عن موعده ومن يحتاج عدا إضافيا والراكد، بعدد أقصى تختاره،
+      واطبعها ورقة عد فيها الاسم والمكان والوحدة فقط.</li>
+      <li>أسباب الفروق مرتبة من الأكبر إلى الأصغر بقيمة الفرق، ودقة كل فئة ABC تظهر تحتها.
+      اكتب سبب كل فرق من القائمة عشان تعرف بعد شهر أين المشكلة الحقيقية.</li>
+      <li>قائمة إعادة العد ترتب الأصناف التي فرقها أكبر من الحد بقيمة الفرق، مع عدد الأيام من ظهور الحاجة
+      لإعادة العد. وإذا بقي الفرق أكبر من الحد بعد إعادة العد، يقرر المعتمد: قبول الفرق كما هو أو عد ثالث،
+      مع ملاحظة مكتوبة، قبل الاعتماد.</li>
+      <li>خطة الجرد الدوري تعمل جدول عد من 4 إلى 8 أسابيع حسب مواعيد كل فئة ABC وتاريخ آخر عد،
+      بعدد أقصى في اليوم تختاره والمتأخر أولا، وتطبع مع عدد أصناف كل أسبوع.</li>
+      <li>تقرير العجز حسب الشهر يجمع العجز والزيادة والصافي ونسبة العجز من القيمة في الدفاتر
+      ودقة الجرد حسب شهر الجرد وفئة ABC، من أصنافك المسجلة فقط.</li>
+      <li>زر بيانات SAMPLE يعرض 10 أصناف خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تأكيدك،
+      فلا تستخدمه على بيانات حقيقية إلا بعد أخذ نسخة احتياطية.</li>
     </ol>
   </section>
 
-  <footer>الاصدار 4 — 2026-12-29 للاستخدام الحقيقي. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
+  <footer>الإصدار 4 بتاريخ 29/12/2026. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
 </div>
 
 <script>
@@ -514,14 +549,19 @@ var SAMPLE_ITEMS = [
 ];
 var DEFAULT_THRESHOLDS = {pct: 5, value: 500};
 var STATUSES = ["pending", "recounted", "approved"];
-var STATUS_LABELS = {pending:"قيد العد", recounted:"تمت اعادة العد", approved:"معتمد"};
-var REASONS = ["تلف","فقد او سرقة","خطا ادخال","خطا عد","تحويل غير مسجل","انتهاء صلاحية","صرف بلا اذن","استلام غير مسجل","خلط اصناف متشابهة","خطا وحدة قياس","مرتجع غير مسجل","اخرى"];
-var TRIGGERS = ["","دوري حسب ABC","رصيد صفر او سالب","شكوى نفاد","استلام كبير","عينة عشوائية","راكد يحتاج قرار"];
+var STATUS_LABELS = {pending:"لم يعتمد بعد", recounted:"تمت إعادة العد", approved:"معتمد"};
+var REASONS = ["تلف","فقد أو سرقة","خطأ إدخال","خطأ في العد","تحويل غير مسجل","انتهاء الصلاحية","صرف بدون إذن","استلام غير مسجل","خلط أصناف متشابهة","خطأ في وحدة القياس","مرتجع غير مسجل","أخرى"];
+var REASON_ALIASES = {"فقد او سرقة":"فقد أو سرقة","خطا ادخال":"خطأ إدخال","خطا عد":"خطأ في العد",
+  "انتهاء صلاحية":"انتهاء الصلاحية","صرف بدون إذن":"صرف بدون إذن","خلط أصناف متشابهة":"خلط أصناف متشابهة",
+  "خطأ في وحدة القياس":"خطأ في وحدة القياس","اخرى":"أخرى"};
+var TRIGGERS = ["","موعد الجرد الدوري","الرصيد في الدفاتر صفر أو سالب","شكوى أن الصنف نفد","استلام كبير","عينة عشوائية","صنف راكد يحتاج قرار"];
+var TRIGGER_ALIASES = {"دوري حسب ABC":"موعد الجرد الدوري","رصيد صفر او سالب":"الرصيد في الدفاتر صفر أو سالب",
+  "شكوى نفاد":"شكوى أن الصنف نفد","راكد يحتاج قرار":"صنف راكد يحتاج قرار"};
 var ESCALATION_DECISIONS = ["", "accept_variance", "third_count"];
-var ESCALATION_LABELS = {"": "", accept_variance: "قبول الفرق", third_count: "عد ثالث"};
-var RECOUNT_STATES = {pending:"بانتظار اعادة العد", recounted:"تمت اعادة العد وحل الفرق",
-  escalated:"مصعد لقرار المعتمد", resolved:"محلول"};
-var DEFAULT_ACCOUNTS = {shortage:"فروق جرد، عجز", surplus:"فروق جرد، زيادة", inventory:"المخزون"};
+var ESCALATION_LABELS = {"": "", accept_variance: "قبول الفرق كما هو", third_count: "عد ثالث"};
+var RECOUNT_STATES = {pending:"بانتظار إعادة العد", recounted:"تمت إعادة العد وانتهى الفرق",
+  escalated:"بانتظار قرار المعتمد", resolved:"انتهى"};
+var DEFAULT_ACCOUNTS = {shortage:"فروق الجرد - عجز", surplus:"فروق الجرد - زيادة", inventory:"المخزون"};
 
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -536,12 +576,13 @@ function normalizeItem(raw){
     bookQty: num(raw.bookQty), countedQty: num(raw.countedQty), unitCost: num(raw.unitCost),
     recountQty: recount,
     counterName: str(raw.counterName), recountBy: str(raw.recountBy),
-    lastMovementDate: str(raw.lastMovementDate), trigger: str(raw.trigger),
+    lastMovementDate: str(raw.lastMovementDate),
+    trigger: TRIGGER_ALIASES[str(raw.trigger)] || str(raw.trigger),
     movedDuringCount: raw.movedDuringCount === true || str(raw.movedDuringCount) === "نعم" || ["yes","true","1"].indexOf(str(raw.movedDuringCount).toLowerCase()) >= 0,
     countMonth: str(raw.countMonth) || "2026-12",
     countDate: str(raw.countDate),
     status: STATUSES.indexOf(raw.status) >= 0 ? raw.status : "pending",
-    reason: str(raw.reason), reasonNote: str(raw.reasonNote),
+    reason: REASON_ALIASES[str(raw.reason)] || str(raw.reason), reasonNote: str(raw.reasonNote),
     approver: str(raw.approver), approvalDate: str(raw.approvalDate),
     recountFlaggedAt: str(raw.recountFlaggedAt), recountDate: str(raw.recountDate),
     thirdCountQty: (raw.thirdCountQty === "" || raw.thirdCountQty == null) ? null : num(raw.thirdCountQty),
@@ -628,28 +669,28 @@ function validateItem(item, existingCodes, selfCode){
   if (!it.name) errors.push("اسم الصنف مطلوب");
   ["bookQty","countedQty","unitCost"].forEach(function(f){
     if (item[f] === "" || item[f] == null || !isFinite(Number(item[f])))
-      errors.push("قيمة غير صالحة في " + f);
-    else if (Number(item[f]) < 0) errors.push("قيمة سالبة غير مسموحة في " + f);
+      errors.push(FIELD_LABELS[f] + " ليست رقما صحيحا");
+    else if (Number(item[f]) < 0)
+      errors.push(FIELD_LABELS[f] + " لا تقبل رقما سالبا");
   });
-  if (it.recountQty !== null && it.recountQty < 0) errors.push("كمية اعادة العد سالبة");
-  if (!isValidMonth(it.countMonth)) errors.push("شهر الجرد غير صالح، الصيغة YYYY-MM");
-  if (it.countDate && !isValidDateStr(it.countDate)) errors.push("تاريخ العد غير صالح");
-  if (it.approvalDate && !isValidDateStr(it.approvalDate)) errors.push("تاريخ الاعتماد غير صالح");
-  if (it.reason && REASONS.indexOf(it.reason) < 0) errors.push("سبب الفرق غير معروف: " + it.reason);
-  if (it.trigger && TRIGGERS.indexOf(it.trigger) < 0) errors.push("محفز عد غير معروف: " + it.trigger);
-  if (it.lastMovementDate && !isValidDateStr(it.lastMovementDate)) errors.push("تاريخ اخر حركة غير صالح");
-  if (it.thirdCountQty !== null && it.thirdCountQty < 0) errors.push("كمية العد الثالث سالبة");
-  ["recountFlaggedAt","recountDate","escalationDate"].forEach(function(f){
-    if (it[f] && !isValidDateStr(it[f])) errors.push("تاريخ غير صالح في " + f);
+  if (it.recountQty !== null && it.recountQty < 0) errors.push("كمية إعادة العد لا تقبل رقما سالبا");
+  if (!isValidMonth(it.countMonth))
+    errors.push("شهر الجرد غير مفهوم، اكتبه مثل 01/12/2026");
+  DATE_FIELDS.forEach(function(f){
+    if (it[f] && !isValidDateStr(it[f]))
+      errors.push(FIELD_LABELS[f] + " غير مفهوم، اكتبه يوم/شهر/سنة مثل 27/12/2026");
   });
+  if (it.thirdCountQty !== null && it.thirdCountQty < 0)
+    errors.push("كمية العد الثالث لا تقبل رقما سالبا");
   if (rawEscalationDecision(item) && ESCALATION_DECISIONS.indexOf(rawEscalationDecision(item)) < 0)
-    errors.push("قرار تصعيد غير معروف: " + rawEscalationDecision(item));
+    errors.push("قرار المعتمد غير مفهوم: «" + rawEscalationDecision(item) +
+      "». اكتب: قبول الفرق كما هو، أو عد ثالث");
   if (it.status === "approved"){
     if (!it.approver) errors.push("الصنف المعتمد يحتاج اسم المعتمد");
-    if (!it.approvalDate) errors.push("الصنف المعتمد يحتاج تاريخ اعتماد");
+    if (!it.approvalDate) errors.push("الصنف المعتمد يحتاج تاريخ الاعتماد");
   }
   if (it.code && existingCodes && existingCodes.indexOf(it.code) >= 0 && it.code !== selfCode)
-    errors.push("كود مكرر: " + it.code);
+    errors.push("كود الصنف مكرر: " + it.code + "، وهو موجود من قبل");
   return errors;
 }
 
@@ -664,10 +705,10 @@ function sampleState(){
   var st = emptyState();
   st.items = SAMPLE_ITEMS.map(function(it){
     var n = normalizeItem(it);
-    n.countMonth = "2026-12"; n.countDate = "2026-12-27"; n.counterName = "قائم بالعد (SAMPLE)";
-    var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بلا اذن",lastMovementDate:"2026-12-20"},
-      "INV-003":{bin:"F-2-1",reason:"خطا وحدة قياس",lastMovementDate:"2026-12-26",movedDuringCount:true},
-      "INV-006":{bin:"B-3-2",reason:"خلط اصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"راكد يحتاج قرار"},
+    n.countMonth = "2026-12"; n.countDate = "2026-12-27"; n.counterName = "من قام بالعد (SAMPLE)";
+    var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بدون إذن",lastMovementDate:"2026-12-20"},
+      "INV-003":{bin:"F-2-1",reason:"خطأ في وحدة القياس",lastMovementDate:"2026-12-26",movedDuringCount:true},
+      "INV-006":{bin:"B-3-2",reason:"خلط أصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"صنف راكد يحتاج قرار"},
       "INV-009":{bin:"A-2-1",reason:"استلام غير مسجل",lastMovementDate:"2026-12-18"},
       "INV-010":{bin:"C-1-3",reason:"تلف",lastMovementDate:"2026-12-25"}}[n.code];
     if (extra) Object.keys(extra).forEach(function(k){ n[k] = extra[k]; });
@@ -706,9 +747,9 @@ function makeBackup(state){
 }
 function restoreBackup(obj){
   if (!obj || typeof obj !== "object" || obj.app !== APP_ID)
-    throw new Error("ملف غريب: ليست نسخة احتياطية من هذا التطبيق");
+    throw new Error("هذا الملف ليس نسخة احتياطية من هذا التطبيق");
   if (!obj.state || !Array.isArray(obj.state.items))
-    throw new Error("نسخة غير صالحة: لا توجد قائمة اصناف");
+    throw new Error("النسخة الاحتياطية غير صالحة: لا توجد فيها قائمة أصناف");
   var st = migrateState(obj.state), seen = [], i, errs;
   for (i = 0; i < st.items.length; i++){
     errs = validateItem(st.items[i], seen);
@@ -717,7 +758,7 @@ function restoreBackup(obj){
   }
   if (obj.state.lockedMonths && typeof obj.state.lockedMonths === "object"){
     Object.keys(obj.state.lockedMonths).forEach(function(m){
-      if (!isValidMonth(m)) throw new Error("شهر قفل غير صالح في النسخة: " + m);
+      if (!isValidMonth(m)) throw new Error("شهر مقفول غير مفهوم في النسخة الاحتياطية: " + m);
     });
   }
   return st;
@@ -732,8 +773,8 @@ function audit(state, action, detail){
 /* ---- workflow: recount, approval, reopen, month lock ---- */
 function isMonthLocked(state, month){ return !!(state && state.lockedMonths && state.lockedMonths[month]); }
 function guardItemEditable(state, item){
-  if (item.status === "approved") return "الصنف معتمد ومقفل، اعد فتحه بسبب اولا";
-  if (isMonthLocked(state, item.countMonth)) return "شهر الجرد " + item.countMonth + " مقفول";
+  if (item.status === "approved") return "الصنف معتمد ومقفل من التعديل، أعد فتحه واكتب سبب إعادة الفتح أولا";
+  if (isMonthLocked(state, item.countMonth)) return "شهر الجرد " + formatMonthDMY(item.countMonth) + " مقفول، فك القفل أولا إذا أردت التعديل";
   return "";
 }
 function applyRecount(state, code, recountQty, counterName, dateStr){
@@ -742,15 +783,15 @@ function applyRecount(state, code, recountQty, counterName, dateStr){
   var guard = guardItemEditable(state, item);
   if (guard) return {ok:false, error:guard};
   if (recountQty === "" || recountQty == null || !isFinite(Number(recountQty)) || Number(recountQty) < 0)
-    return {ok:false, error:"كمية اعادة العد يجب ان تكون رقما غير سالب"};
-  if (!str(counterName)) return {ok:false, error:"اسم القائم باعادة العد مطلوب"};
+    return {ok:false, error:"كمية إعادة العد يجب أن تكون رقما، ولا تقبل رقما سالبا"};
+  if (!str(counterName)) return {ok:false, error:"اسم من قام بإعادة العد مطلوب"};
   if (item.counterName && str(counterName).toLowerCase() === str(item.counterName).toLowerCase())
-    return {ok:false, error:"اعادة العد لازم تكون بشخص غير القائم بالعد الاول"};
+    return {ok:false, error:"إعادة العد لازم تكون بشخص غير من قام بالعد الأول"};
   var date = isValidDateStr(dateStr) ? dateStr : new Date().toISOString().slice(0, 10);
   if (!item.recountFlaggedAt) item.recountFlaggedAt = isValidDateStr(item.countDate) ? item.countDate : date;
   if (item.escalationDecision === "third_count" && item.recountQty !== null && item.recountQty != null){
     if (item.recountBy && str(counterName).toLowerCase() === str(item.recountBy).toLowerCase())
-      return {ok:false, error:"العد الثالث لازم يكون بشخص غير القائم باعادة العد"};
+      return {ok:false, error:"العد الثالث لازم يكون بشخص غير من قام بإعادة العد"};
     item.thirdCountQty = Number(recountQty);
     item.thirdCountBy = str(counterName);
     item.escalationDecision = "";
@@ -762,7 +803,7 @@ function applyRecount(state, code, recountQty, counterName, dateStr){
   item.recountBy = str(counterName);
   item.recountDate = date;
   item.status = "recounted";
-  audit(state, "اعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.recountBy);
+  audit(state, "إعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.recountBy);
   return {ok:true, item:item};
 }
 function recountStateOf(item, thresholds){
@@ -783,20 +824,20 @@ function escalateRecount(state, code, decision, note, byName, dateStr){
   var guard = guardItemEditable(state, item);
   if (guard) return {ok:false, error:guard};
   if (["accept_variance","third_count"].indexOf(str(decision)) < 0)
-    return {ok:false, error:"قرار التصعيد لازم يكون قبول الفرق او عد ثالث"};
-  if (!str(note)) return {ok:false, error:"ملاحظة التصعيد مطلوبة مع القرار"};
-  if (!str(byName)) return {ok:false, error:"اسم المعتمد صاحب قرار التصعيد مطلوب"};
+    return {ok:false, error:"قرار المعتمد لازم يكون: قبول الفرق كما هو، أو عد ثالث"};
+  if (!str(note)) return {ok:false, error:"اكتب ملاحظة توضح سبب قرار المعتمد"};
+  if (!str(byName)) return {ok:false, error:"اسم المعتمد صاحب القرار مطلوب"};
   var by = str(byName).toLowerCase();
   if ((item.counterName && by === str(item.counterName).toLowerCase()) ||
       (item.recountBy && by === str(item.recountBy).toLowerCase()))
-    return {ok:false, error:"قرار التصعيد للمعتمد، غير القائم بالعد واعادة العد"};
+    return {ok:false, error:"صاحب القرار هو المعتمد، ولازم يكون غير من قام بالعد ومن قام بإعادة العد"};
   if (recountStateOf(item, state.thresholds) !== "escalated")
-    return {ok:false, error:"الصنف ليس مصعدا: التصعيد بعد اعادة عد فضل فرقها فوق الحد فقط"};
+    return {ok:false, error:"هذا الصنف لا يحتاج قرار معتمد الآن، القرار يكون فقط إذا بقي الفرق فوق الحد بعد إعادة العد"};
   item.escalationDecision = str(decision);
   item.escalationNote = str(note);
   item.escalationBy = str(byName);
   item.escalationDate = isValidDateStr(dateStr) ? dateStr : new Date().toISOString().slice(0, 10);
-  audit(state, "قرار تصعيد", code + ": " + ESCALATION_LABELS[item.escalationDecision] +
+  audit(state, "قرار المعتمد", code + ": " + ESCALATION_LABELS[item.escalationDecision] +
     " بواسطة " + item.escalationBy + "، " + item.escalationNote);
   return {ok:true, item:item};
 }
@@ -804,53 +845,53 @@ function approveItem(state, code, approver, approvalDate){
   var item = (state.items || []).filter(function(i){ return i.code === code; })[0];
   if (!item) return {ok:false, error:"الصنف غير موجود"};
   if (item.status === "approved") return {ok:false, error:"الصنف معتمد بالفعل"};
-  if (isMonthLocked(state, item.countMonth)) return {ok:false, error:"شهر الجرد " + item.countMonth + " مقفول"};
+  if (isMonthLocked(state, item.countMonth)) return {ok:false, error:"شهر الجرد " + formatMonthDMY(item.countMonth) + " مقفول، فك القفل أولا"};
   if (!str(approver)) return {ok:false, error:"اسم المعتمد مطلوب"};
   var date = str(approvalDate) || new Date().toISOString().slice(0, 10);
   if (!isValidDateStr(date)) return {ok:false, error:"تاريخ الاعتماد غير صالح"};
   var ap = str(approver).toLowerCase();
   if ((item.counterName && ap === str(item.counterName).toLowerCase()) ||
       (item.recountBy && ap === str(item.recountBy).toLowerCase()))
-    return {ok:false, error:"المعتمد لازم يكون شخصا غير القائم بالعد واعادة العد"};
+    return {ok:false, error:"المعتمد لازم يكون شخصا غير من قام بالعد ومن قام بإعادة العد"};
   if (item.movedDuringCount && item.status !== "recounted" && !str(item.reasonNote))
-    return {ok:false, error:"حصلت حركة اثناء العد، اعد العد او وثق السبب في ملاحظة السبب قبل الاعتماد"};
+    return {ok:false, error:"حصل صرف أو استلام وقت العد، أعد العد أو اكتب ما حدث في ملاحظة سبب الفرق قبل الاعتماد"};
   if (recountStateOf(item, state.thresholds) === "escalated")
-    return {ok:false, error:"الصنف مصعد: الفرق فضل فوق الحد بعد اعادة العد، سجل قرار المعتمد اولا، قبول الفرق او عد ثالث، مع ملاحظة التصعيد"};
+    return {ok:false, error:"الفرق بقي فوق الحد بعد إعادة العد، سجل قرار المعتمد أولا: قبول الفرق كما هو أو عد ثالث، مع ملاحظة توضح السبب"};
   var r = calcVariance(item, state.thresholds);
   if (r.overThreshold && !str(item.reason))
-    return {ok:false, error:"الفرق تجاوز الحد، سبب الفرق مطلوب قبل الاعتماد"};
+    return {ok:false, error:"الفرق أكبر من الحد المسموح، اكتب سبب الفرق قبل الاعتماد"};
   item.status = "approved"; item.approver = str(approver); item.approvalDate = date;
-  audit(state, "اعتماد", code + " بواسطة " + item.approver + " في " + date);
+  audit(state, "اعتماد", code + " بواسطة " + item.approver + " في " + formatDateDMY(date));
   return {ok:true, item:item};
 }
 function reopenItem(state, code, reason){
   var item = (state.items || []).filter(function(i){ return i.code === code; })[0];
   if (!item) return {ok:false, error:"الصنف غير موجود"};
   if (item.status !== "approved") return {ok:false, error:"الصنف ليس معتمدا"};
-  if (isMonthLocked(state, item.countMonth)) return {ok:false, error:"شهر الجرد " + item.countMonth + " مقفول، فك القفل اولا"};
-  if (!str(reason)) return {ok:false, error:"سبب اعادة الفتح مطلوب"};
+  if (isMonthLocked(state, item.countMonth)) return {ok:false, error:"شهر الجرد " + formatMonthDMY(item.countMonth) + " مقفول، فك القفل أولا"};
+  if (!str(reason)) return {ok:false, error:"اكتب سبب إعادة فتح الصنف المعتمد"};
   item.status = item.recountQty !== null && item.recountQty != null ? "recounted" : "pending";
-  audit(state, "اعادة فتح", code + ": " + str(reason) + " (كان معتمدا بواسطة " + item.approver + ")");
+  audit(state, "إعادة فتح صنف معتمد", code + ": " + str(reason) + " (كان معتمدا بواسطة " + item.approver + ")");
   item.approver = ""; item.approvalDate = "";
   return {ok:true, item:item};
 }
 function lockMonth(state, month){
-  if (!isValidMonth(month)) return {ok:false, error:"شهر غير صالح، الصيغة YYYY-MM"};
+  if (!isValidMonth(month)) return {ok:false, error:"اختر شهر الجرد أولا"};
   if (isMonthLocked(state, month)) return {ok:false, error:"الشهر مقفول بالفعل"};
   state.lockedMonths[month] = {lockedAt:new Date().toISOString()};
-  audit(state, "قفل شهر", month);
+  audit(state, "قفل شهر الجرد", formatMonthDMY(month));
   return {ok:true};
 }
 function unlockMonth(state, month, reason){
   if (!isMonthLocked(state, month)) return {ok:false, error:"الشهر ليس مقفولا"};
   if (!str(reason)) return {ok:false, error:"سبب فك القفل مطلوب"};
   delete state.lockedMonths[month];
-  audit(state, "فك قفل شهر", month + ": " + str(reason));
+  audit(state, "فك قفل شهر الجرد", formatMonthDMY(month) + ": " + str(reason));
   return {ok:true};
 }
 
 /* ---- ABC classification and cycle count schedule ---- */
-var ABC_CYCLE = {A:{months:1, label:"شهري"}, B:{months:3, label:"كل ثلاثة اشهر"}, C:{months:6, label:"كل ستة اشهر"}};
+var ABC_CYCLE = {A:{months:1, label:"كل شهر"}, B:{months:3, label:"كل 3 أشهر"}, C:{months:6, label:"كل 6 أشهر"}};
 function abcClassification(items, todayStr){
   var today = isValidDateStr(todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
   var rows = (items || []).map(function(it){
@@ -893,12 +934,12 @@ function dailyCountQueue(items, todayStr, cap){
     var a = abc[it.code] || {};
     var overdueDays = a.nextDue ? Math.max(0, daysBetween(a.nextDue, today) || 0) : 999;
     var reasons = [];
-    if (a.overdue) reasons.push("متاخر عن دورية " + a.cls);
-    if (!it.countDate) reasons.push("لم يسجل له عد");
+    if (a.overdue) reasons.push("متأخر عن موعد جرده الدوري، فئة " + a.cls);
+    if (!it.countDate) reasons.push("لا يوجد تاريخ عد مسجل له");
     if (it.trigger) reasons.push(it.trigger);
-    if (num(it.bookQty) === 0) reasons.push("رصيد دفتري صفر");
-    if (isSlowMoving(it, today)) reasons.push("راكد فوق 180 يوم بلا حركة");
-    if (it.movedDuringCount && it.status !== "recounted") reasons.push("حركة اثناء العد تحتاج اعادة عد");
+    if (num(it.bookQty) === 0) reasons.push("الكمية في الدفاتر صفر");
+    if (isSlowMoving(it, today)) reasons.push("راكد، لا حركة عليه من أكثر من 180 يوم");
+    if (it.movedDuringCount && it.status !== "recounted") reasons.push("حصل صرف أو استلام وقت العد، يحتاج إعادة عد");
     return {code:it.code, name:it.name, cls:a.cls || "C", location:it.location, bin:it.bin,
       unit:it.unit, bookValue:a.bookValue || 0, nextDue:a.nextDue || "", overdueDays:overdueDays,
       reasons:reasons, score:(a.overdue ? 1000 + overdueDays : 0) + (it.trigger ? 500 : 0) +
@@ -964,7 +1005,7 @@ function breachType(r, thresholds){
   var byPct = Math.abs(r.variancePct) >= Math.abs(num(thresholds && thresholds.pct));
   var byValue = Math.abs(r.varianceValue) >= Math.abs(num(thresholds && thresholds.value));
   if (r.varianceQty === 0) return "";
-  return byPct && byValue ? "نسبة وقيمة" : (byValue ? "قيمة" : "نسبة");
+  return byPct && byValue ? "النسبة والقيمة معا" : (byValue ? "قيمة الفرق" : "نسبة الفرق");
 }
 function recountQueue(items, thresholds, todayStr){
   var today = isValidDateStr(todayStr) ? todayStr : new Date().toISOString().slice(0,10);
@@ -1131,19 +1172,120 @@ function journalPreview(items, thresholds, accounts){
     shortage:round2(shortage), surplus:round2(surplus)};
 }
 
-/* ---- CSV and import with Arabic or English headers ---- */
+/* ---- dates shown to the user: day/month/year everywhere ---- */
+var FIELD_LABELS = {code:"كود الصنف", name:"اسم الصنف", category:"الفئة", unit:"الوحدة",
+  location:"الموقع أو المخزن", bin:"مكان الصنف على الرف", bookQty:"الكمية في الدفاتر",
+  countedQty:"الكمية المعدودة فعليا", unitCost:"تكلفة الوحدة بالجنيه",
+  recountQty:"كمية إعادة العد", counterName:"اسم من قام بالعد", recountBy:"اسم من قام بإعادة العد",
+  countMonth:"شهر الجرد", countDate:"تاريخ العد", status:"حالة الصنف", reason:"سبب الفرق",
+  reasonNote:"ملاحظة عن سبب الفرق", approver:"اسم المعتمد", approvalDate:"تاريخ الاعتماد",
+  lastMovementDate:"تاريخ آخر حركة", trigger:"سبب إضافي لعد الصنف",
+  movedDuringCount:"حصل صرف أو استلام وقت العد", recountFlaggedAt:"تاريخ بدء الحاجة لإعادة العد",
+  recountDate:"تاريخ إعادة العد", thirdCountQty:"كمية العد الثالث",
+  thirdCountBy:"اسم من قام بالعد الثالث", escalationDecision:"قرار المعتمد عند بقاء الفرق",
+  escalationNote:"ملاحظة قرار المعتمد", escalationBy:"اسم صاحب قرار المعتمد",
+  escalationDate:"تاريخ قرار المعتمد"};
+var DATE_FIELDS = ["countDate","approvalDate","lastMovementDate","recountFlaggedAt",
+  "recountDate","escalationDate"];
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function formatDateDMY(iso){
+  var s = str(iso).slice(0, 10);
+  if (!isValidDateStr(s)) return str(iso);
+  return s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);
+}
+function formatMonthDMY(month){
+  var s = str(month);
+  if (!isValidMonth(s)) return s;
+  return "01/" + s.slice(5, 7) + "/" + s.slice(0, 4);
+}
+function formatDateTimeDMY(at){
+  var s = str(at);
+  if (!isValidDateStr(s.slice(0, 10))) return s;
+  var time = s.length >= 16 ? " " + s.slice(11, 16) : "";
+  return formatDateDMY(s.slice(0, 10)) + time;
+}
+function arabicDigitsToLatin(s){
+  return String(s == null ? "" : s)
+    .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+    .replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+}
+function excelSerialToIso(n){
+  var days = Math.floor(Number(n));
+  if (!isFinite(days) || days < 20000 || days > 80000) return "";
+  var d = new Date(Date.UTC(1899, 11, 30) + days * 86400000);
+  return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+}
+/* Accepts 27/12/2026 (day first), 27-12-2026, 2026-12-27, an Excel date
+   cell serial number, and SpreadsheetML DateTime text. Returns ISO inside
+   the app, "" when empty, null when the text is not a real date. */
+function parseImportDate(v){
+  if (v === "" || v == null) return "";
+  if (typeof v === "number") return excelSerialToIso(v) || null;
+  var s = arabicDigitsToLatin(str(v)).replace(/T.*$/, "").trim();
+  var m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if (m){
+    var iso1 = m[1] + "-" + pad2(+m[2]) + "-" + pad2(+m[3]);
+    return isValidDateStr(iso1) ? iso1 : null;
+  }
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/);
+  if (m){
+    var year = m[3].length === 2 ? "20" + m[3] : m[3];
+    var iso2 = year + "-" + pad2(+m[2]) + "-" + pad2(+m[1]);
+    return isValidDateStr(iso2) ? iso2 : null;
+  }
+  if (/^\d+(\.\d+)?$/.test(s)) return excelSerialToIso(Number(s)) || null;
+  return null;
+}
+var MONTH_NAMES = {"يناير":1,"فبراير":2,"مارس":3,"ابريل":4,"أبريل":4,"مايو":5,"يونيو":6,
+  "يوليو":7,"اغسطس":8,"أغسطس":8,"سبتمبر":9,"اكتوبر":10,"أكتوبر":10,"نوفمبر":11,"ديسمبر":12};
+/* Accepts 01/12/2026, 12/2026, 2026-12, a full date, an Excel date cell,
+   and text like ديسمبر 2026. Returns YYYY-MM inside the app. */
+function parseImportMonth(v){
+  if (v === "" || v == null) return "";
+  if (typeof v === "number"){
+    var isoN = excelSerialToIso(v);
+    return isoN ? isoN.slice(0, 7) : null;
+  }
+  var s = arabicDigitsToLatin(str(v)).trim();
+  var asDate = parseImportDate(s);
+  if (asDate) return asDate.slice(0, 7);
+  var m = s.match(/^(\d{4})[\/\-.](\d{1,2})$/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return m[1] + "-" + pad2(+m[2]);
+  m = s.match(/^(\d{1,2})[\/\-.](\d{4})$/);
+  if (m && +m[1] >= 1 && +m[1] <= 12) return m[2] + "-" + pad2(+m[1]);
+  var found = null;
+  Object.keys(MONTH_NAMES).forEach(function(name){
+    if (s.indexOf(name) >= 0) found = MONTH_NAMES[name];
+  });
+  var yearMatch = s.match(/(20\d{2}|19\d{2})/);
+  if (found && yearMatch) return yearMatch[1] + "-" + pad2(found);
+  m = s.match(/(\d{1,2})\D+(20\d{2}|19\d{2})/);
+  if (m && +m[1] >= 1 && +m[1] <= 12) return m[2] + "-" + pad2(+m[1]);
+  return null;
+}
+
+/* ---- CSV export with clear Arabic headers and day/month/year dates ---- */
 var CSV_FIELDS = ["code","name","category","unit","location","bin","bookQty","countedQty","unitCost",
   "recountQty","counterName","recountBy","countMonth","countDate","status","reason","reasonNote",
   "approver","approvalDate","lastMovementDate","trigger","movedDuringCount",
   "recountFlaggedAt","recountDate","thirdCountQty","thirdCountBy",
   "escalationDecision","escalationNote","escalationBy","escalationDate"];
+function exportCellValue(item, field){
+  var n = normalizeItem(item);
+  if (field === "countMonth") return formatMonthDMY(n.countMonth);
+  if (DATE_FIELDS.indexOf(field) >= 0) return n[field] ? formatDateDMY(n[field]) : "";
+  if (field === "status") return STATUS_LABELS[n.status] || n.status;
+  if (field === "movedDuringCount") return n.movedDuringCount ? "نعم" : "لا";
+  if (field === "escalationDecision") return ESCALATION_LABELS[n.escalationDecision] || "";
+  return n[field] == null ? "" : n[field];
+}
 function toCsv(items){
   var esc = function(v){ var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
   var lines = (items || []).map(function(it){
-    var n = normalizeItem(it);
-    return CSV_FIELDS.map(function(f){ return esc(n[f]); }).join(",");
+    return CSV_FIELDS.map(function(f){ return esc(exportCellValue(it, f)); }).join(",");
   });
-  return CSV_FIELDS.join(",") + "\n" + lines.join("\n") + (lines.length ? "\n" : "");
+  var head = CSV_FIELDS.map(function(f){ return esc(FIELD_LABELS[f]); }).join(",");
+  return head + "\n" + lines.join("\n") + (lines.length ? "\n" : "");
 }
 function parseCsvRows(text){
   var src = String(text || "").replace(/^\uFEFF/, "");
@@ -1166,124 +1308,217 @@ function parseCsvRows(text){
   if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
   return rows.filter(function(r){ return r.some(function(x){ return String(x).trim() !== ""; }); });
 }
+/* Header matching ignores hamza and ة/ه and ى/ي differences, spaces,
+   dashes and brackets, so real company headers still match. */
 function normHeader(h){
-  return String(h == null ? "" : h).trim().toLowerCase()
-    .replace(/[_\-\s]+/g, "").replace(/[()]/g, "");
+  return arabicDigitsToLatin(String(h == null ? "" : h)).trim().toLowerCase()
+    .replace(/[ً-ٰٟ]/g, "").replace(/ـ/g, "")
+    .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^a-z0-9؀-ۿ]+/g, "");
 }
-var HEADER_MAP = {};
-[["code",["code","itemcode","الكود","كودالصنف","كود"]],
- ["name",["name","itemname","item","اسم الصنف","الصنف","الاسم"]],
- ["category",["category","الفئة","الفئه"]],
- ["unit",["unit","الوحدة","الوحده"]],
- ["location",["location","الموقع","المخزن"]],
- ["bookQty",["bookqty","bookquantity","الكمية الدفترية","دفتري"]],
- ["countedQty",["countedqty","countedquantity","الكمية المعدودة","معدود"]],
- ["unitCost",["unitcost","cost","تكلفة الوحدة","التكلفة"]],
- ["recountQty",["recountqty","كمية اعادة العد","اعادة العد"]],
- ["counterName",["countername","counter","القائم بالعد","العداد"]],
- ["countMonth",["countmonth","month","شهر الجرد","الشهر"]],
- ["countDate",["countdate","date","تاريخ العد","التاريخ"]],
- ["status",["status","الحالة","الحاله"]],
- ["reason",["reason","سبب الفرق","السبب"]],
- ["reasonNote",["reasonnote","ملاحظة السبب"]],
- ["approver",["approver","المعتمد"]],
+var HEADER_ALIASES = [
+ ["code",["code","itemcode","sku","itemno","itemnumber","barcode","الكود","كود الصنف","كود","رقم الصنف","رقم الكود","الباركود","كود المنتج","رقم المنتج","كود المادة","رقم المادة"]],
+ ["name",["name","itemname","item","description","itemdescription","product","productname","اسم الصنف","الصنف","الاسم","اسم المنتج","المنتج","البيان","الوصف","وصف الصنف","اسم المادة","المادة"]],
+ ["category",["category","group","itemgroup","classification","الفئة","التصنيف","المجموعة","مجموعة الصنف","نوع الصنف","القسم"]],
+ ["unit",["unit","uom","unitofmeasure","الوحدة","وحدة القياس","وحدة الصنف","العبوة"]],
+ ["location",["location","warehouse","store","branch","الموقع","المخزن","اسم المخزن","الفرع","مكان التخزين","المستودع"]],
+ ["bin",["bin","shelf","rack","الخانة","الرف","مكان الرف","مكان الصنف على الرف","رقم الرف","الممر والرف"]],
+ ["bookQty",["bookqty","bookquantity","systemqty","systemquantity","qtyonhand","onhand","stockqty","expectedqty","الكمية الدفترية","دفتري","الكمية في الدفاتر","الرصيد الدفتري","الرصيد في الدفاتر","الكمية بالنظام","الرصيد بالنظام","كمية النظام","الكمية النظرية","الرصيد النظري","الرصيد قبل الجرد","كمية قبل الجرد"]],
+ ["countedQty",["countedqty","countedquantity","physicalqty","actualqty","countqty","counted","الكمية المعدودة","معدود","الكمية المعدودة فعليا","الكمية الفعلية","العد الفعلي","الرصيد الفعلي","الكمية الموجودة","الموجود فعليا","كمية الجرد","الكمية بعد الجرد","الرصيد بعد الجرد"]],
+ ["unitCost",["unitcost","cost","unitprice","price","averagecost","avgcost","تكلفة الوحدة","التكلفة","تكلفة الوحدة بالجنيه","سعر الوحدة","سعر شراء الوحدة","تكلفة الصنف","متوسط التكلفة","سعر التكلفة","تكلفة الشراء"]],
+ ["recountQty",["recountqty","recountquantity","كمية إعادة العد","إعادة العد","الكمية بعد إعادة العد","عد ثان"]],
+ ["counterName",["countername","counter","countedby","القائم بالعد","العداد","اسم من قام بالعد","من قام بالعد","اسم العداد"]],
+ ["recountBy",["recountby","القائم بإعادة العد","اسم من قام بإعادة العد","من قام بإعادة العد"]],
+ ["countMonth",["countmonth","month","شهر الجرد","الشهر","شهر العد"]],
+ ["countDate",["countdate","date","inventorydate","تاريخ العد","التاريخ","تاريخ الجرد","يوم الجرد"]],
+ ["status",["status","الحالة","حالة الصنف"]],
+ ["reason",["reason","variance reason","سبب الفرق","السبب","سبب العجز أو الزيادة"]],
+ ["reasonNote",["reasonnote","note","notes","ملاحظة السبب","ملاحظة عن سبب الفرق","ملاحظات","ملاحظة"]],
+ ["approver",["approver","approvedby","المعتمد","اسم المعتمد","من اعتمد"]],
  ["approvalDate",["approvaldate","تاريخ الاعتماد"]],
- ["bin",["bin","الخانة","الرف","مكان الرف"]],
- ["recountBy",["recountby","القائم باعادة العد"]],
- ["lastMovementDate",["lastmovementdate","تاريخ اخر حركة","اخر حركة"]],
- ["trigger",["trigger","محفز العد","سبب العد الاضافي"]],
- ["movedDuringCount",["movedduringcount","حركة اثناء العد"]],
- ["recountFlaggedAt",["recountflaggedat","تاريخ بدء اعادة العد"]],
- ["recountDate",["recountdate","تاريخ اعادة العد"]],
- ["thirdCountQty",["thirdcountqty","كمية العد الثالث"]],
- ["thirdCountBy",["thirdcountby","القائم بالعد الثالث"]],
- ["escalationDecision",["escalationdecision","قرار التصعيد"]],
- ["escalationNote",["escalationnote","ملاحظة التصعيد"]],
- ["escalationBy",["escalationby","صاحب قرار التصعيد"]],
- ["escalationDate",["escalationdate","تاريخ التصعيد"]]
-].forEach(function(pair){
-  pair[1].forEach(function(alias){ HEADER_MAP[normHeader(alias)] = pair[0]; });
+ ["lastMovementDate",["lastmovementdate","lastmovement","تاريخ آخر حركة","آخر حركة","تاريخ اخر حركة"]],
+ ["trigger",["trigger","محفز العد","محفز عد إضافي","سبب العد الإضافي","سبب إضافي لعد الصنف","سبب إضافي للعد"]],
+ ["movedDuringCount",["movedduringcount","حركة أثناء العد","حصل صرف أو استلام وقت العد","حركة وقت العد"]],
+ ["recountFlaggedAt",["recountflaggedat","تاريخ بدء إعادة العد","تاريخ بدء الحاجة لإعادة العد"]],
+ ["recountDate",["recountdate","تاريخ إعادة العد"]],
+ ["thirdCountQty",["thirdcountqty","كمية العد الثالث","العد الثالث"]],
+ ["thirdCountBy",["thirdcountby","القائم بالعد الثالث","اسم من قام بالعد الثالث"]],
+ ["escalationDecision",["escalationdecision","قرار التصعيد","قرار المعتمد عند بقاء الفرق","قرار المعتمد"]],
+ ["escalationNote",["escalationnote","ملاحظة التصعيد","ملاحظة قرار المعتمد"]],
+ ["escalationBy",["escalationby","صاحب قرار التصعيد","اسم صاحب قرار المعتمد","صاحب القرار"]],
+ ["escalationDate",["escalationdate","تاريخ التصعيد","تاريخ قرار المعتمد"]]
+];
+var HEADER_MAP = {}, HEADER_ALIAS_LIST = [];
+HEADER_ALIASES.forEach(function(pair){
+  pair[1].forEach(function(alias){
+    var variants = [alias, alias.replace(/^ال/, ""), alias.replace(/ ال/g, " ")];
+    variants.forEach(function(v){
+      var key = normHeader(v);
+      if (key && !HEADER_MAP[key]) HEADER_MAP[key] = pair[0];
+      if (key) HEADER_ALIAS_LIST.push({key:key, field:pair[0]});
+    });
+  });
 });
+/* Calculated columns in a report must never be read back as input. */
+var IGNORED_HEADERS = ["فرق الكمية","قيمة الفرق","نسبة الفرق","الفرق","العجز","الزيادة",
+  "القيمة الدفترية","تصنيف ABC","ABC","إعادة عد؟","الأولوية","سبب التجاوز","العمر بالأيام",
+  "varianceqty","variancevalue","variancepct","variance","difference","bookvalue"]
+  .map(normHeader);
+function matchHeader(h){
+  var key = normHeader(h);
+  if (!key) return null;
+  if (IGNORED_HEADERS.indexOf(key) >= 0) return null;
+  if (HEADER_MAP[key]) return HEADER_MAP[key];
+  var best = null;
+  HEADER_ALIAS_LIST.forEach(function(entry){
+    if (entry.key.length >= 4 && key.indexOf(entry.key) >= 0 &&
+        (!best || entry.key.length > best.key.length)) best = entry;
+  });
+  return best ? best.field : null;
+}
 function parseImportNumber(v){
   if (v === "" || v == null) return null;
-  var s = String(v).replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
-    .replace(/٫/g, ".").replace(/٬/g, "").replace(/,/g, "").trim();
-  if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return NaN;
-  return Number(s);
+  if (typeof v === "number") return isFinite(v) ? v : NaN;
+  var s = arabicDigitsToLatin(str(v)).replace(/٫/g, ".").replace(/٬/g, "")
+    .replace(/جنيه|ج\.م|EGP|LE/gi, "").replace(/%/g, "").replace(/\s+/g, "").trim();
+  var negative = false;
+  if (/^\(.*\)$/.test(s)){ negative = true; s = s.slice(1, -1); }
+  if (s.indexOf(".") >= 0 && s.indexOf(",") >= 0){
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
+    else s = s.replace(/,/g, "");
+  } else if (s.indexOf(",") >= 0){
+    if (/^[+-]?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, "");
+    else s = s.replace(",", ".");
+  }
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+  var n = Number(s);
+  return negative ? -Math.abs(n) : n;
 }
-var STATUS_ALIASES = {"pending":"pending","قيدالعد":"pending","recounted":"recounted",
-  "تمتاعادةالعد":"recounted","approved":"approved","معتمد":"approved"};
+var STATUS_ALIASES = {"pending":"pending","قيدالعد":"pending","لميعتمدبعد":"pending",
+  "جاريالعد":"pending","recounted":"recounted","تمتاعادهالعد":"recounted",
+  "approved":"approved","معتمد":"approved"};
+var ESCALATION_ALIASES = {"acceptvariance":"accept_variance","قبولالفرق":"accept_variance",
+  "قبولالفرقكماهو":"accept_variance","thirdcount":"third_count","عدثالث":"third_count"};
 function importPreview(rows, existingCodes, lockedMonths){
-  if (!rows || !rows.length) throw new Error("الملف فارغ");
-  var header = rows[0], idx = {};
+  if (!rows || !rows.length) throw new Error("الملف فارغ، لا توجد صفوف للاستيراد");
+  var header = rows[0], idx = {}, mapping = [], ignored = [];
   header.forEach(function(h, j){
-    var field = HEADER_MAP[normHeader(h)];
-    if (field && idx[field] == null) idx[field] = j;
+    var field = matchHeader(h);
+    if (field && idx[field] == null){
+      idx[field] = j;
+      mapping.push({header:str(h), field:field, label:FIELD_LABELS[field]});
+    } else if (str(h)) ignored.push(str(h));
   });
   var required = ["code","name","bookQty","countedQty","unitCost"], missing = [];
-  required.forEach(function(f){ if (idx[f] == null) missing.push(f); });
-  if (missing.length) throw new Error("اعمدة مطلوبة غير موجودة: " + missing.join(", ") +
-    " (تقبل العناوين بالعربي او الانجليزي)");
-  var accepted = [], rejected = [], seen = (existingCodes || []).slice();
-  function cell(r, f){ return idx[f] == null ? "" : str(r[idx[f]]); }
+  required.forEach(function(f){ if (idx[f] == null) missing.push(FIELD_LABELS[f]); });
+  if (missing.length) throw new Error("الأعمدة المطلوبة غير موجودة في الملف: " +
+    missing.join("، ") + ". العناوين المقبولة بالعربي أو الإنجليزي، مثل: كود الصنف، " +
+    "اسم الصنف، الكمية في الدفاتر، الكمية المعدودة فعليا، تكلفة الوحدة.");
+  var accepted = [], rejected = [], warnings = [], seen = (existingCodes || []).slice();
+  var skippedTotals = 0;
+  function cell(r, f){ return idx[f] == null ? "" : (r[idx[f]] == null ? "" : r[idx[f]]); }
+  function cellText(r, f){ return str(cell(r, f)); }
   for (var i = 1; i < rows.length; i++){
     var r = rows[i], rowNo = i + 1, errors = [];
-    var raw = {code:cell(r,"code"), name:cell(r,"name"), category:cell(r,"category"),
-      unit:cell(r,"unit"), location:cell(r,"location"), bin:cell(r,"bin"),
-      counterName:cell(r,"counterName"), recountBy:cell(r,"recountBy"),
-      lastMovementDate:cell(r,"lastMovementDate"), trigger:cell(r,"trigger"),
-      movedDuringCount:cell(r,"movedDuringCount"), countMonth:cell(r,"countMonth") || "2026-12",
-      countDate:cell(r,"countDate"), reason:cell(r,"reason"), reasonNote:cell(r,"reasonNote"),
-      approver:cell(r,"approver"), approvalDate:cell(r,"approvalDate"),
-      recountFlaggedAt:cell(r,"recountFlaggedAt"), recountDate:cell(r,"recountDate"),
-      thirdCountBy:cell(r,"thirdCountBy"), escalationDecision:cell(r,"escalationDecision"),
-      escalationNote:cell(r,"escalationNote"), escalationBy:cell(r,"escalationBy"),
-      escalationDate:cell(r,"escalationDate")};
+    if (!r.some(function(x){ return str(x) !== ""; })) continue;
+    var codeText = cellText(r, "code"), nameText = cellText(r, "name");
+    if (["الاجمالي","الإجمالي","المجموع","total"].indexOf(normHeader(codeText)) >= 0 ||
+        ["الاجمالي","الإجمالي","المجموع","total"].indexOf(normHeader(nameText)) >= 0){
+      skippedTotals += 1; continue;
+    }
+    if (matchHeader(codeText) === "code" && matchHeader(nameText) === "name") continue;
+    var raw = {code:codeText, name:nameText, category:cellText(r,"category"),
+      unit:cellText(r,"unit"), location:cellText(r,"location"), bin:cellText(r,"bin"),
+      counterName:cellText(r,"counterName"), recountBy:cellText(r,"recountBy"),
+      trigger:cellText(r,"trigger"), reason:cellText(r,"reason"),
+      reasonNote:cellText(r,"reasonNote"), approver:cellText(r,"approver"),
+      thirdCountBy:cellText(r,"thirdCountBy"),
+      escalationNote:cellText(r,"escalationNote"), escalationBy:cellText(r,"escalationBy")};
     ["bookQty","countedQty","unitCost"].forEach(function(f){
-      var n = parseImportNumber(cell(r, f));
-      if (n === null || isNaN(n)) errors.push("رقم غير صالح في " + f);
+      var cellValue = cell(r, f);
+      if (str(cellValue) === ""){ errors.push(FIELD_LABELS[f] + " فارغة، اكتب رقما"); return; }
+      var n = parseImportNumber(cellValue);
+      if (n === null || isNaN(n))
+        errors.push(FIELD_LABELS[f] + " ليست رقما صحيحا: «" + str(cellValue) + "»");
       else raw[f] = n;
     });
-    var recountRaw = cell(r, "recountQty");
-    if (recountRaw !== ""){
-      var rn = parseImportNumber(recountRaw);
-      if (rn === null || isNaN(rn)) errors.push("رقم غير صالح في recountQty");
-      else raw.recountQty = rn;
+    [["recountQty"],["thirdCountQty"]].forEach(function(pair){
+      var f = pair[0], cellValue = cell(r, f);
+      if (str(cellValue) !== ""){
+        var n = parseImportNumber(cellValue);
+        if (n === null || isNaN(n))
+          errors.push(FIELD_LABELS[f] + " ليست رقما صحيحا: «" + str(cellValue) + "»");
+        else raw[f] = n;
+      }
+    });
+    DATE_FIELDS.forEach(function(f){
+      var cellValue = cell(r, f);
+      if (str(cellValue) === ""){ raw[f] = ""; return; }
+      var parsed = parseImportDate(cellValue);
+      if (parsed === null)
+        errors.push(FIELD_LABELS[f] + " غير مفهوم: «" + str(cellValue) +
+          "». اكتبه يوم/شهر/سنة مثل 27/12/2026");
+      else raw[f] = parsed;
+    });
+    var monthCell = cell(r, "countMonth");
+    if (str(monthCell) !== ""){
+      var parsedMonth = parseImportMonth(monthCell);
+      if (parsedMonth === null)
+        errors.push("شهر الجرد غير مفهوم: «" + str(monthCell) +
+          "». اكتبه مثل 01/12/2026 أو 12/2026");
+      else raw.countMonth = parsedMonth;
+    } else if (raw.countDate){
+      raw.countMonth = raw.countDate.slice(0, 7);
+    } else {
+      raw.countMonth = new Date().toISOString().slice(0, 7);
+      warnings.push("صف " + rowNo + ": لا يوجد شهر جرد ولا تاريخ عد، فاستخدم شهر " +
+        formatMonthDMY(raw.countMonth));
     }
-    var thirdRaw = cell(r, "thirdCountQty");
-    if (thirdRaw !== ""){
-      var tn = parseImportNumber(thirdRaw);
-      if (tn === null || isNaN(tn)) errors.push("رقم غير صالح في thirdCountQty");
-      else raw.thirdCountQty = tn;
+    if (raw.countDate && raw.countMonth && raw.countDate.slice(0, 7) !== raw.countMonth)
+      warnings.push("صف " + rowNo + ": تاريخ العد " + formatDateDMY(raw.countDate) +
+        " ليس في شهر الجرد " + formatMonthDMY(raw.countMonth));
+    var movedText = normHeader(cellText(r, "movedDuringCount"));
+    raw.movedDuringCount = ["نعم","yes","true","1","حصل"].indexOf(movedText) >= 0;
+    var escRaw = cellText(r, "escalationDecision");
+    if (escRaw){
+      var escMapped = ESCALATION_ALIASES[normHeader(escRaw)];
+      if (!escMapped) errors.push("قرار المعتمد غير مفهوم: «" + escRaw +
+        "». اكتب: قبول الفرق كما هو، أو عد ثالث");
+      else raw.escalationDecision = escMapped;
     }
-    var escRaw = cell(r, "escalationDecision");
-    if (escRaw && ESCALATION_DECISIONS.indexOf(escRaw) < 0)
-      errors.push("قرار تصعيد غير معروف: " + escRaw);
-    var statusRaw = cell(r, "status");
+    var statusRaw = cellText(r, "status");
     if (statusRaw){
       var mapped = STATUS_ALIASES[normHeader(statusRaw)];
-      if (!mapped) errors.push("حالة غير معروفة: " + statusRaw);
+      if (!mapped) errors.push("حالة الصنف غير مفهومة: «" + statusRaw +
+        "». اكتب: لم يعتمد بعد، أو تمت إعادة العد، أو معتمد");
       else raw.status = mapped;
     }
     var item = normalizeItem(raw);
     errors = errors.concat(validateItem(item, seen));
     if (lockedMonths && lockedMonths[item.countMonth])
-      errors.push("شهر الجرد " + item.countMonth + " مقفول، لا يقبل الاستيراد");
+      errors.push("شهر الجرد " + formatMonthDMY(item.countMonth) + " مقفول، لا يقبل الاستيراد");
     if (errors.length) rejected.push({row:rowNo, code:item.code, errors:errors});
     else { accepted.push(item); seen.push(item.code); }
   }
-  return {accepted:accepted, rejected:rejected};
+  return {accepted:accepted, rejected:rejected, mapping:mapping, ignored:ignored,
+    warnings:warnings, skippedTotals:skippedTotals};
 }
 function parseCsv(text){
   var rows = parseCsvRows(text);
   return importPreview(rows, [], {}).accepted;
 }
 
-/* ---- local formatted Excel export, SpreadsheetML, no network ---- */
+/* ---- formatted Excel export, SpreadsheetML, no network ----
+   Date cells are real Excel dates shown as day/month/year, numbers stay
+   numbers, and the first sheet holds the full data with clear Arabic
+   headers so the exported file can be imported back as it is. */
 function escXml(s){
   return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
     .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
+function excelDateCell(iso){ return {excelDate:str(iso).slice(0, 10)}; }
+function excelMonthCell(month){ return {excelDate:str(month) + "-01"}; }
 function buildExcelXml(sheets, dateStr){
   var out = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
@@ -1295,19 +1530,27 @@ function buildExcelXml(sheets, dateStr){
     '<Style ss:ID="tot"><Font ss:Bold="1"/><Interior ss:Color="#FBF3D9" ss:Pattern="Solid"/></Style>' +
     '<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>' +
     '<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#F3EAFD" ss:Pattern="Solid"/></Style>' +
+    '<Style ss:ID="numt"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#FBF3D9" ss:Pattern="Solid"/></Style>' +
+    '<Style ss:ID="date"><NumberFormat ss:Format="dd/mm/yyyy"/></Style>' +
+    '<Style ss:ID="dateb"><NumberFormat ss:Format="dd/mm/yyyy"/><Interior ss:Color="#F3EAFD" ss:Pattern="Solid"/></Style>' +
+    '<Style ss:ID="datet"><Font ss:Bold="1"/><NumberFormat ss:Format="dd/mm/yyyy"/><Interior ss:Color="#FBF3D9" ss:Pattern="Solid"/></Style>' +
     "</Styles>";
   (sheets || []).forEach(function(sh){
     var cols = Math.max(1, sh.headers.length);
     out += '<Worksheet ss:Name="' + escXml(String(sh.name).slice(0, 28)) + '"><Table>';
     for (var i = 0; i < cols; i++){
       var w = Math.max(String(sh.headers[i] || "").length, 13);
-      sh.rows.forEach(function(r){ w = Math.max(w, Math.min(String(r[i] == null ? "" : r[i]).length, 40)); });
+      sh.rows.forEach(function(r){
+        var v = r[i];
+        var len = (v && typeof v === "object") ? 12 : String(v == null ? "" : v).length;
+        w = Math.max(w, Math.min(len, 40));
+      });
       out += '<Column ss:Width="' + (w * 7.5) + '"/>';
     }
     out += '<Row ss:Height="26"><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="title"><Data ss:Type="String">' +
-      escXml("التحكم في فروق جرد المخزون، " + sh.name) + "</Data></Cell></Row>";
+      escXml("فروق جرد المخزون - " + sh.name) + "</Data></Cell></Row>";
     out += '<Row><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="sub"><Data ss:Type="String">' +
-      escXml((dateStr || "") + " | الاصدار 4، 2026-12-29 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
+      escXml("تاريخ التقرير " + formatDateDMY(dateStr) + " | الإصدار 4 بتاريخ 29/12/2026 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
     out += '<Row ss:Height="30">' + sh.headers.map(function(h){
       return '<Cell ss:StyleID="head"><Data ss:Type="String">' + escXml(h) + "</Data></Cell>";
     }).join("") + "</Row>";
@@ -1315,8 +1558,13 @@ function buildExcelXml(sheets, dateStr){
       var isTot = ri === sh.totalRow, band = ri % 2 === 1;
       out += "<Row>" + sh.headers.map(function(_, ci){
         var v = r[ci] == null ? "" : r[ci];
+        if (v && typeof v === "object" && v.excelDate){
+          if (!isValidDateStr(v.excelDate)) return '<Cell><Data ss:Type="String"></Data></Cell>';
+          return '<Cell ss:StyleID="' + (isTot ? "datet" : (band ? "dateb" : "date")) +
+            '"><Data ss:Type="DateTime">' + v.excelDate + "T00:00:00.000</Data></Cell>";
+        }
         if (typeof v === "number" && isFinite(v))
-          return '<Cell ss:StyleID="' + (isTot ? "tot" : (band ? "numb" : "num")) +
+          return '<Cell ss:StyleID="' + (isTot ? "numt" : (band ? "numb" : "num")) +
             '"><Data ss:Type="Number">' + v + "</Data></Cell>";
         return "<Cell" + (isTot ? ' ss:StyleID="tot"' : (band ? ' ss:StyleID="band"' : "")) +
           '><Data ss:Type="String">' + escXml(v) + "</Data></Cell>";
@@ -1331,6 +1579,154 @@ function buildExcelXml(sheets, dateStr){
       "<DisplayRightToLeft/></WorksheetOptions></Worksheet>";
   });
   return out + "</Workbook>";
+}
+function round2(n){ return Math.round(num(n) * 100) / 100; }
+function buildExportSheets(items, thresholds, accounts, today, settings){
+  settings = settings || {};
+  var abcMap = abcClassification(items, today);
+  var kpis = computeKpis(items, thresholds);
+  var j = journalPreview(items, thresholds, accounts);
+  var plan = cycleCountPlan(items, today,
+    {weeks:settings.planWeeks || 6, capacityPerDay:settings.planCapacity || 5});
+  var trend = shrinkageTrend(items, thresholds, today);
+  var dataRows = items.map(function(it){
+    return CSV_FIELDS.map(function(f){
+      var n = normalizeItem(it);
+      if (f === "countMonth") return excelMonthCell(n.countMonth);
+      if (DATE_FIELDS.indexOf(f) >= 0) return n[f] ? excelDateCell(n[f]) : "";
+      return exportCellValue(it, f);
+    });
+  });
+  var sumField = function(f){
+    return round2(items.reduce(function(s, it){ return s + num(it[f]); }, 0));
+  };
+  var dataTotal = CSV_FIELDS.map(function(f){
+    if (f === "code") return "الإجمالي";
+    if (f === "name") return "صف إجمالي للمراجعة، لا يستورد";
+    if (f === "bookQty" || f === "countedQty") return sumField(f);
+    return "";
+  });
+  var resultRows = items.map(function(it){
+    var r = calcVariance(it, thresholds);
+    return [it.code, it.name, it.category, it.location, excelMonthCell(it.countMonth),
+      it.countDate ? excelDateCell(it.countDate) : "", it.bookQty, it.countedQty,
+      it.recountQty === null ? "" : it.recountQty, it.unitCost,
+      round2(r.varianceQty), round2(r.varianceValue),
+      Math.round(r.variancePct * 10) / 10, abcMap[it.code] ? abcMap[it.code].cls : "",
+      STATUS_LABELS[it.status], it.reason, r.recount ? "نعم" : "لا"];
+  });
+  var resultTotal = ["الإجمالي","","","", "", "", sumField("bookQty"), sumField("countedQty"),
+    "", "", round2(items.reduce(function(s, it){ return s + calcVariance(it, thresholds).varianceQty; }, 0)),
+    round2(kpis.totalVariance), "", "", "", "", kpis.recountCount];
+  return [
+    {name:"بيانات الجرد", headers:CSV_FIELDS.map(function(f){ return FIELD_LABELS[f]; }),
+     totalRow:dataRows.length, rows:dataRows.concat([dataTotal])},
+    {name:"ملخص", headers:["المؤشر","القيمة"], totalRow:-1, rows:[
+      ["تاريخ التقرير", excelDateCell(today)],
+      ["عدد الأصناف في العرض", items.length],
+      ["إجمالي قيمة الفرق بالجنيه", round2(kpis.totalVariance)],
+      ["قيمة العجز بالجنيه", round2(kpis.shortage)],
+      ["قيمة الزيادة بالجنيه", round2(kpis.surplus)],
+      ["أصناف تحتاج إعادة عد", kpis.recountCount]]},
+    {name:"نتائج الجرد", headers:["كود الصنف","اسم الصنف","الفئة","الموقع أو المخزن","شهر الجرد",
+      "تاريخ العد","الكمية في الدفاتر","الكمية المعدودة فعليا","كمية إعادة العد",
+      "تكلفة الوحدة بالجنيه","فرق الكمية","قيمة الفرق بالجنيه","نسبة الفرق %",
+      "تصنيف ABC","حالة الصنف","سبب الفرق","يحتاج إعادة عد؟"],
+     totalRow:resultRows.length, rows:resultRows.concat([resultTotal])},
+    {name:"جدول الجرد الدوري", headers:["كود الصنف","اسم الصنف","تصنيف ABC","القيمة في الدفاتر بالجنيه",
+      "كل كم يجرد؟","تاريخ آخر عد","تاريخ الجرد القادم","متأخر؟"], totalRow:-1,
+     rows:items.map(function(it){
+       var a = abcMap[it.code] || {};
+       return [it.code, it.name, a.cls || "", round2(a.bookValue || 0), a.cycleLabel || "",
+         a.lastCount ? excelDateCell(a.lastCount) : "",
+         a.nextDue ? excelDateCell(a.nextDue) : "", a.overdue ? "نعم" : "لا"];
+     })},
+    {name:"قائمة العد اليومية", headers:["كود الصنف","اسم الصنف","تصنيف ABC","الموقع أو المخزن",
+      "مكان الصنف على الرف","الوحدة","لماذا يعد اليوم؟"], totalRow:-1,
+     rows:dailyCountQueue(items, today, settings.dailyCap || 15).rows.map(function(r){
+       return [r.code, r.name, r.cls, r.location, r.bin, r.unit, r.reasons.join("، ")]; })},
+    {name:"أسباب الفروق", headers:["سبب الفرق","عدد الأصناف","قيمة الفرق بالجنيه من غير إشارة",
+      "حصة السبب من القيمة %","المجموع التراكمي %","من أهم الأسباب؟"], totalRow:-1,
+     rows:rootCausePareto(items, thresholds).rows.map(function(r){
+       return [r.reason, r.count, round2(r.absValue), Math.round(r.valueSharePct * 10) / 10,
+         Math.round(r.cumValuePct * 10) / 10, r.vital ? "نعم، عالجه أولا" : "لا"]; })},
+    {name:"خطة الجرد الدوري", headers:["تاريخ العد المخطط","الأسبوع","كود الصنف","اسم الصنف",
+      "تصنيف ABC","الموقع أو المخزن","مكان الصنف على الرف","الوحدة","تاريخ آخر عد",
+      "تاريخ الاستحقاق","متأخر؟","أيام التأخير"], totalRow:-1,
+     rows:plan.rows.map(function(r){
+       return [excelDateCell(r.scheduledDate), r.week, r.code, r.name, r.cls, r.location,
+         r.bin, r.unit, r.lastCount ? excelDateCell(r.lastCount) : "",
+         r.nextDue ? excelDateCell(r.nextDue) : "", r.overdue ? "نعم" : "لا", r.overdueDays]; })},
+    {name:"عدد كل أسبوع في الخطة", headers:["الأسبوع","من تاريخ","إلى تاريخ","إجمالي الأصناف",
+      "فئة A","فئة B","فئة C","أقصى عدد في الأسبوع"], totalRow:-1,
+     rows:plan.weeks.map(function(w){
+       return [w.week, excelDateCell(w.from), excelDateCell(w.to), w.total, w.A, w.B, w.C, w.capacity]; })},
+    {name:"قائمة إعادة العد", headers:["الأولوية","كود الصنف","اسم الصنف","قيمة الفرق بالجنيه",
+      "نسبة الفرق %","تجاوز الحد بسبب","الحالة","عدد الأيام من ظهور الحاجة لإعادة العد",
+      "كمية إعادة العد","اسم من قام بإعادة العد","قرار المعتمد","ملاحظة القرار","اسم صاحب القرار"],
+     totalRow:-1, rows:recountQueue(items, thresholds, today).rows.map(function(r){
+       return [r.priority, r.code, r.name, round2(r.varianceValue),
+         Math.round(r.variancePct * 10) / 10, r.breach, r.stateLabel,
+         r.ageDays === null ? "" : r.ageDays, r.recountQty === null ? "" : r.recountQty,
+         r.recountBy, r.escalationLabel, r.escalationNote, r.escalationBy]; })},
+    {name:"العجز حسب الشهر", headers:["شهر الجرد","عدد الأصناف","القيمة في الدفاتر بالجنيه",
+      "العجز بالجنيه","الزيادة بالجنيه","الصافي بالجنيه","نسبة العجز من القيمة في الدفاتر %",
+      "دقة الجرد %","أصناف تحتاج إعادة عد"], totalRow:-1,
+     rows:trend.months.map(function(m){
+       return [isValidMonth(m.month) ? excelMonthCell(m.month) : m.month, m.items,
+         round2(m.bookValue), round2(m.shortage), round2(m.overage), round2(m.net),
+         Math.round(m.shrinkagePct * 100) / 100, Math.round(m.accuracyPct * 10) / 10, m.recounts]; })},
+    {name:"العجز حسب ABC", headers:["شهر الجرد","تصنيف ABC","عدد الأصناف",
+      "القيمة في الدفاتر بالجنيه","العجز بالجنيه","الزيادة بالجنيه","الصافي بالجنيه",
+      "نسبة العجز من القيمة في الدفاتر %","دقة الجرد %"], totalRow:-1,
+     rows:trend.byClass.map(function(m){
+       return [isValidMonth(m.month) ? excelMonthCell(m.month) : m.month, m.cls, m.items,
+         round2(m.bookValue), round2(m.shortage), round2(m.overage), round2(m.net),
+         Math.round(m.shrinkagePct * 100) / 100, Math.round(m.accuracyPct * 10) / 10]; })},
+    {name:"معاينة قيد التسوية", headers:["الحساب","مدين بالجنيه","دائن بالجنيه","البيان"],
+     totalRow:j.lines.length,
+     rows:j.lines.map(function(l){ return [l.account, l.debit, l.credit, l.note]; })
+       .concat([["الإجمالي، معاينة فقط ولا يرحل أي قيد", j.totalDebit, j.totalCredit,
+         "الفرق بين المدين والدائن " + j.difference]])}
+  ];
+}
+/* Reads the SpreadsheetML .xls this app exports. Picks the بيانات الجرد
+   sheet when present so an exported report imports back with all fields. */
+function parseSpreadsheetMlRows(text){
+  var src = String(text || "");
+  var sheets = [], re = /<Worksheet[^>]*ss:Name="([^"]*)"[^>]*>([\s\S]*?)<\/Worksheet>/g, m;
+  while ((m = re.exec(src)) !== null) sheets.push({name:m[1], body:m[2]});
+  if (!sheets.length) sheets = [{name:"", body:src}];
+  var chosen = sheets.filter(function(s){ return s.name === "بيانات الجرد"; })[0] || sheets[0];
+  var rows = [], rowRe = /<Row[^>]*>([\s\S]*?)<\/Row>/g, rm;
+  function unesc(s){
+    return String(s).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
+      .replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+  }
+  while ((rm = rowRe.exec(chosen.body)) !== null){
+    var cells = [], cellRe = /<Cell([^>]*)>([\s\S]*?)<\/Cell>/g, cm;
+    while ((cm = cellRe.exec(rm[1])) !== null){
+      var idxMatch = cm[1].match(/ss:Index="(\d+)"/);
+      if (idxMatch) while (cells.length < Number(idxMatch[1]) - 1) cells.push("");
+      var mergeMatch = cm[1].match(/ss:MergeAcross="(\d+)"/);
+      var dataMatch = cm[2].match(/<Data[^>]*>([\s\S]*?)<\/Data>/);
+      cells.push(dataMatch ? unesc(dataMatch[1]) : "");
+      if (mergeMatch) for (var k = 0; k < Number(mergeMatch[1]); k++) cells.push("");
+    }
+    if (cells.some(function(x){ return str(x) !== ""; })) rows.push(cells);
+  }
+  return trimRowsToHeader(rows);
+}
+function trimRowsToHeader(rows){
+  for (var i = 0; i < rows.length; i++){
+    var matched = 0, hasCode = false, hasBook = false;
+    rows[i].forEach(function(c){
+      var f = matchHeader(c);
+      if (f){ matched += 1; if (f === "code") hasCode = true; if (f === "bookQty") hasBook = true; }
+    });
+    if (matched >= 3 || (hasCode && hasBook)) return rows.slice(i);
+  }
+  return rows;
 }
 
 if (typeof module !== "undefined" && module.exports){
@@ -1352,7 +1748,13 @@ if (typeof module !== "undefined" && module.exports){
     escalateRecount:escalateRecount, recountQueue:recountQueue,
     cycleCountPlan:cycleCountPlan, shrinkageTrend:shrinkageTrend, addDays:addDays,
     journalPreview:journalPreview, toCsv:toCsv, parseCsv:parseCsv, parseCsvRows:parseCsvRows,
-    normHeader:normHeader, importPreview:importPreview, buildExcelXml:buildExcelXml};
+    normHeader:normHeader, matchHeader:matchHeader, importPreview:importPreview,
+    buildExcelXml:buildExcelXml, buildExportSheets:buildExportSheets,
+    parseSpreadsheetMlRows:parseSpreadsheetMlRows, trimRowsToHeader:trimRowsToHeader,
+    formatDateDMY:formatDateDMY, formatMonthDMY:formatMonthDMY,
+    formatDateTimeDMY:formatDateTimeDMY, parseImportDate:parseImportDate,
+    parseImportMonth:parseImportMonth, parseImportNumber:parseImportNumber,
+    excelSerialToIso:excelSerialToIso, FIELD_LABELS:FIELD_LABELS, CSV_FIELDS:CSV_FIELDS};
 }
 </script>
 
@@ -1373,7 +1775,7 @@ if (typeof module !== "undefined" && module.exports){
         window.localStorage.getItem(OLDER2_KEY) || window.localStorage.getItem(OLDER_KEY);
       if (old){
         var migrated = migrateState(JSON.parse(old));
-        audit(migrated, "ترحيل بيانات", "نقلت بيانات اصدار سابق الى الاصدار 4");
+        audit(migrated, "نقل بيانات قديمة", "نقلت بيانات إصدار سابق إلى الإصدار 4");
         return migrated;
       }
     }catch(e){ /* storage unavailable, start empty */ }
@@ -1430,11 +1832,11 @@ if (typeof module !== "undefined" && module.exports){
     select.innerHTML = state.items.map(function(it){
       return '<option value="' + escHtml(it.code) + '">' + escHtml(it.code + "، " + it.name +
         " (" + STATUS_LABELS[it.status] + ")") + "</option>";
-    }).join("") || '<option value="">لا توجد اصناف بعد</option>';
+    }).join("") || '<option value="">لا توجد أصناف بعد</option>';
     if (state.items.some(function(i){ return i.code === current; })) select.value = current;
   }
   function barChartSvg(rows){
-    if (!rows.length) return '<p class="note">لا توجد بيانات في العرض الحالي.</p>';
+    if (!rows.length) return '<p class="note">لا توجد بيانات في الأصناف المعروضة.</p>';
     var max = 0;
     rows.forEach(function(r){ max = Math.max(max, Math.abs(r.value)); });
     if (max === 0) max = 1;
@@ -1469,18 +1871,18 @@ if (typeof module !== "undefined" && module.exports){
   function renderQueue(){
     var q = dailyCountQueue(state.items, todayStr(), state.settings.dailyCap);
     $("dailyCap").value = state.settings.dailyCap;
-    $("queueNote").textContent = "مستحق للعد " + q.totalDue + " صنفا، المعروض اليوم " + q.rows.length +
-      " بسقف " + q.cap + ". اجمالي مرات العد بالسنة حسب ABC نحو " + q.annualCounts +
-      " مرة، اقسمها على ايام شغلك تعرف عدك اليومي المعقول.";
+    $("queueNote").textContent = "عدد الأصناف المستحقة للعد " + q.totalDue + " صنفا، والمعروض اليوم " +
+      q.rows.length + " صنفا وهو أقصى عدد اخترته لليوم. مجموع مرات العد في السنة حسب فئات ABC نحو " +
+      q.annualCounts + " مرة، اقسمها على أيام شغلك تعرف العدد اليومي المناسب لك.";
     $("queueBody").innerHTML = q.rows.map(function(r){
       return "<tr><td>" + escHtml(r.code) + "</td><td>" + escHtml(r.name) + "</td><td>" + r.cls + "</td><td>" +
-        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "غير مسجل") + "</td><td>" + escHtml(r.unit) +
-        "</td><td>" + escHtml(r.reasons.join("، ")) + '</td><td aria-label="خانة كتابة الكمية المعدودة"></td></tr>';
-    }).join("") || '<tr><td colspan="7">لا اصناف مستحقة للعد اليوم حسب الدورية والمحفزات المسجلة.</td></tr>';
+        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "المكان غير مسجل") + "</td><td>" + escHtml(r.unit) +
+        "</td><td>" + escHtml(r.reasons.join("، ")) + '</td><td aria-label="مكان كتابة الكمية المعدودة باليد"></td></tr>';
+    }).join("") || '<tr><td colspan="7">لا توجد أصناف مستحقة للعد اليوم حسب مواعيد الجرد والأسباب المسجلة.</td></tr>';
   }
   function renderPareto(items){
     if (blindHidden()){
-      $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي في الجرد الاعمى حتى كشف النتائج.</td></tr>';
+      $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
       $("paretoCheck").textContent = ""; $("accuracyCards").innerHTML = ""; return;
     }
     var par = rootCausePareto(items, state.thresholds);
@@ -1489,17 +1891,17 @@ if (typeof module !== "undefined" && module.exports){
         Math.max(2, Math.min(100, r.valueSharePct)).toFixed(1) + '%"></div></td>' +
         '<td class="num">' + fmt(r.count) + '</td><td class="num">' + fmt(r.absValue) + '</td>' +
         '<td class="num">' + fmt(r.valueSharePct, 1) + '%</td><td class="num">' + fmt(r.cumValuePct, 1) + '%</td>' +
-        "<td>" + (r.vital ? '<span class="flag warn">حيوي، عالجه اولا</span>' : '<span class="flag info">بعد الحيوي</span>') + "</td></tr>";
-    }).join("") || '<tr><td colspan="6">لا فروق في العرض الحالي، فلا اسباب لتحليلها.</td></tr>';
+        "<td>" + (r.vital ? '<span class="flag warn">من أهم الأسباب، عالجه أولا</span>' : '<span class="flag info">أقل أهمية</span>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="6">لا توجد فروق في الأصناف المعروضة، فلا توجد أسباب لعرضها.</td></tr>';
     $("paretoCheck").textContent = par.rows.length ?
-      "فحص Pareto: مجموع عد الاسباب ناقص اجمالي اصناف الفروق يساوي " + par.checkCount +
-      "، واخر تراكمي ناقص 100% يساوي " + fmt(par.checkCum, 2) + ". الاتنين لازم صفر." : "";
+      "مراجعة سريعة: مجموع عدد الأصناف في الأسباب يساوي عدد الأصناف التي لها فرق، " +
+      "والمجموع التراكمي ينتهي عند 100%، والفرق في المراجعة صفر كما يجب." : "";
     var acc = accuracyByClass(state.items, state.thresholds, todayStr());
     $("accuracyCards").innerHTML = ["A","B","C"].map(function(c){
       var o = acc[c];
-      return '<div class="insight"><div class="label">دقة فئة ' + c + "، داخل الحد</div>" +
-        '<div class="value">' + (o.total ? fmt(o.withinPct, 1) + "% (" + o.within + " من " + o.total + ")" : "لا اصناف") +
-        '</div><div class="label">مطابق تماما ' + (o.total ? fmt(o.exactPct, 1) + "%" : "—") + "</div></div>";
+      return '<div class="insight"><div class="label">دقة فئة ' + c + "، فرقها داخل الحد المسموح</div>" +
+        '<div class="value">' + (o.total ? fmt(o.withinPct, 1) + "% (" + o.within + " من " + o.total + ")" : "لا توجد أصناف") +
+        '</div><div class="label">بلا أي فرق ' + (o.total ? fmt(o.exactPct, 1) + "%" : "—") + "</div></div>";
     }).join("");
   }
   function renderAbc(items){
@@ -1512,43 +1914,45 @@ if (typeof module !== "undefined" && module.exports){
       return "<tr><td>" + escHtml(it.code) + "</td><td>" + escHtml(it.name) + "</td>" +
         '<td><span class="flag info">' + a.cls + "</span></td>" +
         '<td class="num">' + (blindHidden() ? "مخفي" : fmt(a.bookValue)) + "</td>" +
-        "<td>" + escHtml(a.cycleLabel) + "</td><td>" + escHtml(a.lastCount || "غير مسجل") + "</td>" +
-        "<td>" + escHtml(a.nextDue || "سجل تاريخ العد") + "</td>" +
-        "<td>" + (a.overdue ? '<span class="flag yes">متاخر عن الجرد</span>' : '<span class="flag no">في الموعد</span>') + "</td></tr>";
+        "<td>" + escHtml(a.cycleLabel) + "</td><td>" +
+        escHtml(a.lastCount ? formatDateDMY(a.lastCount) : "غير مسجل") + "</td>" +
+        "<td>" + escHtml(a.nextDue ? formatDateDMY(a.nextDue) : "اكتب تاريخ آخر عد أولا") + "</td>" +
+        "<td>" + (a.overdue ? '<span class="flag yes">متأخر عن موعد الجرد</span>' : '<span class="flag no">في موعده</span>') + "</td></tr>";
     }).join("");
-    $("abcBody").innerHTML = html || '<tr><td colspan="8">لا توجد اصناف في العرض الحالي.</td></tr>';
+    $("abcBody").innerHTML = html || '<tr><td colspan="8">لا توجد أصناف في العرض الحالي.</td></tr>';
     var allOverdue = Object.keys(map).filter(function(c){ return map[c].overdue; });
     $("overdueNote").textContent = allOverdue.length
-      ? "اصناف متاخرة عن موعد جردها الدوري: " + allOverdue.join("، ")
-      : "لا توجد اصناف متاخرة عن موعد جردها الدوري حسب تواريخ العد المسجلة.";
+      ? "أصناف متأخرة عن موعد جردها الدوري: " + allOverdue.join("، ")
+      : "لا توجد أصناف متأخرة عن موعد جردها الدوري حسب تواريخ العد المسجلة.";
   }
 
   function renderRecountQueue(){
     var q = recountQueue(state.items, state.thresholds, todayStr());
     if (blindHidden()){
-      $("recountQueueNote").textContent = "مخفية في الجرد الاعمى حتى كشف النتائج.";
-      $("recountQueueBody").innerHTML = '<tr><td colspan="9">مخفية في الجرد الاعمى حتى كشف النتائج.</td></tr>';
+      $("recountQueueNote").textContent = "مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.";
+      $("recountQueueBody").innerHTML = '<tr><td colspan="9">مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
       return;
     }
     $("recountQueueNote").textContent = q.rows.length ?
-      "في القائمة " + q.rows.length + " صنفا تجاوز الحد: بانتظار اعادة العد " + q.counts.pending +
-      "، مصعد لقرار المعتمد " + q.counts.escalated + "، حل بعد اعادة العد " + q.counts.recounted +
-      "، محلول " + q.counts.resolved + ". المفتوح الان " + q.open + "." :
-      "لا اصناف تجاوزت حد اعادة العد بالحدود الحالية.";
+      "في القائمة " + q.rows.length + " صنفا فرقه أكبر من الحد المسموح: بانتظار إعادة العد " +
+      q.counts.pending + "، وبانتظار قرار المعتمد " + q.counts.escalated +
+      "، وانتهى بعد إعادة العد " + q.counts.recounted + "، وانتهى نهائيا " + q.counts.resolved +
+      ". الذي ما زال مفتوحا الآن " + q.open + " صنفا." :
+      "لا توجد أصناف فرقها أكبر من الحد المسموح بالحدود الحالية.";
     $("recountQueueBody").innerHTML = q.rows.map(function(r){
       var flagCls = r.state === "escalated" ? "yes" : (r.state === "pending" ? "warn" : "no");
       var detail = [];
-      if (r.recountQty !== null) detail.push("اعادة عد " + fmt(r.recountQty) + (r.recountBy ? " بواسطة " + r.recountBy : ""));
-      if (r.thirdCountQty !== null) detail.push("عد ثالث " + fmt(r.thirdCountQty));
-      if (r.escalationLabel) detail.push("القرار: " + r.escalationLabel + (r.escalationBy ? " بواسطة " + r.escalationBy : ""));
+      if (r.recountQty !== null) detail.push("كمية إعادة العد " + fmt(r.recountQty) + (r.recountBy ? " بواسطة " + r.recountBy : ""));
+      if (r.thirdCountQty !== null) detail.push("كمية العد الثالث " + fmt(r.thirdCountQty));
+      if (r.escalationLabel) detail.push("قرار المعتمد: " + r.escalationLabel + (r.escalationBy ? " بواسطة " + r.escalationBy : ""));
       if (r.escalationNote) detail.push(r.escalationNote);
       return "<tr><td>" + r.priority + "</td><td>" + escHtml(r.code) + "</td><td>" + escHtml(r.name) + "</td>" +
         '<td class="num ' + (r.varianceValue < 0 ? "neg" : "surplus") + '">' + fmt(r.varianceValue) + "</td>" +
         '<td class="num">' + fmt(r.variancePct, 1) + "%</td><td>" + escHtml(r.breach || "—") + "</td>" +
         '<td><span class="flag ' + flagCls + '">' + escHtml(r.stateLabel) + "</span></td>" +
-        '<td class="num">' + (r.ageDays === null ? "غير مسجل" : fmt(r.ageDays)) + "</td>" +
-        "<td>" + escHtml(detail.join("، ") || "لم تسجل بعد") + "</td></tr>";
-    }).join("") || '<tr><td colspan="9">لا اصناف في قائمة اعادة العد.</td></tr>';
+        '<td class="num">' + (r.ageDays === null ? "التاريخ غير مسجل" : fmt(r.ageDays)) + "</td>" +
+        "<td>" + escHtml(detail.join("، ") || "لم تسجل إعادة عد بعد") + "</td></tr>";
+    }).join("") || '<tr><td colspan="9">لا توجد أصناف في قائمة إعادة العد.</td></tr>';
   }
   function currentPlan(){
     return cycleCountPlan(state.items, todayStr(),
@@ -1558,27 +1962,29 @@ if (typeof module !== "undefined" && module.exports){
     var plan = currentPlan();
     $("planWeeks").value = String(state.settings.planWeeks);
     $("planCapacity").value = state.settings.planCapacity;
-    $("planNote").textContent = "من " + plan.startDate + " الى " + plan.endDate +
-      "، سعة " + plan.capacityPerDay + " صنف في اليوم. مجدول " + plan.totalScheduled +
-      " عد، منها متاخر " + plan.overdueCount + " يجدول اولا، و" + plan.beyondHorizon +
-      " صنف استحقاقه بعد افق الخطة" +
-      (plan.unscheduled.length ? "، و" + plan.unscheduled.length + " عد لم يجد مكانا داخل الافق بالسعة الحالية فارفع السعة او الافق." : ".");
+    $("planNote").textContent = "الخطة من " + formatDateDMY(plan.startDate) + " إلى " +
+      formatDateDMY(plan.endDate) + "، وبحد أقصى " + plan.capacityPerDay +
+      " صنف في اليوم. عدد مرات العد في الخطة " + plan.totalScheduled + " مرة، منها " +
+      plan.overdueCount + " متأخرة عن موعدها ووضعت في الأول، و" + plan.beyondHorizon +
+      " صنف موعده بعد نهاية مدة الخطة" +
+      (plan.unscheduled.length ? "، و" + plan.unscheduled.length +
+        " مرة عد لم تجد مكانا داخل مدة الخطة بالعدد اليومي الحالي، فزود العدد اليومي أو مدة الخطة." : ".");
     $("planWeeksBody").innerHTML = plan.weeks.map(function(w){
-      return "<tr><td>الاسبوع " + w.week + "</td><td>" + w.from + "</td><td>" + w.to + "</td>" +
+      return "<tr><td>الأسبوع " + w.week + "</td><td>" + formatDateDMY(w.from) + "</td><td>" + formatDateDMY(w.to) + "</td>" +
         '<td class="num">' + w.total + '</td><td class="num">' + w.A + '</td><td class="num">' + w.B +
         '</td><td class="num">' + w.C + '</td><td class="num">' + w.capacity + "</td></tr>";
     }).join("");
     $("planBody").innerHTML = plan.rows.map(function(r){
-      return "<tr><td>" + r.scheduledDate + "</td><td>الاسبوع " + r.week + "</td><td>" + escHtml(r.code) +
-        "</td><td>" + escHtml(r.name) + (r.occurrence > 1 ? " (عد دوري تان داخل الافق)" : "") + "</td><td>" + r.cls + "</td><td>" +
-        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "غير مسجل") + "</td><td>" +
-        escHtml(r.nextDue || "لا اخر عد مسجل") + "</td><td>" +
-        (r.overdue ? '<span class="flag yes">متاخر' + (r.overdueDays ? " " + r.overdueDays + " يوم" : "") + "</span>"
+      return "<tr><td>" + formatDateDMY(r.scheduledDate) + "</td><td>الأسبوع " + r.week + "</td><td>" + escHtml(r.code) +
+        "</td><td>" + escHtml(r.name) + (r.occurrence > 1 ? " (عد دوري آخر داخل مدة الخطة)" : "") + "</td><td>" + r.cls + "</td><td>" +
+        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "المكان غير مسجل") + "</td><td>" +
+        escHtml(r.nextDue ? formatDateDMY(r.nextDue) : "لا يوجد تاريخ عد سابق مسجل") + "</td><td>" +
+        (r.overdue ? '<span class="flag yes">متأخر' + (r.overdueDays ? " " + r.overdueDays + " يوم" : "") + "</span>"
                    : '<span class="flag no">في موعده</span>') + "</td></tr>";
-    }).join("") || '<tr><td colspan="8">لا عد مجدول داخل افق الخطة. سجل تواريخ العد او وسع الافق.</td></tr>';
+    }).join("") || '<tr><td colspan="8">لا يوجد عد مخطط داخل مدة الخطة. اكتب تواريخ آخر عد أو زود مدة الخطة.</td></tr>';
   }
   function trendChartSvg(months){
-    if (!months.length) return '<p class="note">لا شهور مسجلة بعد.</p>';
+    if (!months.length) return '<p class="note">لا توجد شهور جرد مسجلة بعد.</p>';
     var W = 640, H = 240, pad = 46, maxAbs = 1, maxPct = 1;
     months.forEach(function(m){
       maxAbs = Math.max(maxAbs, Math.abs(m.shortage), m.overage);
@@ -1593,56 +1999,56 @@ if (typeof module !== "undefined" && module.exports){
       var cx = pad + slot * i + slot / 2;
       var sh = (Math.abs(m.shortage) / maxAbs) * span, ov = (m.overage / maxAbs) * span;
       out += '<rect x="' + (cx - barW - 2).toFixed(1) + '" y="' + (base - sh).toFixed(1) + '" width="' + barW.toFixed(1) +
-        '" height="' + Math.max(1, sh).toFixed(1) + '" rx="4" fill="#b4233a"><title>' + escHtml(m.month) +
+        '" height="' + Math.max(1, sh).toFixed(1) + '" rx="4" fill="#b4233a"><title>' + escHtml(formatMonthDMY(m.month)) +
         " عجز " + fmt(m.shortage) + "</title></rect>";
       out += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + (base - ov).toFixed(1) + '" width="' + barW.toFixed(1) +
-        '" height="' + Math.max(1, ov).toFixed(1) + '" rx="4" fill="#16794c"><title>' + escHtml(m.month) +
+        '" height="' + Math.max(1, ov).toFixed(1) + '" rx="4" fill="#16794c"><title>' + escHtml(formatMonthDMY(m.month)) +
         " زيادة " + fmt(m.overage) + "</title></rect>";
       var py = base - (m.shrinkagePct / maxPct) * span;
       pts.push(cx.toFixed(1) + "," + py.toFixed(1));
       out += '<circle cx="' + cx.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5" fill="#c9a227" stroke="#3b1145"><title>' +
-        escHtml(m.month) + " نسبة العجز " + fmt(m.shrinkagePct, 2) + "%</title></circle>";
+        escHtml(formatMonthDMY(m.month)) + " نسبة العجز " + fmt(m.shrinkagePct, 2) + "%</title></circle>";
       out += '<text x="' + cx.toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" text-anchor="middle" font-size="13" fill="#5f4c70" direction="ltr">' +
         fmt(m.shrinkagePct, 1) + "%</text>";
       out += '<text x="' + cx.toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="13" fill="#3b1145" direction="ltr">' +
-        escHtml(m.month) + "</text>";
+        escHtml(formatMonthDMY(m.month)) + "</text>";
     });
     if (pts.length > 1)
       out += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#c9a227" stroke-width="2.5"/>';
-    out += '<text x="' + (W - pad) + '" y="16" text-anchor="end" font-size="13" fill="#5f4c70">احمر عجز، اخضر زيادة، ذهبي نسبة العجز من الدفتري</text>';
+    out += '<text x="' + (W - pad) + '" y="16" text-anchor="end" font-size="13" fill="#5f4c70">الأحمر عجز، والأخضر زيادة، والذهبي نسبة العجز من القيمة في الدفاتر</text>';
     return out + "</svg>";
   }
   function renderTrend(){
     if (blindHidden()){
-      $("trendChart").innerHTML = '<p class="note">مخفي في الجرد الاعمى حتى كشف النتائج.</p>';
-      $("trendBody").innerHTML = '<tr><td colspan="8">مخفي في الجرد الاعمى حتى كشف النتائج.</td></tr>';
-      $("trendClassBody").innerHTML = '<tr><td colspan="8">مخفي في الجرد الاعمى حتى كشف النتائج.</td></tr>';
+      $("trendChart").innerHTML = '<p class="note">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</p>';
+      $("trendBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
+      $("trendClassBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
       $("trendCheck").textContent = "";
       return;
     }
     var trend = shrinkageTrend(state.items, state.thresholds, todayStr());
     $("trendChart").innerHTML = trendChartSvg(trend.months);
     $("trendBody").innerHTML = trend.months.map(function(m){
-      return "<tr><td>" + escHtml(m.month) + '</td><td class="num">' + m.items +
+      return "<tr><td>" + escHtml(formatMonthDMY(m.month)) + '</td><td class="num">' + m.items +
         '</td><td class="num">' + fmt(m.bookValue) + '</td><td class="num neg">' + fmt(m.shortage) +
         '</td><td class="num surplus">' + fmt(m.overage) + '</td><td class="num">' + fmt(m.net) +
         '</td><td class="num">' + fmt(m.shrinkagePct, 2) + '%</td><td class="num">' +
         fmt(m.accuracyPct, 1) + "%</td></tr>";
-    }).join("") || '<tr><td colspan="8">لا اصناف مسجلة بعد.</td></tr>';
+    }).join("") || '<tr><td colspan="8">لا توجد أصناف مسجلة بعد.</td></tr>';
     $("trendClassBody").innerHTML = trend.byClass.map(function(m){
-      return "<tr><td>" + escHtml(m.month) + "</td><td>" + m.cls + '</td><td class="num">' + m.items +
+      return "<tr><td>" + escHtml(formatMonthDMY(m.month)) + "</td><td>" + m.cls + '</td><td class="num">' + m.items +
         '</td><td class="num neg">' + fmt(m.shortage) + '</td><td class="num surplus">' + fmt(m.overage) +
         '</td><td class="num">' + fmt(m.net) + '</td><td class="num">' + fmt(m.shrinkagePct, 2) +
         '%</td><td class="num">' + fmt(m.accuracyPct, 1) + "%</td></tr>";
-    }).join("") || '<tr><td colspan="8">لا اصناف مسجلة بعد.</td></tr>';
+    }).join("") || '<tr><td colspan="8">لا توجد أصناف مسجلة بعد.</td></tr>';
     $("trendCheck").textContent = trend.months.length ?
-      "فحص الاتجاه: مجموع صافي الشهور ناقص اجمالي قيمة الفرق يساوي " + fmt(trend.checkNet, 2) +
-      "، والعجز زائد الزيادة ناقص الصافي يساوي " + fmt(trend.checkParts, 2) + ". الاتنين لازم صفر." : "";
+      "مراجعة سريعة: مجموع صافي كل الشهور يساوي إجمالي قيمة الفرق، والعجز زائد الزيادة يساوي الصافي، " +
+      "والفرق في المراجعة صفر كما يجب." : "";
   }
   function renderJournal(items){
     var j = journalPreview(items, state.thresholds, state.settings.accounts);
     if (blindHidden()){
-      $("journalBody").innerHTML = '<tr><td colspan="4">مخفية في الجرد الاعمى حتى كشف النتائج.</td></tr>';
+      $("journalBody").innerHTML = '<tr><td colspan="4">مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
       $("journalCheck").textContent = "";
       return;
     }
@@ -1653,23 +2059,23 @@ if (typeof module !== "undefined" && module.exports){
     }).join("");
     html += "<tr><td><strong>الاجمالي</strong></td>" +
       '<td class="num"><strong>' + fmt(j.totalDebit) + '</strong></td>' +
-      '<td class="num"><strong>' + fmt(j.totalCredit) + "</strong></td><td>معاينة فقط</td></tr>";
+      '<td class="num"><strong>' + fmt(j.totalCredit) + "</strong></td><td>للمراجعة فقط، لا يسجل أي قيد</td></tr>";
     $("journalBody").innerHTML = j.lines.length ? html :
-      '<tr><td colspan="4">لا فروق في العرض الحالي، فلا قيد تسوية مقترح.</td></tr>';
+      '<tr><td colspan="4">لا توجد فروق في الأصناف المعروضة، فلا يوجد قيد تسوية مقترح.</td></tr>';
     $("journalCheck").textContent = j.lines.length
-      ? (j.balanced ? "فحص التوازن: المدين يساوي الدائن والفرق صفر. هذه معاينة فقط ولا ترحل اي قيد."
-                    : "تنبيه: القيد غير متوازن، الفرق " + fmt(j.difference))
+      ? (j.balanced ? "القيد متوازن: المدين يساوي الدائن والفرق صفر. هذا شكل القيد للمراجعة فقط ولا يسجل أي قيد."
+                    : "تنبيه: القيد غير متوازن، الفرق بين المدين والدائن " + fmt(j.difference) + " جنيه")
       : "";
   }
   function renderLockAndAudit(){
     var months = Object.keys(state.lockedMonths).sort();
     $("lockedNote").textContent = months.length
-      ? "اشهر مقفولة: " + months.join("، ") : "لا يوجد شهر مقفول حاليا.";
+      ? "الشهور المقفولة: " + months.map(formatMonthDMY).join("، ") : "لا يوجد شهر مقفول الآن.";
     var entries = state.auditLog.slice(-30).reverse();
     $("auditList").innerHTML = entries.length ? entries.map(function(e){
-      return "<li>" + escHtml(e.at.slice(0, 16).replace("T", " ")) + "، <strong>" +
+      return "<li>" + escHtml(formatDateTimeDMY(e.at)) + "، <strong>" +
         escHtml(e.action) + "</strong> " + escHtml(e.detail) + "</li>";
-    }).join("") : "<li>لا احداث مسجلة بعد.</li>";
+    }).join("") : "<li>لا توجد أحداث مسجلة بعد.</li>";
   }
   function render(){
     refreshCategoryFilter();
@@ -1699,7 +2105,7 @@ if (typeof module !== "undefined" && module.exports){
       var mask = function(v){ return hidden ? "مخفي" : v; };
       return "<tr><td>" + escHtml(it.code) + "</td><td>" + escHtml(it.name) + "</td>" +
         "<td>" + escHtml(it.category) + "</td><td>" + escHtml([it.location, it.bin].filter(Boolean).join(" / ")) + "</td>" +
-        "<td>" + escHtml(it.countMonth) + (isMonthLocked(state, it.countMonth) ? " (مقفول)" : "") + "</td>" +
+        "<td>" + escHtml(formatMonthDMY(it.countMonth)) + (isMonthLocked(state, it.countMonth) ? " (الشهر مقفول)" : "") + "</td>" +
         '<td class="num">' + mask(fmt(it.bookQty)) + '</td><td class="num">' + fmt(it.countedQty) + "</td>" +
         '<td class="num">' + (it.recountQty === null ? "—" : fmt(it.recountQty)) + "</td>" +
         '<td class="num">' + fmt(it.unitCost) + "</td>" +
@@ -1708,16 +2114,16 @@ if (typeof module !== "undefined" && module.exports){
         '<td class="num ' + cls + '">' + mask(fmt(r.variancePct, 1) + "%") + "</td>" +
         "<td>" + (abcMap[it.code] ? abcMap[it.code].cls : "—") + "</td>" +
         '<td><span class="flag ' + (it.status === "approved" ? "no" : "info") + '">' + STATUS_LABELS[it.status] + "</span></td>" +
-        "<td>" + escHtml(it.reason || "—") + (it.movedDuringCount ? ' <span class="flag warn">حركة اثناء العد</span>' : "") + "</td>" +
+        "<td>" + escHtml(it.reason || "—") + (it.movedDuringCount ? ' <span class="flag warn">حصل صرف أو استلام وقت العد</span>' : "") + "</td>" +
         "<td>" + (hidden ? "مخفي" : '<span class="flag ' + (r.recount ? "yes" : "no") + '">' +
-          (r.recount ? "نعم، اعادة عد" : "لا") + "</span>") + "</td>" +
+          (r.recount ? "نعم، يحتاج إعادة عد" : "لا") + "</span>") + "</td>" +
         '<td class="no-print"><div class="actions">' +
           '<button type="button" class="small ghost" data-edit="' + escHtml(it.code) + '"' + (locked ? " disabled" : "") + ">تعديل</button>" +
           '<button type="button" class="small danger" data-delete="' + escHtml(it.code) + '"' + (locked ? " disabled" : "") + ">حذف</button>" +
         "</div></td></tr>";
     }).join("");
     $("itemsBody").innerHTML = html ||
-      '<tr><td colspan="17">لا توجد اصناف في العرض الحالي. اضف صنفا او استورد ملفا، او حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
+      '<tr><td colspan="17">لا توجد أصناف في العرض الحالي. أضف صنفا أو استورد ملفا، أو اعرض بيانات SAMPLE التجريبية للتعلم.</td></tr>';
     renderQueue();
     renderPareto(items);
     renderAbc(items);
@@ -1733,7 +2139,7 @@ if (typeof module !== "undefined" && module.exports){
     $("itemForm").reset();
     $("fBookQty").value = 0; $("fCountedQty").value = 0; $("fUnitCost").value = 0;
     $("fCountMonth").value = currentMonth();
-    $("submitBtn").textContent = "اضافة الصنف";
+    $("submitBtn").textContent = "إضافة الصنف";
     $("cancelEditBtn").hidden = true;
   }
   function download(content, name, type){
@@ -1757,9 +2163,9 @@ if (typeof module !== "undefined" && module.exports){
     });
     var existing = state.items.map(function(i){ return i.code; });
     var errors = validateItem(item, existing, editingCode);
-    if (errors.length){ setStatus("لم يحفظ: " + errors.join("؛ ")); return; }
+    if (errors.length){ setStatus("لم يحفظ الصنف، صحح الآتي: " + errors.join("؛ ")); return; }
     if (isMonthLocked(state, item.countMonth)){
-      setStatus("شهر الجرد " + item.countMonth + " مقفول، لا يقبل الاضافة او التعديل."); return;
+      setStatus("شهر الجرد " + formatMonthDMY(item.countMonth) + " مقفول، لا يقبل إضافة أو تعديل."); return;
     }
     if (editingCode){
       var idx = state.items.findIndex(function(i){ return i.code === editingCode; });
@@ -1777,12 +2183,12 @@ if (typeof module !== "undefined" && module.exports){
       setStatus("تم تحديث الصنف " + item.code + ".");
     } else {
       state.items.push(item);
-      audit(state, "اضافة صنف", item.code);
-      setStatus("تمت اضافة الصنف " + item.code + ".");
+      audit(state, "إضافة صنف", item.code);
+      setStatus("تمت إضافة الصنف " + item.code + ".");
     }
     resetForm(); render();
   });
-  $("cancelEditBtn").addEventListener("click", function(){ resetForm(); setStatus("تم الغاء التعديل."); });
+  $("cancelEditBtn").addEventListener("click", function(){ resetForm(); setStatus("تم إلغاء التعديل، ولم يتغير شيء."); });
   $("itemsBody").addEventListener("click", function(ev){
     var editBtn = ev.target.closest("[data-edit]"), delBtn = ev.target.closest("[data-delete]");
     if (editBtn){
@@ -1807,7 +2213,7 @@ if (typeof module !== "undefined" && module.exports){
       if (!target) return;
       var guard = guardItemEditable(state, target);
       if (guard){ setStatus(guard); return; }
-      if (!window.confirm("حذف الصنف " + code + "؟")) return;
+      if (!window.confirm("هل تريد حذف الصنف " + code + " نهائيا؟")) return;
       state.items = state.items.filter(function(i){ return i.code !== code; });
       audit(state, "حذف صنف", code);
       if (editingCode === code) resetForm();
@@ -1833,30 +2239,30 @@ if (typeof module !== "undefined" && module.exports){
   $("blindToggle").addEventListener("change", function(){
     state.settings.blind = $("blindToggle").checked;
     state.settings.revealed = !state.settings.blind;
-    audit(state, state.settings.blind ? "تفعيل الجرد الاعمى" : "ايقاف الجرد الاعمى", "");
-    setStatus(state.settings.blind ? "الجرد الاعمى مفعول: الدفتري والفرق مخفيان." : "اوقف الجرد الاعمى.");
+    audit(state, state.settings.blind ? "تشغيل العد من غير رؤية الدفاتر" : "إيقاف العد من غير رؤية الدفاتر", "");
+    setStatus(state.settings.blind ? "العد من غير رؤية الدفاتر شغال: الكمية في الدفاتر والفرق مخفيان." : "تم إيقاف العد من غير رؤية الدفاتر.");
     render();
   });
   $("revealBtn").addEventListener("click", function(){
     state.settings.revealed = true;
-    audit(state, "كشف النتائج", "");
-    setStatus("كشفت النتائج. يمكنك مراجعة الفروق واعادة العد والاعتماد.");
+    audit(state, "إظهار النتائج", "");
+    setStatus("ظهرت النتائج. يمكنك الآن مراجعة الفروق وإعادة العد والاعتماد.");
     render();
   });
   $("recountBtn").addEventListener("click", function(){
     var res = applyRecount(state, $("wfCode").value, $("wfRecountQty").value, $("wfCounter").value);
-    setStatus(res.ok ? "سجلت اعادة العد للصنف " + $("wfCode").value + "." : res.error);
+    setStatus(res.ok ? "تم تسجيل إعادة العد للصنف " + $("wfCode").value + "." : res.error);
     render();
   });
   $("approveBtn").addEventListener("click", function(){
     var res = approveItem(state, $("wfCode").value, $("wfApprover").value, $("wfApprovalDate").value);
-    setStatus(res.ok ? "اعتمد الصنف " + $("wfCode").value + " وقفل من التعديل." : res.error);
+    setStatus(res.ok ? "تم اعتماد الصنف " + $("wfCode").value + "، وأصبح مقفلا من التعديل." : res.error);
     render();
   });
   $("escalateBtn").addEventListener("click", function(){
     var res = escalateRecount(state, $("wfCode").value, $("wfEscalationDecision").value,
       $("wfEscalationNote").value, $("wfApprover").value, todayStr());
-    setStatus(res.ok ? "سجل قرار التصعيد للصنف " + $("wfCode").value + "." : res.error);
+    setStatus(res.ok ? "تم تسجيل قرار المعتمد للصنف " + $("wfCode").value + "." : res.error);
     render();
   });
   $("planWeeks").addEventListener("change", function(){
@@ -1870,7 +2276,7 @@ if (typeof module !== "undefined" && module.exports){
   $("printPlanBtn").addEventListener("click", function(){ window.print(); });
   $("reopenBtn").addEventListener("click", function(){
     var res = reopenItem(state, $("wfCode").value, $("wfReopenReason").value);
-    setStatus(res.ok ? "اعد فتح الصنف " + $("wfCode").value + "." : res.error);
+    setStatus(res.ok ? "تمت إعادة فتح الصنف " + $("wfCode").value + " للتعديل." : res.error);
     render();
   });
   ["accShortage","accSurplus","accInventory"].forEach(function(id){
@@ -1882,87 +2288,33 @@ if (typeof module !== "undefined" && module.exports){
   });
   $("lockBtn").addEventListener("click", function(){
     var res = lockMonth(state, $("lockMonth").value);
-    setStatus(res.ok ? "قفل شهر " + $("lockMonth").value + "." : res.error);
+    setStatus(res.ok ? "تم قفل شهر الجرد " + formatMonthDMY($("lockMonth").value) + "." : res.error);
     render();
   });
   $("unlockBtn").addEventListener("click", function(){
     var res = unlockMonth(state, $("lockMonth").value, $("unlockReason").value);
-    setStatus(res.ok ? "فك قفل شهر " + $("lockMonth").value + " وسجل السبب." : res.error);
+    setStatus(res.ok ? "تم فك قفل شهر الجرد " + formatMonthDMY($("lockMonth").value) + "، وسجل السبب في سجل الأحداث." : res.error);
     render();
   });
 
   $("exportBtn").addEventListener("click", function(){
     download("\uFEFF" + toCsv(state.items), "inventory-count-variance.csv", "text/csv;charset=utf-8");
-    setStatus("صدر " + state.items.length + " صنفا الى CSV، ويمكن استيراد الملف نفسه مرة اخرى.");
+    setStatus("تم تنزيل ملف CSV فيه " + state.items.length +
+      " صنفا بعناوين عربية وتواريخ يوم/شهر/سنة، وتقدر تستورده هنا مرة أخرى كما هو.");
   });
   $("excelBtn").addEventListener("click", function(){
     var items = filteredItems();
-    var abcMap = abcClassification(state.items, todayStr());
-    var j = journalPreview(items, state.thresholds, state.settings.accounts);
-    var sheets = [
-      {name:"ملخص", headers:["المؤشر","القيمة"], totalRow:-1, rows:[
-        ["اصناف في العرض", items.length],
-        ["اجمالي قيمة الفرق", computeKpis(items, state.thresholds).totalVariance],
-        ["قيمة العجز", computeKpis(items, state.thresholds).shortage],
-        ["قيمة الزيادة", computeKpis(items, state.thresholds).surplus],
-        ["تحتاج اعادة عد", computeKpis(items, state.thresholds).recountCount]
-      ]},
-      {name:"نتائج الجرد", headers:["الكود","الصنف","الفئة","الموقع","شهر الجرد","دفتري","معدود","اعادة عد","تكلفة الوحدة","فرق الكمية","قيمة الفرق","نسبة الفرق %","ABC","الحالة","سبب الفرق"],
-       totalRow:-1, rows:items.map(function(it){
-         var r = calcVariance(it, state.thresholds);
-         return [it.code,it.name,it.category,it.location,it.countMonth,it.bookQty,it.countedQty,
-           it.recountQty === null ? "" : it.recountQty,it.unitCost,r.varianceQty,r.varianceValue,
-           Math.round(r.variancePct * 10) / 10,abcMap[it.code] ? abcMap[it.code].cls : "",
-           STATUS_LABELS[it.status],it.reason];
-       })},
-      {name:"جدول ABC", headers:["الكود","الصنف","التصنيف","القيمة الدفترية","الدورية","اخر عد","الاستحقاق التالي","متاخر"],
-       totalRow:-1, rows:items.map(function(it){
-         var a = abcMap[it.code] || {};
-         return [it.code,it.name,a.cls || "",a.bookValue || 0,a.cycleLabel || "",a.lastCount || "",
-           a.nextDue || "",a.overdue ? "نعم" : "لا"];
-       })},
-      {name:"قائمة العد اليومية", headers:["الكود","الصنف","ABC","الموقع","الخانة","الوحدة","ليه يعد اليوم"],
-       totalRow:-1, rows:dailyCountQueue(state.items, todayStr(), state.settings.dailyCap).rows.map(function(r){
-         return [r.code,r.name,r.cls,r.location,r.bin,r.unit,r.reasons.join("، ")]; })},
-      {name:"Pareto الاسباب", headers:["السبب","عدد الاصناف","قيمة مطلقة","حصة القيمة %","التراكمي %","حيوي"],
-       totalRow:-1, rows:rootCausePareto(items, state.thresholds).rows.map(function(r){
-         return [r.reason,r.count,Math.round(r.absValue*100)/100,Math.round(r.valueSharePct*10)/10,
-           Math.round(r.cumValuePct*10)/10,r.vital ? "نعم" : "لا"]; })},
-      {name:"خطة الجرد الدوري", headers:["تاريخ العد المخطط","الاسبوع","الكود","الصنف","ABC","الموقع","الخانة","الوحدة","اخر عد","الاستحقاق","متاخر","ايام التاخر"],
-       totalRow:-1, rows:currentPlan().rows.map(function(r){
-         return [r.scheduledDate,r.week,r.code,r.name,r.cls,r.location,r.bin,r.unit,r.lastCount,
-           r.nextDue || "",r.overdue ? "نعم" : "لا",r.overdueDays]; })},
-      {name:"عبء اسابيع الخطة", headers:["الاسبوع","من","الى","الاجمالي","A","B","C","السعة"],
-       totalRow:-1, rows:currentPlan().weeks.map(function(w){
-         return [w.week,w.from,w.to,w.total,w.A,w.B,w.C,w.capacity]; })},
-      {name:"قائمة اعادة العد", headers:["الاولوية","الكود","الصنف","قيمة الفرق","نسبة الفرق %","سبب التجاوز","الحالة","العمر بالايام","كمية اعادة العد","القائم باعادة العد","قرار التصعيد","ملاحظة التصعيد","صاحب القرار"],
-       totalRow:-1, rows:recountQueue(state.items, state.thresholds, todayStr()).rows.map(function(r){
-         return [r.priority,r.code,r.name,Math.round(r.varianceValue*100)/100,
-           Math.round(r.variancePct*10)/10,r.breach,r.stateLabel,
-           r.ageDays === null ? "" : r.ageDays,r.recountQty === null ? "" : r.recountQty,
-           r.recountBy,r.escalationLabel,r.escalationNote,r.escalationBy]; })},
-      {name:"اتجاه العجز", headers:["الشهر","اصناف","القيمة الدفترية","العجز","الزيادة","الصافي","العجز من الدفتري %","دقة الجرد %","تحتاج اعادة عد"],
-       totalRow:-1, rows:shrinkageTrend(state.items, state.thresholds, todayStr()).months.map(function(m){
-         return [m.month,m.items,Math.round(m.bookValue*100)/100,Math.round(m.shortage*100)/100,
-           Math.round(m.overage*100)/100,Math.round(m.net*100)/100,
-           Math.round(m.shrinkagePct*100)/100,Math.round(m.accuracyPct*10)/10,m.recounts]; })},
-      {name:"العجز حسب ABC", headers:["الشهر","ABC","اصناف","القيمة الدفترية","العجز","الزيادة","الصافي","العجز من الدفتري %","دقة الجرد %"],
-       totalRow:-1, rows:shrinkageTrend(state.items, state.thresholds, todayStr()).byClass.map(function(m){
-         return [m.month,m.cls,m.items,Math.round(m.bookValue*100)/100,Math.round(m.shortage*100)/100,
-           Math.round(m.overage*100)/100,Math.round(m.net*100)/100,
-           Math.round(m.shrinkagePct*100)/100,Math.round(m.accuracyPct*10)/10]; })},
-      {name:"معاينة القيد", headers:["الحساب","مدين","دائن","البيان"], totalRow:j.lines.length,
-       rows:j.lines.map(function(l){ return [l.account,l.debit,l.credit,l.note]; })
-         .concat([["الاجمالي، معاينة فقط",j.totalDebit,j.totalCredit,"الفرق " + j.difference]])}
-    ];
+    var sheets = buildExportSheets(items, state.thresholds, state.settings.accounts,
+      todayStr(), state.settings);
     download("\uFEFF" + buildExcelXml(sheets, todayStr()),
       "inventory-count-variance-report.xls", "application/vnd.ms-excel;charset=utf-8");
-    setStatus("صدر تقرير Excel منسق محليا من غير اي اتصال بالانترنت.");
+    setStatus("تم تنزيل تقرير Excel منسق، أول شيت فيه «بيانات الجرد» بكل البيانات " +
+      "وتواريخ حقيقية بصيغة يوم/شهر/سنة، وتقدر تستورده هنا مرة أخرى كما هو.");
   });
   $("backupBtn").addEventListener("click", function(){
     download(JSON.stringify(makeBackup(state), null, 2),
       "inventory-count-variance-backup.json", "application/json;charset=utf-8");
-    setStatus("نزلت نسخة JSON الاحتياطية. احفظها في مكان امن.");
+    setStatus("تم تنزيل النسخة الاحتياطية. احفظها في مكان آمن.");
   });
   $("restoreFile").addEventListener("change", function(ev){
     var file = ev.target.files[0]; ev.target.value = "";
@@ -1970,63 +2322,41 @@ if (typeof module !== "undefined" && module.exports){
     file.text().then(function(text){
       try{
         var restored = restoreBackup(JSON.parse(text));
-        if (!window.confirm("استعادة النسخة الاحتياطية ستستبدل البيانات الحالية. متابعة؟")) return;
+        if (!window.confirm("استعادة النسخة الاحتياطية ستستبدل البيانات الحالية كلها. هل تريد المتابعة؟")) return;
         state = restored;
-        audit(state, "استعادة نسخة JSON", file.name);
+        audit(state, "استعادة نسخة احتياطية", file.name);
         resetForm(); pendingImport = null; $("importPreview").innerHTML = "";
-        render(); setStatus("استعيدت النسخة الاحتياطية بعد التحقق منها.");
-      }catch(err){ setStatus("رفضت الاستعادة: " + err.message); }
+        render(); setStatus("تمت استعادة النسخة الاحتياطية بعد التحقق منها.");
+      }catch(err){ setStatus("لم تتم الاستعادة: " + err.message); }
     });
   });
   $("printBtn").addEventListener("click", function(){ window.print(); });
   $("sampleBtn").addEventListener("click", function(){
     if (Object.keys(state.lockedMonths).length){
-      setStatus("يوجد شهر مقفول، فك القفل او امسح الكل قبل تحميل بيانات SAMPLE."); return;
+      setStatus("يوجد شهر مقفول، فك القفل أو امسح كل البيانات قبل عرض بيانات SAMPLE التجريبية."); return;
     }
-    if (!window.confirm("تحميل بيانات SAMPLE الخيالية؟ ستستبدل البيانات الحالية على هذا المتصفح.")) return;
+    if (!window.confirm("هل تريد عرض بيانات SAMPLE الخيالية للتعلم؟ ستستبدل البيانات الحالية على هذا المتصفح.")) return;
     state = sampleState();
-    audit(state, "تحميل SAMPLE", "بيانات خيالية للتعلم فقط");
+    audit(state, "عرض بيانات SAMPLE", "بيانات خيالية للتعلم فقط");
     resetForm(); render();
-    setStatus("حملت بيانات SAMPLE التجريبية، 10 اصناف خيالية للتعلم فقط.");
+    setStatus("ظهرت بيانات SAMPLE التجريبية، 10 أصناف خيالية للتعلم فقط وليست بيانات حقيقية.");
   });
   $("clearBtn").addEventListener("click", function(){
-    if (!window.confirm("مسح كل البيانات والبدء فارغا؟ خذ نسخة JSON اولا اذا كانت البيانات مهمة.")) return;
-    var typed = window.prompt("للتاكيد الثاني اكتب كلمة: مسح");
+    if (!window.confirm("هل تريد مسح كل البيانات والبدء من الصفر؟ خذ نسخة احتياطية أولا إذا كانت البيانات مهمة.")) return;
+    var typed = window.prompt("للتأكيد مرة ثانية اكتب كلمة: مسح");
     if (typed === null) return;
-    if (typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، كلمة التاكيد غير صحيحة."); return; }
+    if (typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، لأن كلمة التأكيد غير صحيحة."); return; }
     state = emptyState();
     resetForm(); pendingImport = null; $("importPreview").innerHTML = "";
-    render(); setStatus("مسحت كل البيانات. البداية فارغة الان.");
+    render(); setStatus("تم مسح كل البيانات. الصفحة فارغة الآن وجاهزة لبياناتك.");
   });
 
-  /* ---- import: Excel first sheet or CSV, preview before apply ---- */
-  var HEADER_HINTS = ["code","الكود","كودالصنف","name","اسم الصنف","bookqty","الكمية الدفترية"];
-  function trimToHeader(rows){
-    var hi = rows.findIndex(function(r){
-      return r.some(function(c){ return HEADER_HINTS.indexOf(normHeader(c)) >= 0; });
-    });
-    return hi > 0 ? rows.slice(hi) : rows;
-  }
-  function rowsFromSpreadsheetML(text){
-    var doc = new DOMParser().parseFromString(text, "text/xml"), rows = [];
-    var sheet = doc.querySelector("Worksheet");
-    (sheet || doc).querySelectorAll("Row").forEach(function(r){
-      var cells = [];
-      r.querySelectorAll("Cell").forEach(function(c){
-        var ix = c.getAttribute("ss:Index") || c.getAttribute("Index");
-        if (ix) while (cells.length < Number(ix) - 1) cells.push("");
-        var dEl = c.querySelector("Data");
-        cells.push(dEl ? dEl.textContent : "");
-      });
-      if (cells.join("").trim()) rows.push(cells);
-    });
-    return trimToHeader(rows);
-  }
+  /* ---- import: Excel or CSV, preview with column mapping before apply ---- */
   function unzipEntries(buf){
     var dv = new DataView(buf), bytes = new Uint8Array(buf), entries = {}, eocd = -1, i;
     for (i = buf.byteLength - 22; i >= 0; i--)
       if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
-    if (eocd < 0) throw new Error("ملف xlsx غير صالح");
+    if (eocd < 0) throw new Error("هذا الملف ليس ملف Excel بصيغة xlsx صحيحة");
     var count = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true), n;
     for (n = 0; n < count; n++){
       if (dv.getUint32(off, true) !== 0x02014b50) break;
@@ -2043,79 +2373,169 @@ if (typeof module !== "undefined" && module.exports){
   function inflateEntry(entry){
     if (entry.method === 0) return Promise.resolve(entry.data.buffer);
     if (entry.method !== 8 || typeof DecompressionStream === "undefined")
-      return Promise.reject(new Error("المتصفح لا يدعم فك xlsx، استخدم CSV او xls"));
+      return Promise.reject(new Error("هذا المتصفح لا يستطيع فتح ملف xlsx، احفظ الملف بصيغة CSV ثم استورده"));
     return new Response(new Blob([entry.data]).stream()
       .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
   }
-  function rowsFromXlsxFirstSheet(buf){
+  function entryText(entries, name){
+    return entries[name]
+      ? inflateEntry(entries[name]).then(function(b){ return new TextDecoder().decode(b); })
+      : Promise.resolve("");
+  }
+  /* Which cell styles are dates, so an Excel date cell becomes a real date
+     here instead of a strange serial number like 46388. */
+  function dateStyleFlags(stylesXml){
+    var flags = [];
+    if (!stylesXml) return flags;
+    var doc = new DOMParser().parseFromString(stylesXml, "text/xml");
+    var custom = {};
+    Array.prototype.forEach.call(doc.querySelectorAll("numFmt"), function(el){
+      custom[el.getAttribute("numFmtId")] = el.getAttribute("formatCode") || "";
+    });
+    var builtInDate = {14:1,15:1,16:1,17:1,22:1,27:1,28:1,29:1,30:1,31:1,32:1,33:1,34:1,35:1,36:1,45:1,46:1,47:1,50:1,57:1};
+    var xfs = doc.querySelector("cellXfs");
+    if (!xfs) return flags;
+    Array.prototype.forEach.call(xfs.querySelectorAll("xf"), function(xf){
+      var id = xf.getAttribute("numFmtId");
+      var code = (custom[id] || "").toLowerCase().replace(/"[^"]*"/g, "");
+      flags.push(!!builtInDate[id] || (/[dmy]/.test(code) && /[\/\-.]/.test(code)));
+    });
+    return flags;
+  }
+  function rowsFromXlsx(buf){
     var entries = unzipEntries(buf);
-    var sharedP = entries["xl/sharedStrings.xml"]
-      ? inflateEntry(entries["xl/sharedStrings.xml"]).then(function(b){
-          var doc = new DOMParser().parseFromString(new TextDecoder().decode(b), "text/xml");
-          return Array.prototype.map.call(doc.querySelectorAll("si"), function(si){ return si.textContent; });
-        })
-      : Promise.resolve([]);
-    var names = Object.keys(entries)
+    var sheetNames = Object.keys(entries)
       .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
-    if (!names.length) throw new Error("لا شيت داخل ملف xlsx");
-    return Promise.all([sharedP, inflateEntry(entries[names[0]])]).then(function(pair){
-      var shared = pair[0];
-      var doc = new DOMParser().parseFromString(new TextDecoder().decode(pair[1]), "text/xml"), rows = [];
-      doc.querySelectorAll("row").forEach(function(r){
-        var cells = [];
-        r.querySelectorAll("c").forEach(function(c){
-          var ref = c.getAttribute("r") || "", col = 0, i;
-          for (i = 0; i < ref.length && /[A-Z]/.test(ref[i]); i++) col = col * 26 + (ref.charCodeAt(i) - 64);
-          var v = c.querySelector("v"), is = c.querySelector("is"), val = "";
-          if (c.getAttribute("t") === "s" && v) val = shared[parseInt(v.textContent, 10)] || "";
-          else if (is) val = is.textContent;
-          else if (v) val = v.textContent;
-          cells[col - 1] = val;
+    if (!sheetNames.length) throw new Error("لا توجد شيتات داخل ملف Excel هذا");
+    return Promise.all([
+      entryText(entries, "xl/sharedStrings.xml"),
+      entryText(entries, "xl/styles.xml"),
+      entryText(entries, "xl/workbook.xml"),
+      entryText(entries, "xl/_rels/workbook.xml.rels")
+    ]).then(function(parts){
+      var shared = [];
+      if (parts[0]){
+        var sDoc = new DOMParser().parseFromString(parts[0], "text/xml");
+        shared = Array.prototype.map.call(sDoc.querySelectorAll("si"), function(si){ return si.textContent; });
+      }
+      var dateFlags = dateStyleFlags(parts[1]);
+      /* Pick the sheet named بيانات الجرد when present, else the first sheet
+         in workbook order, not file-name order. */
+      var chosen = sheetNames[0];
+      if (parts[2] && parts[3]){
+        var wbDoc = new DOMParser().parseFromString(parts[2], "text/xml");
+        var relDoc = new DOMParser().parseFromString(parts[3], "text/xml");
+        var rels = {};
+        Array.prototype.forEach.call(relDoc.querySelectorAll("Relationship"), function(rel){
+          var target = rel.getAttribute("Target") || "";
+          rels[rel.getAttribute("Id")] = target.charAt(0) === "/"
+            ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
         });
-        for (var j = 0; j < cells.length; j++) if (cells[j] == null) cells[j] = "";
-        if (cells.join("").trim()) rows.push(cells);
+        var ordered = Array.prototype.map.call(wbDoc.querySelectorAll("sheet"), function(sh){
+          var rid = sh.getAttribute("r:id") ||
+            sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+          return {name:sh.getAttribute("name") || "", path:rels[rid] || ""};
+        }).filter(function(s){ return entries[s.path]; });
+        var dataSheet = ordered.filter(function(s){ return s.name === "بيانات الجرد"; })[0];
+        if (dataSheet) chosen = dataSheet.path;
+        else if (ordered.length) chosen = ordered[0].path;
+      }
+      return inflateEntry(entries[chosen]).then(function(b){
+        var doc = new DOMParser().parseFromString(new TextDecoder().decode(b), "text/xml"), rows = [];
+        doc.querySelectorAll("row").forEach(function(r){
+          var cells = [];
+          r.querySelectorAll("c").forEach(function(c){
+            var ref = c.getAttribute("r") || "", col = 0, i;
+            for (i = 0; i < ref.length && /[A-Z]/.test(ref[i]); i++) col = col * 26 + (ref.charCodeAt(i) - 64);
+            var v = c.querySelector("v"), is = c.querySelector("is"), val = "";
+            if (c.getAttribute("t") === "s" && v) val = shared[parseInt(v.textContent, 10)] || "";
+            else if (is) val = is.textContent;
+            else if (v) val = v.textContent;
+            var styleIdx = parseInt(c.getAttribute("s") || "-1", 10);
+            if (val !== "" && dateFlags[styleIdx] && /^\d+(\.\d+)?$/.test(val)){
+              var iso = excelSerialToIso(Number(val));
+              if (iso) val = iso;
+            }
+            cells[col - 1] = val;
+          });
+          for (var j = 0; j < cells.length; j++) if (cells[j] == null) cells[j] = "";
+          if (cells.join("").trim()) rows.push(cells);
+        });
+        return trimRowsToHeader(rows);
       });
-      return trimToHeader(rows);
     });
   }
   function showImportPreview(rows, name){
     var preview;
     try{
       preview = importPreview(rows, state.items.map(function(i){ return i.code; }), state.lockedMonths);
-    }catch(err){ setStatus("تعذر الاستيراد: " + err.message); return; }
+    }catch(err){ setStatus("لم يتم الاستيراد: " + err.message); return; }
     pendingImport = preview;
+    var mappingText = preview.mapping.map(function(m){
+      return "«" + escHtml(m.header) + "» يعني " + escHtml(m.label);
+    }).join("، ");
+    var sampleRows = preview.accepted.slice(0, 10).map(function(it){
+      var r = calcVariance(it, state.thresholds);
+      return "<tr><td>" + escHtml(it.code) + "</td><td>" + escHtml(it.name) + "</td>" +
+        '<td class="num">' + fmt(it.bookQty) + '</td><td class="num">' + fmt(it.countedQty) +
+        '</td><td class="num">' + fmt(it.unitCost) + "</td><td>" + escHtml(formatMonthDMY(it.countMonth)) +
+        "</td><td>" + escHtml(it.countDate ? formatDateDMY(it.countDate) : "غير مسجل") +
+        '</td><td class="num">' + fmt(r.varianceValue) + "</td></tr>";
+    }).join("");
     $("importPreview").innerHTML =
-      "<h3>معاينة استيراد: " + escHtml(name) + "</h3><p>صفوف صالحة: <strong>" + preview.accepted.length +
-      "</strong>، صفوف مرفوضة ستتخطى: <strong>" + preview.rejected.length +
-      "</strong>. لا يطبق شيء قبل التاكيد، والاصناف الصالحة تضاف الى القائمة الحالية.</p>" +
+      "<h3>معاينة الاستيراد من ملف: " + escHtml(name) + "</h3>" +
+      "<p>صفوف صالحة ستضاف: <strong>" + preview.accepted.length +
+      "</strong>، وصفوف بها أخطاء ستتخطى: <strong>" + preview.rejected.length + "</strong>" +
+      (preview.skippedTotals ? "، وصفوف إجمالي تخطيت لأنها ليست أصنافا: <strong>" +
+        preview.skippedTotals + "</strong>" : "") +
+      ". لن يضاف شيء قبل ما تضغط زر إضافة الصفوف الصالحة، والأصناف الصالحة تضاف إلى القائمة الحالية.</p>" +
+      "<p>الأعمدة التي تعرف عليها التطبيق: " + mappingText + ".</p>" +
+      (preview.ignored.length
+        ? "<p>أعمدة في ملفك لم تستخدم وتجاهلها التطبيق: " +
+          preview.ignored.map(function(h){ return "«" + escHtml(h) + "»"; }).join("، ") + ".</p>"
+        : "") +
+      (preview.warnings.length
+        ? '<ul class="attn">' + preview.warnings.slice(0, 20).map(function(w){
+            return "<li>" + escHtml(w) + "</li>"; }).join("") + "</ul>"
+        : "") +
+      (sampleRows
+        ? '<div class="table-wrap"><table class="narrow"><caption>أول ' +
+          Math.min(10, preview.accepted.length) + ' صفوف صالحة كما ستضاف، والتواريخ يوم/شهر/سنة</caption>' +
+          "<thead><tr><th>كود الصنف</th><th>اسم الصنف</th><th>الكمية في الدفاتر</th>" +
+          "<th>الكمية المعدودة فعليا</th><th>تكلفة الوحدة</th><th>شهر الجرد</th><th>تاريخ العد</th>" +
+          "<th>قيمة الفرق بالجنيه</th></tr></thead><tbody>" + sampleRows + "</tbody></table></div>"
+        : "") +
       (preview.rejected.length
         ? '<ul class="attn">' + preview.rejected.slice(0, 50).map(function(r){
-            return '<li class="bad">صف ' + r.row + ": " + escHtml(r.errors.join("؛ ")) + "</li>";
+            return '<li class="bad">الصف رقم ' + r.row + " في ملفك: " +
+              escHtml(r.errors.join("؛ ")) + "</li>";
           }).join("") + "</ul>"
         : "") +
-      '<div class="row"><button type="button" id="importApplyBtn">تطبيق الصفوف الصالحة</button>' +
-      '<button type="button" class="ghost" id="importCancelBtn">الغاء الاستيراد</button></div>';
+      '<div class="row"><button type="button" id="importApplyBtn">إضافة الصفوف الصالحة</button>' +
+      '<button type="button" class="ghost" id="importCancelBtn">إلغاء الاستيراد</button></div>';
     $("importApplyBtn").addEventListener("click", function(){
       if (!pendingImport) return;
       var n = pendingImport.accepted.length;
       state.items = state.items.concat(pendingImport.accepted);
-      audit(state, "استيراد", name + "، صالح " + n + " ومرفوض " + pendingImport.rejected.length);
+      audit(state, "استيراد ملف", name + "، أضيف " + n + " صنفا صالحا وتخطي " +
+        pendingImport.rejected.length + " صفا به أخطاء");
       pendingImport = null; $("importPreview").innerHTML = "";
-      render(); setStatus("طبق الاستيراد: اضيف " + n + " صنفا صالحا وتخطيت الصفوف المرفوضة.");
+      render(); setStatus("تم الاستيراد: أضيف " + n + " صنفا صالحا، وتخطيت الصفوف التي بها أخطاء.");
     });
     $("importCancelBtn").addEventListener("click", function(){
       pendingImport = null; $("importPreview").innerHTML = "";
-      setStatus("الغي الاستيراد ولم يطبق شيء.");
+      setStatus("تم إلغاء الاستيراد، ولم يضف أي صنف.");
     });
   }
   $("importFile").addEventListener("change", function(ev){
     var file = ev.target.files[0]; ev.target.value = "";
     if (!file) return;
     var done = function(rows){ showImportPreview(rows, file.name); };
-    var fail = function(err){ setStatus("تعذر قراءة الملف: " + err.message); };
-    if (/\.xlsx$/i.test(file.name)) file.arrayBuffer().then(rowsFromXlsxFirstSheet).then(done).catch(fail);
+    var fail = function(err){ setStatus("لم نستطع قراءة الملف: " + err.message); };
+    if (/\.xlsx$/i.test(file.name)) file.arrayBuffer().then(rowsFromXlsx).then(done).catch(fail);
     else file.text().then(function(t){
-      done(/<\?xml|<Workbook/i.test(t.slice(0, 500)) ? rowsFromSpreadsheetML(t) : parseCsvRows(t));
+      done(/<\?xml|<Workbook/i.test(t.slice(0, 500))
+        ? parseSpreadsheetMlRows(t) : trimRowsToHeader(parseCsvRows(t)));
     }).catch(fail);
   });
 

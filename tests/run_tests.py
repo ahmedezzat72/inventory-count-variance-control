@@ -34,7 +34,10 @@ def approx(a, b, tol=1e-9):
 
 def test_files_and_html():
     for rel in ["index.html", "README.md", "sample-data.csv",
-                "build_workbook.py", "preview.svg", "tests/run_tests.py"]:
+                "build_workbook.py", "preview.svg", "tests/run_tests.py",
+                "tests/fixtures/company-inventory.csv",
+                "tests/fixtures/restaurant-inventory.csv",
+                "tests/fixtures/restaurant-inventory.xlsx"]:
         check(f"exists: {rel}", (ROOT / rel).is_file())
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     check("html is Arabic RTL", 'lang="ar"' in html and 'dir="rtl"' in html)
@@ -42,8 +45,14 @@ def test_files_and_html():
           "<script src" not in html and "<link" not in html
           and "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
           and "cdn" not in html.lower())
-    check("version banner v4 real use",
-          "الاصدار 4 — 2026-12-29 للاستخدام الحقيقي" in html)
+    check("version banner v4 with day/month/year date",
+          "الإصدار 4 بتاريخ 29/12/2026" in html and "2026-12-29" not in html)
+    check("plain Arabic, no old jargon labels",
+          all(x not in html for x in ["الوضع الاعمى مفعول", "مصعد", "قرار التصعيد عند",
+              "محفز عد اضافي", "افق الخطة", "عبء اسابيع", "قيد العد", "الصيغة YYYY",
+              "حد نسبة الفرق المطلق", "خانة الرف", "ليه يعد اليوم"]))
+    check("dates explained as day/month/year",
+          "يوم/شهر/سنة" in html and "27/12/2026" in html)
     check("no shadda in html", "\u0651" not in html)
     rems = [float(x) for x in re.findall(r"font-size:\s*([0-9.]+)rem", html)]
     check("no font below 13px in rem", all(v * 16 >= 13 for v in rems), str(rems))
@@ -66,10 +75,13 @@ def test_files_and_html():
         check(f"html contains {token}", token in html)
     rows = list(csv.DictReader((ROOT / "sample-data.csv").open(encoding="utf-8")))
     check("sample-data.csv has 10 SAMPLE rows",
-          len(rows) == 10 and all("SAMPLE" in r["name"] for r in rows))
-    check("csv columns match app fields",
-          list(rows[0].keys()) == ["code", "name", "category", "unit",
-                                   "location", "bookQty", "countedQty", "unitCost"])
+          len(rows) == 10 and all("SAMPLE" in r["اسم الصنف"] for r in rows))
+    check("sample-data.csv Arabic headers and day/month/year dates",
+          list(rows[0].keys()) == ["كود الصنف", "اسم الصنف", "الفئة", "الوحدة",
+              "الموقع أو المخزن", "الكمية في الدفاتر", "الكمية المعدودة فعليا",
+              "تكلفة الوحدة بالجنيه", "شهر الجرد", "تاريخ العد"]
+          and rows[0]["شهر الجرد"] == "01/12/2026"
+          and rows[0]["تاريخ العد"] == "27/12/2026")
     return html
 
 
@@ -206,7 +218,7 @@ assert.strictEqual(app.applyRecount(st, "INV-001", 114, "احمد").ok, false);
 assert.strictEqual(app.approveItem(st, "INV-005", "مدير", "2026-12-27").ok, false);
 assert.strictEqual(app.unlockMonth(st, "2026-12", "").ok, false);
 assert.strictEqual(app.unlockMonth(st, "2026-12", "تصحيح").ok, true);
-assert.ok(st.auditLog.some(e => e.action === "فك قفل شهر"));
+assert.ok(st.auditLog.some(e => e.action === "فك قفل شهر الجرد"));
 
 // ABC classification, cycle, next due, overdue
 const abc = app.abcClassification(sample.items, "2027-02-01");
@@ -245,7 +257,7 @@ assert.strictEqual(par.totalCount, 9);
 assert.strictEqual(par.totalValue, 4637);
 assert.strictEqual(par.checkCount, 0);
 assert.strictEqual(par.checkCum, 0);
-assert.strictEqual(par.rows[0].reason, "خطا وحدة قياس");
+assert.strictEqual(par.rows[0].reason, "خطأ في وحدة القياس");
 assert.strictEqual(par.rows[0].absValue, 1740);
 assert.ok(par.rows[0].vital && !par.rows[par.rows.length - 1].vital);
 const acc = app.accuracyByClass(sample.items, T, "2026-12-28");
@@ -254,13 +266,14 @@ assert.strictEqual(acc.C.exact, 1);
 assert.strictEqual(app.isSlowMoving(sample.items.find(i => i.code === "INV-006"), "2026-12-28"), true);
 assert.strictEqual(app.daysBetween("2026-12-01", "2026-12-28"), 27);
 let st3 = app.sampleState();
-assert.strictEqual(app.applyRecount(st3, "INV-001", 114, "قائم بالعد (SAMPLE)").ok, false);
+assert.strictEqual(app.applyRecount(st3, "INV-001", 114, "من قام بالعد (SAMPLE)").ok, false);
 assert.strictEqual(app.applyRecount(st3, "INV-001", 114, "مراجع").ok, true);
-assert.strictEqual(st3.items[0].counterName, "قائم بالعد (SAMPLE)"); // original kept
+assert.strictEqual(st3.items[0].counterName, "من قام بالعد (SAMPLE)"); // original kept
 assert.strictEqual(st3.items[0].recountBy, "مراجع");
 assert.strictEqual(app.approveItem(st3, "INV-001", "مراجع", "2026-12-28").ok, false);
-assert.strictEqual(app.approveItem(st3, "INV-001", "قائم بالعد (SAMPLE)", "2026-12-28").ok, false);
-assert.ok(app.validateItem(app.normalizeItem({code:"Y",name:"y",bookQty:1,countedQty:1,unitCost:1,trigger:"غلط"}), []).length > 0);
+assert.strictEqual(app.approveItem(st3, "INV-001", "من قام بالعد (SAMPLE)", "2026-12-28").ok, false);
+// free-text reason/trigger from a real file is kept, not rejected
+assert.strictEqual(app.validateItem(app.normalizeItem({code:"Y",name:"y",bookQty:1,countedQty:1,unitCost:1,trigger:"سبب من ملف الشركة",reason:"سبب مكتوب بحرية"}), []).length, 0);
 const rt3 = app.parseCsv(app.toCsv(sample.items));
 assert.strictEqual(rt3.find(i => i.code === "INV-003").bin, "F-2-1");
 assert.strictEqual(rt3.find(i => i.code === "INV-003").movedDuringCount, true);
@@ -354,9 +367,10 @@ assert.strictEqual(app.shrinkageTrend([], T).totals.shrinkagePct, 0);
 // v4: export sheets present in local Excel XML
 const xml4 = app.buildExcelXml([
   {name: "خطة الجرد الدوري", headers: ["الكود"], rows: [["INV-003"]], totalRow: -1},
-  {name: "قائمة اعادة العد", headers: ["الكود"], rows: [["INV-003"]], totalRow: -1},
-  {name: "اتجاه العجز", headers: ["الشهر"], rows: [["2026-12"]], totalRow: -1}], "2026-12-29");
-assert.ok(xml4.includes("خطة الجرد الدوري") && xml4.includes("قائمة اعادة العد") && xml4.includes("اتجاه العجز"));
+  {name: "قائمة إعادة العد", headers: ["كود الصنف"], rows: [["INV-003"]], totalRow: -1},
+  {name: "العجز حسب الشهر", headers: ["شهر الجرد"], rows: [[{excelDate: "2026-12-01"}]], totalRow: -1}], "2026-12-29");
+assert.ok(xml4.includes("خطة الجرد الدوري") && xml4.includes("قائمة إعادة العد") && xml4.includes("العجز حسب الشهر"));
+assert.ok(xml4.includes("29/12/2026") && xml4.includes("dd/mm/yyyy") && xml4.includes("DisplayRightToLeft"));
 
 // v4: migration from v3 shape + backup/CSV carry new fields
 const v3backup = app.restoreBackup({app: app.APP_ID, version: 3, state: {
@@ -375,6 +389,116 @@ assert.strictEqual(rt4.find(i => i.code === "INV-010").escalationDecision, "acce
 assert.strictEqual(rt4.find(i => i.code === "INV-003").thirdCountQty, 200);
 assert.ok(app.validateItem({code: "Y", name: "y", bookQty: 1, countedQty: 1,
   unitCost: 1, countMonth: "2026-12", escalationDecision: "غلط"}, []).length > 0);
+
+
+// plain dates: display day/month/year, import accepts every real form
+assert.strictEqual(app.formatDateDMY("2026-12-27"), "27/12/2026");
+assert.strictEqual(app.formatMonthDMY("2026-12"), "01/12/2026");
+assert.strictEqual(app.formatDateTimeDMY("2026-12-29T10:30:00.000Z"), "29/12/2026 10:30");
+assert.strictEqual(app.parseImportDate("27/12/2026"), "2026-12-27");
+assert.strictEqual(app.parseImportDate("7/1/2027"), "2027-01-07");
+assert.strictEqual(app.parseImportDate("27-12-2026"), "2026-12-27");
+assert.strictEqual(app.parseImportDate("2026-12-27"), "2026-12-27");
+assert.strictEqual(app.parseImportDate(46383), "2026-12-27"); // Excel date cell serial
+assert.strictEqual(app.parseImportDate("46383"), "2026-12-27");
+assert.strictEqual(app.parseImportDate("٢٧/١٢/٢٠٢٦"), "2026-12-27");
+assert.strictEqual(app.parseImportDate("31/02/2026"), null);
+assert.strictEqual(app.parseImportDate("امبارح"), null);
+assert.strictEqual(app.parseImportMonth("01/12/2026"), "2026-12");
+assert.strictEqual(app.parseImportMonth("12/2026"), "2026-12");
+assert.strictEqual(app.parseImportMonth("2026-12"), "2026-12");
+assert.strictEqual(app.parseImportMonth("ديسمبر 2026"), "2026-12");
+assert.strictEqual(app.parseImportMonth(46383), "2026-12");
+assert.strictEqual(app.parseImportNumber("1,200.50"), 1200.5);
+assert.strictEqual(app.parseImportNumber("29,5"), 29.5);
+assert.strictEqual(app.parseImportNumber("١٢٠٠"), 1200);
+assert.strictEqual(app.parseImportNumber("950 جنيه"), 950);
+assert.ok(isNaN(app.parseImportNumber("كثير")));
+
+// CSV export: Arabic headers, day/month/year, round-trip keeps everything
+const csvOut = app.toCsv(sample.items);
+assert.ok(csvOut.startsWith("كود الصنف,اسم الصنف,"));
+assert.ok(csvOut.includes("01/12/2026") && csvOut.includes("27/12/2026"));
+assert.ok(!csvOut.includes("2026-12-27") && !csvOut.includes("bookQty"));
+const csvBack = app.parseCsv(csvOut);
+assert.strictEqual(csvBack.length, 10);
+assert.strictEqual(app.computeKpis(csvBack, T).totalVariance, -4047);
+assert.strictEqual(app.computeKpis(csvBack, T).shortage, -4342);
+assert.strictEqual(csvBack.find(i => i.code === "INV-003").movedDuringCount, true);
+assert.strictEqual(csvBack.find(i => i.code === "INV-003").reason, "خطأ في وحدة القياس");
+
+// Excel export -> re-import the exported file: same items, totals, variances
+const sheets = app.buildExportSheets(sample.items, T, app.DEFAULT_ACCOUNTS, "2026-12-29", sample.settings);
+assert.strictEqual(sheets[0].name, "بيانات الجرد");
+assert.strictEqual(sheets[0].headers[0], "كود الصنف");
+const dataTotalRow = sheets[0].rows[sheets[0].totalRow];
+assert.strictEqual(dataTotalRow[0], "الإجمالي");
+const resultSheet = sheets.find(s => s.name === "نتائج الجرد");
+assert.strictEqual(resultSheet.rows[resultSheet.totalRow][11], -4047);
+const reportXml = app.buildExcelXml(sheets, "2026-12-29");
+assert.ok(reportXml.includes('ss:Type="DateTime"'));
+assert.ok(reportXml.includes("dd/mm/yyyy") && reportXml.includes("DisplayRightToLeft"));
+assert.ok(reportXml.includes("تاريخ التقرير 29/12/2026"));
+const backRows = app.parseSpreadsheetMlRows(reportXml);
+const backPrev = app.importPreview(backRows, [], {});
+assert.strictEqual(backPrev.accepted.length, 10);
+assert.strictEqual(backPrev.rejected.length, 0);
+assert.strictEqual(backPrev.skippedTotals, 1);
+const backKpis = app.computeKpis(backPrev.accepted, T);
+assert.strictEqual(backKpis.totalVariance, -4047);
+assert.strictEqual(backKpis.shortage, -4342);
+assert.strictEqual(backKpis.surplus, 295);
+assert.strictEqual(backKpis.recountCount, 5);
+sample.items.forEach(orig => {
+  const back = backPrev.accepted.find(i => i.code === orig.code);
+  assert.ok(back, orig.code);
+  assert.strictEqual(app.calcVariance(back, T).varianceValue,
+    app.calcVariance(orig, T).varianceValue);
+  assert.strictEqual(back.countMonth, orig.countMonth);
+  assert.strictEqual(back.countDate, orig.countDate);
+});
+
+// realistic company fixture: synonym headers, ignored variance column, total row
+const companyText = fs.readFileSync(process.argv[4] + "/company-inventory.csv", "utf8");
+const companyPrev = app.importPreview(
+  app.trimRowsToHeader(app.parseCsvRows(companyText)), [], {});
+assert.strictEqual(companyPrev.accepted.length, 5);
+assert.strictEqual(companyPrev.rejected.length, 0);
+assert.strictEqual(companyPrev.skippedTotals, 1);
+assert.ok(companyPrev.ignored.includes("فرق الكمية"));
+assert.ok(companyPrev.mapping.some(m => m.field === "bookQty" && m.label === "الكمية في الدفاتر"));
+const companyKpis = app.computeKpis(companyPrev.accepted, T);
+assert.strictEqual(companyKpis.totalVariance, -141);
+assert.strictEqual(companyKpis.shortage, -2041);
+assert.strictEqual(companyKpis.surplus, 1900);
+assert.strictEqual(companyPrev.accepted[0].countDate, "2026-12-27");
+assert.strictEqual(companyPrev.accepted[3].bookQty, 200); // Arabic-Indic digits
+
+// realistic restaurant fixture: English synonyms, Excel serial date, decimal comma
+const restText = fs.readFileSync(process.argv[4] + "/restaurant-inventory.csv", "utf8");
+const restPrev = app.importPreview(
+  app.trimRowsToHeader(app.parseCsvRows(restText)), [], {});
+assert.strictEqual(restPrev.accepted.length, 5);
+assert.strictEqual(restPrev.rejected.length, 0);
+const restKpis = app.computeKpis(restPrev.accepted, T);
+assert.strictEqual(restKpis.totalVariance, -2521);
+assert.strictEqual(restKpis.shortage, -3301);
+assert.strictEqual(restKpis.surplus, 780);
+assert.strictEqual(restPrev.accepted[0].countDate, "2026-12-27"); // serial 46383
+assert.strictEqual(restPrev.accepted[3].countedQty, 29.5); // 29,5 decimal comma
+assert.strictEqual(restPrev.accepted[4].countMonth, "2026-12"); // ديسمبر 2026
+
+// clear Arabic import errors, no English field names
+const badPrev = app.importPreview([
+  ["رقم الصنف", "البيان", "الرصيد بالنظام", "الرصيد الفعلي", "سعر الوحدة", "تاريخ الجرد"],
+  ["X1", "صنف", "كثير", 1, 5, "32/13/2026"],
+  ["X2", "صنف ثان", 10, "", 5, "27/12/2026"]], [], {});
+assert.strictEqual(badPrev.accepted.length, 0);
+const badText = badPrev.rejected.map(r => r.errors.join(" ")).join(" ");
+assert.ok(badText.includes("الكمية في الدفاتر") && badText.includes("27/12/2026"));
+assert.ok(!badText.includes("bookQty") && !badText.includes("countDate"));
+assert.throws(() => app.importPreview([["أ", "ب"], ["1", "2"]], [], {}),
+  /الأعمدة المطلوبة غير موجودة/);
 
 console.log("node logic assertions: all passed");
 """
@@ -401,7 +525,8 @@ def test_js(html):
         harness = Path(tmp) / "harness.js"
         harness.write_text(NODE_HARNESS, encoding="utf-8")
         run = subprocess.run(
-            [node, str(harness), str(app_js), str(ROOT / "sample-data.csv")],
+            [node, str(harness), str(app_js), str(ROOT / "sample-data.csv"),
+             str(ROOT / "tests" / "fixtures")],
             capture_output=True, text=True)
         check("calculation-logic assertions via node", run.returncode == 0,
               run.stderr.strip()[-500:])
@@ -424,7 +549,7 @@ def test_workbook():
         if run.returncode != 0:
             return
         wb = load_workbook(out)
-        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "Pareto الاسباب", "خطة الجرد الدوري", "قائمة اعادة العد", "اتجاه العجز", "فحوصات", "شرح"]
+        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "أسباب الفروق", "خطة الجرد الدوري", "قائمة إعادة العد", "العجز حسب الشهر", "فحوصات", "شرح"]
         check("workbook sheets", wb.sheetnames == expected, str(wb.sheetnames))
         check("all sheets RTL",
               all(wb[s].sheet_view.rightToLeft for s in expected))
@@ -441,7 +566,15 @@ def test_workbook():
               all("Home" in str(wb[s]["A2"].value) for s in expected[1:]))
         check("home links to sheets", wb["Home"]["A5"].hyperlink is not None)
         check("entry v2 headers", [entry.cell(row=6, column=c).value for c in (13, 14, 16, 17, 19, 21)]
-              == ["الحالة", "سبب الفرق", "كمية اعادة العد", "المعتمد", "شهر الجرد", "تصنيف ABC"])
+              == ["حالة الصنف", "سبب الفرق", "كمية إعادة العد", "اسم المعتمد", "شهر الجرد", "تصنيف ABC"])
+        from datetime import datetime as _dt
+        check("entry month is a real date shown day/month/year",
+              isinstance(entry["S7"].value, _dt) and entry["S7"].value.day == 1
+              and entry["S7"].value.month == 12 and entry["S7"].number_format == "dd/mm/yyyy")
+        check("entry last movement and flagged dates are real dd/mm/yyyy dates",
+              isinstance(entry["X7"].value, _dt) and entry["X7"].number_format == "dd/mm/yyyy"
+              and isinstance(entry["AA7"].value, _dt)
+              and entry["AA7"].number_format == "dd/mm/yyyy")
         check("abc formula in entry", "SUMIF" in str(entry["U7"].value))
         journal = wb["قيد التسوية"]
         check("journal preview formulas", "SUMIF" in str(journal["B8"].value)
@@ -469,17 +602,19 @@ def test_workbook():
               str(checks["D4"].value) == "=B4-C4"
               and "SUMPRODUCT(ABS(D4:D15))" in str(checks["D17"].value))
         check("entry v3 headers", [entry.cell(row=6, column=c).value for c in (22, 23, 24, 25, 26)]
-              == ["خانة الرف", "القائم باعادة العد", "تاريخ اخر حركة", "محفز عد اضافي", "حركة اثناء العد"])
-        pareto = wb["Pareto الاسباب"]
+              == ["مكان الصنف على الرف", "اسم من قام بإعادة العد", "تاريخ آخر حركة",
+                  "سبب إضافي لعد الصنف", "حصل صرف أو استلام وقت العد؟"])
+        pareto = wb["أسباب الفروق"]
         check("pareto formulas", "COUNTIFS" in str(pareto["B4"].value)
               and "SUMIFS" in str(pareto["C4"].value) and str(pareto["B17"].value) == "=SUM(B4:B16)")
         queue = wb["قائمة العد اليومية"]
         check("daily queue blind sheet formulas", "إدخال" in str(queue["A4"].value)
               and queue["G4"].value is None)
         check("entry v4 headers", [entry.cell(row=6, column=c).value for c in range(27, 35)]
-              == ["تاريخ بدء اعادة العد", "تاريخ اعادة العد", "قرار التصعيد",
-                  "ملاحظة التصعيد", "كمية العد الثالث", "القائم بالعد الثالث",
-                  "صاحب قرار التصعيد", "تاريخ التصعيد"])
+              == ["تاريخ بدء الحاجة لإعادة العد", "تاريخ إعادة العد",
+                  "قرار المعتمد عند بقاء الفرق", "ملاحظة قرار المعتمد",
+                  "كمية العد الثالث", "اسم من قام بالعد الثالث",
+                  "اسم صاحب قرار المعتمد", "تاريخ قرار المعتمد"])
         check("entry variance uses third count first", "AE7" in str(entry["I7"].value))
         plan_sheet = wb["خطة الجرد الدوري"]
         check("plan inputs seeded", plan_sheet["B3"].value == 5 and plan_sheet["B4"].value == 6)
@@ -487,17 +622,40 @@ def test_workbook():
               "COUNTIFS" in str(plan_sheet["E8"].value)
               and "INT(($I18-1)" in str(plan_sheet["J18"].value)
               and "COUNTIF($L$18:$L$47" in str(plan_sheet["I18"].value))
-        recount_sheet = wb["قائمة اعادة العد"]
+        recount_sheet = wb["قائمة إعادة العد"]
         check("recount queue state + priority formulas",
-              "مصعد لقرار المعتمد" in str(recount_sheet["G4"].value)
+              "بانتظار قرار المعتمد" in str(recount_sheet["G4"].value)
+              and "قبول الفرق كما هو" in str(recount_sheet["G4"].value)
               and "SUMPRODUCT" in str(recount_sheet["A4"].value)
-              and "DATEVALUE" in str(recount_sheet["H4"].value))
-        trend_sheet = wb["اتجاه العجز"]
-        check("trend month + class formulas",
-              trend_sheet["A9"].value == "2026-12"
+              and "DATEVALUE" not in str(recount_sheet["H4"].value))
+        trend_sheet = wb["العجز حسب الشهر"]
+        from datetime import datetime as _dt2
+        check("trend month is a real date with range formulas",
+              isinstance(trend_sheet["A9"].value, _dt2)
+              and trend_sheet["A9"].value.month == 12
+              and trend_sheet["A9"].number_format == "dd/mm/yyyy"
               and "SUMIFS" in str(trend_sheet["D9"].value)
+              and "EDATE" in str(trend_sheet["D9"].value)
               and str(trend_sheet["F16"].value) == "=SUM(F4:F15)"
               and "SUMIFS" in str(trend_sheet["D19"].value))
+        abc_sheet_dates = wb["جدول الجرد الدوري"]
+        plan_sheet_dates = wb["خطة الجرد الدوري"]
+        check("abc and plan dates formatted dd/mm/yyyy",
+              abc_sheet_dates["F6"].number_format == "dd/mm/yyyy"
+              and abc_sheet_dates["G6"].number_format == "dd/mm/yyyy"
+              and plan_sheet_dates["B5"].number_format == "dd/mm/yyyy"
+              and plan_sheet_dates["B8"].number_format == "dd/mm/yyyy")
+        iso_strings = [f"{ws.title}!{c.coordinate}"
+                       for ws in wb.worksheets for row in ws.iter_rows() for c in row
+                       if isinstance(c.value, str) and "2026-" in c.value]
+        check("no ISO date text anywhere in workbook", not iso_strings, str(iso_strings))
+        # realistic xlsx fixture: data sheet second, real Excel date cells
+        fix = load_workbook(ROOT / "tests" / "fixtures" / "restaurant-inventory.xlsx")
+        check("xlsx fixture sheets and real date cells",
+              fix.sheetnames == ["ملخص", "بيانات الجرد"]
+              and isinstance(fix["بيانات الجرد"]["J2"].value, _dt2)
+              and fix["بيانات الجرد"]["J2"].number_format == "dd/mm/yyyy"
+              and fix["بيانات الجرد"]["A5"].value == "الإجمالي")
         # Recompute SAMPLE totals in Python and compare with expected values.
         items = [(entry.cell(row=r, column=6).value,
                   entry.cell(row=r, column=7).value,
