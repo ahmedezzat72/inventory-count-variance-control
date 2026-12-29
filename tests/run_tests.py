@@ -603,7 +603,7 @@ def test_workbook():
               and "SUMPRODUCT(ABS(D4:D15))" in str(checks["D17"].value))
         check("entry v3 headers", [entry.cell(row=6, column=c).value for c in (22, 23, 24, 25, 26)]
               == ["مكان الصنف على الرف", "اسم من قام بإعادة العد", "تاريخ آخر حركة",
-                  "سبب إضافي لعد الصنف", "حصل صرف أو استلام وقت العد؟"])
+                  "سبب إضافي لعد الصنف", "حدث صرف أو استلام وقت العد؟"])
         pareto = wb["أسباب الفروق"]
         check("pareto formulas", "COUNTIFS" in str(pareto["B4"].value)
               and "SUMIFS" in str(pareto["C4"].value) and str(pareto["B17"].value) == "=SUM(B4:B16)")

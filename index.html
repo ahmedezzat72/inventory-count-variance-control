@@ -78,7 +78,7 @@
   table.narrow{min-width:720px}
   caption{text-align:right;padding:10px 12px;font-weight:700;color:var(--plum)}
   th{background:var(--plum);color:#fff;padding:10px 8px;text-align:right;white-space:nowrap}
-  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap;overflow-wrap:break-word}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:break-word}
   tbody tr:nth-child(even){background:#faf6ff}
   tbody tr:hover{background:var(--lilac)}
   td.num,th.num{text-align:left;direction:ltr}
@@ -103,7 +103,7 @@
   @media (max-width:1024px){.toolbar{grid-template-columns:1fr 1fr}}
   @media (max-width:900px){.charts{grid-template-columns:1fr}.insights{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:640px){.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}header.hero{padding:20px 16px}section.panel{padding:16px 12px}}
-  @media (max-width:390px){.kpis{grid-template-columns:1fr}}
+  @media (max-width:390px){.kpis{grid-template-columns:1fr}header.hero::after{display:none}header.hero{padding:20px 14px}section.panel{padding:14px 10px}}
   .queue-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
   .pareto-bar{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--violet-2));min-width:2px}
   td .pareto-bar{margin-top:4px}
@@ -116,6 +116,10 @@
     tbody tr:nth-child(even){background:#2a1238}
     .preview-box{background:#2c1438}
     .insight .label{color:var(--gold-2)} .insight .value{color:var(--ink)}
+    th{background:#4a2a63;color:#f3eafd}
+    .flag.yes{background:#3a1220;color:#ffb3c0;border-color:#7a2a3d}
+    .flag.no{background:#123324;color:#9fe3bb;border-color:#2a6b47}
+    .flag.warn{color:var(--gold-2);border-color:#7a5c00}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
   @media print{
@@ -143,7 +147,7 @@
     <p>قارن الكمية المكتوبة في الدفاتر بالكمية المعدودة فعليا في المخزن لكل صنف،
        واعرف فرق الكمية وقيمته بالجنيه ونسبته، والأصناف التي تحتاج إعادة عد.
        كل التواريخ هنا بصيغة يوم/شهر/سنة، مثل 27/12/2026.
-       البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE التجريبية للتعلم فقط ولا تحمل إلا إذا ضغطت زرها.</p>
+       البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE التجريبية للتعلم فقط ولا تظهر إلا إذا ضغطت زرها.</p>
     <div class="hero-rule" aria-hidden="true"></div>
   </header>
 
@@ -155,8 +159,8 @@
   </div>
 
   <section class="panel" aria-labelledby="chartsTitle">
-    <h2 id="chartsTitle">رسوم توضح الفروق</h2>
-    <p class="note" id="blindChartNote" hidden>العد من غير رؤية الكمية في الدفاتر شغال الآن: الرسوم وقيم الفروق مخفية حتى تضغط زر إظهار النتائج.</p>
+    <h2 id="chartsTitle">رسوم بيانية توضح الفروق</h2>
+    <p class="note" id="blindChartNote" hidden>العد من دون رؤية الكمية في الدفاتر يعمل الآن: الرسوم وقيم الفروق مخفية حتى تضغط زر إظهار النتائج.</p>
     <div id="chartsWrap">
     <div class="charts">
       <div class="chart-card">
@@ -168,7 +172,7 @@
       <div class="chart-card">
         <h3>العجز والزيادة</h3>
         <p class="sub">إجمالي قيم العجز وإجمالي قيم الزيادة بالجنيه</p>
-        <div id="balanceChart" role="img" aria-label="رسم بياني يقارن اجمالي العجز باجمالي الزيادة"></div>
+        <div id="balanceChart" role="img" aria-label="رسم بياني يقارن إجمالي العجز بإجمالي الزيادة"></div>
         <div class="legend"><span><span class="swatch" style="background:#b4233a"></span>عجز</span><span><span class="swatch" style="background:#16794c"></span>زيادة</span></div>
       </div>
     </div>
@@ -191,16 +195,16 @@
         <label for="thresholdValue">أكبر قيمة فرق مسموحة (جنيه)</label>
         <input type="number" id="thresholdValue" min="0" step="10" value="500">
       </div>
-      <div class="field"><label for="dailyCap">أقصى عدد أصناف تعد في اليوم</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
-      <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> عد من غير رؤية الكمية في الدفاتر ولا الفرق</label>
+      <div class="field"><label for="dailyCap">أقصى عدد أصناف يتم عدها في اليوم</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
+      <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> عد من دون رؤية الكمية في الدفاتر ولا الفرق</label>
       <div class="field">
         <label aria-hidden="true">&nbsp;</label>
         <button type="button" class="ghost" id="revealBtn">إظهار النتائج</button>
       </div>
     </div>
     <p class="note">يحتاج الصنف إعادة عد إذا كانت نسبة فرقه، بالزيادة أو النقص، أكبر من النسبة المسموحة
-    أو كانت قيمة فرقه أكبر من القيمة المسموحة. وفي العد من غير رؤية الدفاتر، من يعد لا يرى الكمية
-    المكتوبة في الدفاتر ولا الفرق، وبعد ما يخلص العد اضغط زر إظهار النتائج.</p>
+    أو كانت قيمة فرقه أكبر من القيمة المسموحة. وفي العد من دون رؤية الدفاتر، من يقوم بالعد لا يرى الكمية
+    المكتوبة في الدفاتر ولا الفرق، وبعد انتهاء العد اضغط زر إظهار النتائج.</p>
   </section>
 
   <section class="panel no-print" aria-labelledby="formTitle">
@@ -233,8 +237,8 @@
         <div class="field"><label for="fTrigger">سبب إضافي لعد الصنف</label>
           <select id="fTrigger"><option value="">لا يوجد، العد الدوري فقط</option><option>موعد الجرد الدوري</option>
           <option>الرصيد في الدفاتر صفر أو سالب</option><option>شكوى أن الصنف نفد</option><option>استلام كبير</option>
-          <option>عينة عشوائية</option><option>صنف راكد يحتاج قرار</option></select></div>
-        <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حصل صرف أو استلام وقت العد</label>
+          <option>عينة عشوائية</option><option>صنف راكد يحتاج إلى قرار</option></select></div>
+        <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حدث صرف أو استلام وقت العد</label>
       </div>
       <div class="row">
         <button type="submit" id="submitBtn">إضافة الصنف</button>
@@ -251,12 +255,12 @@
       <div class="field"><label for="wfCounter">اسم من قام بإعادة العد *</label><input id="wfCounter" placeholder="الاسم"></div>
       <div class="field"><label for="wfApprover">اسم المعتمد *</label><input id="wfApprover" placeholder="اسم المعتمد"></div>
       <div class="field"><label for="wfApprovalDate">تاريخ الاعتماد (يوم/شهر/سنة)</label><input type="date" id="wfApprovalDate"></div>
-      <div class="field"><label for="wfReopenReason">سبب إعادة فتح الصنف المعتمد</label><input id="wfReopenReason" placeholder="لازم تكتبه عشان تفتح صنفا معتمدا"></div>
+      <div class="field"><label for="wfReopenReason">سبب إعادة فتح الصنف المعتمد</label><input id="wfReopenReason" placeholder="يجب كتابته لفتح صنف معتمد"></div>
       <div class="field"><label for="wfEscalationDecision">قرار المعتمد إذا بقي الفرق أكبر من الحد بعد إعادة العد</label>
         <select id="wfEscalationDecision"><option value="">اختر القرار</option>
         <option value="accept_variance">قبول الفرق كما هو</option>
         <option value="third_count">عد ثالث</option></select></div>
-      <div class="field"><label for="wfEscalationNote">ملاحظة توضح سبب القرار</label><input id="wfEscalationNote" placeholder="لازم تكتبها مع القرار"></div>
+      <div class="field"><label for="wfEscalationNote">ملاحظة توضح سبب القرار</label><input id="wfEscalationNote" placeholder="يجب كتابتها مع القرار"></div>
     </div>
     <div class="row">
       <button type="button" id="recountBtn">تسجيل إعادة العد</button>
@@ -266,11 +270,11 @@
     </div>
     <p class="note">حالة الصنف تمر بثلاث مراحل: لم يعتمد بعد، ثم تمت إعادة العد، ثم معتمد.
     الصنف المعتمد لا يقبل التعديل أو الحذف، ولا يفتح مرة أخرى إلا بسبب مكتوب يسجل في سجل الأحداث.
-    إذا كان الفرق أكبر من الحد المسموح فلازم تكتب سبب الفرق قبل الاعتماد.
+    إذا كان الفرق أكبر من الحد المسموح فيجب أن تكتب سبب الفرق قبل الاعتماد.
     كمية إعادة العد، إذا سجلت، هي الكمية النهائية التي يحسب عليها الفرق، وإذا سجل عد ثالث فكميته هي النهائية.
     إعادة العد تكون بشخص غير من قام بالعد الأول، والمعتمد شخص ثالث غير الاثنين.
-    إذا حصل صرف أو استلام وقت العد، يقف الاعتماد حتى تعيد العد أو تكتب ما حدث في ملاحظة سبب الفرق.
-    وإذا بقي الفرق أكبر من الحد بعد إعادة العد، لازم المعتمد يقرر أولا: قبول الفرق كما هو أو عد ثالث،
+    إذا حدث صرف أو استلام وقت العد، يتوقف الاعتماد حتى تعيد العد أو تكتب ما حدث في ملاحظة سبب الفرق.
+    وإذا بقي الفرق أكبر من الحد بعد إعادة العد، يجب أن يقرر المعتمد أولا: قبول الفرق كما هو أو عد ثالث،
     مع ملاحظة مكتوبة توضح السبب، وبعدها فقط يمكن الاعتماد.</p>
   </section>
 
@@ -313,7 +317,7 @@
     <div class="preview-box no-print" id="importPreview" aria-live="polite"></div>
     <div class="table-wrap">
       <table>
-        <caption>نتيجة جرد كل صنف، القيمة السالبة عجز والموجبة زيادة، وشهر الجرد مكتوب بيوم 01 من الشهر</caption>
+        <caption>نتيجة جرد كل صنف، القيمة السالبة عجز والموجبة زيادة، وشهر الجرد مسجل بيوم 01 من الشهر</caption>
         <thead>
           <tr>
             <th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">الفئة</th>
@@ -331,32 +335,32 @@
     </div>
     <p class="note">نسبة الفرق تساوي فرق الكمية مقسوما على الكمية في الدفاتر. إذا كانت الكمية في الدفاتر صفرا
     تظهر النسبة 0% حتى لا نقسم على صفر، وقرار إعادة العد وقتها يعتمد على قيمة الفرق بالجنيه.
-    الملخص والرسوم والجدول يتغيرون معا حسب البحث والتصفية التي اخترتها.</p>
+    الملخص والرسوم والجدول تتغير معا حسب البحث والتصفية التي اخترتها.</p>
   </section>
 
   <section class="panel" aria-labelledby="queueTitle">
-    <h2 id="queueTitle">أصناف تعد اليوم، وورقة عد للطباعة</h2>
+    <h2 id="queueTitle">أصناف يتم عدها اليوم، وورقة عد للطباعة</h2>
     <p class="note" id="queueNote"></p>
     <div class="table-wrap"><table class="narrow">
-      <caption>أصناف تحتاج أن تعد اليوم، الأهم أولا، والورقة المطبوعة لا تظهر الكمية في الدفاتر</caption>
+      <caption>أصناف تحتاج إلى العد اليوم، الأهم أولا، والورقة المطبوعة لا تظهر الكمية في الدفاتر</caption>
       <thead><tr><th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">تصنيف ABC</th>
-      <th scope="col">المكان على الرف</th><th scope="col">الوحدة</th><th scope="col">لماذا يعد اليوم؟</th>
+      <th scope="col">المكان على الرف</th><th scope="col">الوحدة</th><th scope="col">لماذا يتم عدها اليوم؟</th>
       <th scope="col">الكمية المعدودة، تكتب باليد</th></tr></thead>
       <tbody id="queueBody"></tbody></table></div>
     <p class="note">اطبع الصفحة وخذ هذه الورقة إلى المخزن: فيها اسم الصنف ومكانه ووحدته فقط،
-    من غير الكمية في الدفاتر ولا الفرق، حتى يعد من يقوم بالعد من غير ما يتأثر برقم الدفاتر.
-    ويعد الصنف مرة إضافية إذا كان رصيده في الدفاتر صفرا، أو جاءت شكوى أنه نفد، أو حصل استلام كبير،
-    أو اختير في عينة عشوائية، أو كان راكدا بلا حركة أكثر من 180 يوم.</p>
+    من غير الكمية في الدفاتر ولا الفرق، حتى يعد من يقوم بالعد من دون أن يتأثر برقم الدفاتر.
+    ويتم عد الصنف مرة إضافية إذا كان رصيده في الدفاتر صفرا، أو جاءت شكوى أنه نفد، أو حدث استلام كبير،
+    أو اختير في عينة عشوائية، أو كان راكدا بلا حركة أكثر من 180 يوما.</p>
   </section>
 
   <section class="panel" aria-labelledby="paretoTitle">
     <h2 id="paretoTitle">أسباب الفروق مرتبة من الأكبر إلى الأصغر</h2>
-    <p class="note">الأسباب مرتبة بقيمة الفرق من غير إشارة، من الأكبر إلى الأصغر، وهذا هو ترتيب Pareto المعروف. أهم الأسباب هي التي تجمع أول 80% من قيمة الفروق، عالجها من أصلها أولا لأنها سبب أغلب الخسارة.</p>
+    <p class="note">الأسباب مرتبة بقيمة الفرق دون النظر إلى إشارته، من الأكبر إلى الأصغر، وهذا هو الترتيب المعروف باسم باريتو. أهم الأسباب هي التي تجمع أول 80% من قيمة الفروق، عالجها من أصلها أولا لأنها سبب أغلب الخسارة.</p>
     <div class="table-wrap"><table class="narrow">
       <caption>أسباب فروق الجرد بعدد الأصناف وقيمة الفرق</caption>
       <thead><tr><th scope="col">سبب الفرق</th><th scope="col" class="num">عدد الأصناف</th>
-      <th scope="col" class="num">قيمة الفرق بالجنيه من غير إشارة</th><th scope="col" class="num">حصة السبب من القيمة</th>
-      <th scope="col" class="num">المجموع التراكمي</th><th scope="col">من أهم الأسباب؟</th></tr></thead>
+      <th scope="col" class="num">قيمة الفرق بالجنيه دون النظر إلى إشارته</th><th scope="col" class="num">حصة السبب من القيمة</th>
+      <th scope="col" class="num">المجموع التراكمي</th><th scope="col">هل هو من أهم الأسباب؟</th></tr></thead>
       <tbody id="paretoBody"></tbody></table></div>
     <p class="note" id="paretoCheck"></p>
     <div class="insights" id="accuracyCards"></div>
@@ -372,7 +376,7 @@
         <caption>مواعيد الجرد الدوري حسب تصنيف ABC</caption>
         <thead><tr>
           <th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">تصنيف ABC</th>
-          <th scope="col" class="num">القيمة في الدفاتر بالجنيه</th><th scope="col">كل كم يجرد؟</th>
+          <th scope="col" class="num">القيمة في الدفاتر بالجنيه</th><th scope="col">كل متى يجرد؟</th>
           <th scope="col">تاريخ آخر عد</th><th scope="col">تاريخ الجرد القادم</th><th scope="col">الحالة</th>
         </tr></thead>
         <tbody id="abcBody"></tbody>
@@ -388,12 +392,12 @@
       <caption>أصناف فرقها أكبر من الحد المسموح، مرتبة بقيمة الفرق من الأكبر إلى الأصغر</caption>
       <thead><tr><th scope="col">الأولوية</th><th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th>
       <th scope="col" class="num">قيمة الفرق بالجنيه</th><th scope="col" class="num">نسبة الفرق</th>
-      <th scope="col">تجاوز الحد بسبب</th><th scope="col">الحالة</th><th scope="col" class="num">عدد الأيام من ظهور الحاجة لإعادة العد</th>
+      <th scope="col">سبب تجاوز الحد</th><th scope="col">الحالة</th><th scope="col" class="num">عدد الأيام منذ ظهور الحاجة لإعادة العد</th>
       <th scope="col">إعادة العد أو قرار المعتمد</th></tr></thead>
       <tbody id="recountQueueBody"></tbody></table></div>
     <p class="note">الحالات: بانتظار إعادة العد، ثم تمت إعادة العد وانتهى الفرق، أو بانتظار قرار المعتمد
     إذا بقي الفرق أكبر من الحد، ثم انتهى بقبول الفرق أو بالاعتماد.
-    عدد الأيام يحسب من تاريخ ظهور الحاجة لإعادة العد أو من تاريخ العد المسجل.</p>
+    عدد الأيام يحسب منذ تاريخ ظهور الحاجة لإعادة العد أو من تاريخ العد المسجل.</p>
   </section>
 
   <section class="panel" aria-labelledby="planTitle">
@@ -401,7 +405,7 @@
     <div class="grid no-print">
       <div class="field"><label for="planWeeks">مدة الخطة</label>
         <select id="planWeeks"><option value="4">4 أسابيع</option><option value="6">6 أسابيع</option><option value="8">8 أسابيع</option></select></div>
-      <div class="field"><label for="planCapacity">أقصى عدد أصناف تعد في اليوم</label>
+      <div class="field"><label for="planCapacity">أقصى عدد أصناف يتم عدها في اليوم</label>
         <input type="number" id="planCapacity" min="1" max="200" step="1" value="5"></div>
       <div class="field"><label aria-hidden="true">&nbsp;</label>
         <button type="button" class="ghost" id="printPlanBtn">طباعة الخطة</button></div>
@@ -421,15 +425,15 @@
       <tbody id="planBody"></tbody></table></div>
     <p class="note">الخطة تبنى من مواعيد جرد كل فئة ABC وتاريخ آخر عد مسجل لكل صنف، والمتأخر عن موعده
     يوضع في أول الخطة، ولا يزيد عدد أصناف اليوم الواحد عن العدد الذي اخترته.
-    الأيام في الخطة متتالية، فعدل العدد اليومي حسب أيام شغلك الفعلية. والصنف الذي لا يوجد له تاريخ عد
+    الأيام في الخطة متتالية، فغير العدد اليومي حسب أيام عملك الفعلية. والصنف الذي لا يوجد له تاريخ عد
     يعتبر مستحقا للعد فورا.</p>
   </section>
 
   <section class="panel" aria-labelledby="trendTitle">
     <h2 id="trendTitle">العجز والزيادة في كل شهر جرد</h2>
     <p class="note">العجز والزيادة والصافي ونسبة العجز من القيمة في الدفاتر ودقة الجرد لكل شهر مسجل،
-    مع تفصيل حسب فئة ABC. التقرير يبنى من أصنافك المسجلة فقط، من غير أي شهور مضافة من عندنا،
-    وشهر الجرد مكتوب بيوم 01 من الشهر.</p>
+    مع تفصيل حسب فئة ABC. التقرير يبنى من أصنافك المسجلة فقط، من دون إضافة أي شهور من عندنا،
+    وشهر الجرد مسجل بيوم 01 من الشهر.</p>
     <div id="trendChart" role="img" aria-label="رسم اتجاه قيمة العجز ونسبته حسب شهر الجرد"></div>
     <div class="table-wrap"><table class="narrow">
       <caption>العجز والزيادة في كل شهر جرد</caption>
@@ -457,7 +461,7 @@
     </div>
     <div class="table-wrap">
       <table class="narrow">
-        <caption>هذا شكل القيد للمراجعة فقط، ولا يسجل أي قيد من هذه الصفحة</caption>
+        <caption>شكل القيد هذا للمراجعة فقط، ولا يسجل أي قيد من هذه الصفحة</caption>
         <thead><tr>
           <th scope="col">الحساب</th><th scope="col" class="num">مدين بالجنيه</th>
           <th scope="col" class="num">دائن بالجنيه</th><th scope="col">البيان</th>
@@ -472,7 +476,7 @@
     <h2 id="lockTitle">قفل شهر الجرد وسجل الأحداث</h2>
     <div class="grid">
       <div class="field"><label for="lockMonth">شهر الجرد (شهر/سنة)</label><input type="month" id="lockMonth"></div>
-      <div class="field"><label for="unlockReason">سبب فك قفل الشهر</label><input id="unlockReason" placeholder="لازم تكتبه عند فك القفل"></div>
+      <div class="field"><label for="unlockReason">سبب فك قفل الشهر</label><input id="unlockReason" placeholder="يجب كتابته عند فك القفل"></div>
     </div>
     <div class="row">
       <button type="button" id="lockBtn">قفل هذا الشهر</button>
@@ -480,7 +484,7 @@
     </div>
     <p class="note" id="lockedNote">لا يوجد شهر مقفول الآن.</p>
     <p class="note">الشهر المقفول لا يقبل التعديل أو الحذف أو الاستيراد أو الاعتماد أو إعادة العد لأصنافه.
-    وفك القفل يحتاج سببا مكتوبا ويسجل في سجل الأحداث تحت.</p>
+    وفك القفل يحتاج إلى سبب مكتوب ويسجل في سجل الأحداث بالأسفل.</p>
     <h3>سجل الأحداث</h3>
     <ul class="audit" id="auditList"></ul>
   </section>
@@ -488,20 +492,20 @@
   <section class="panel" aria-labelledby="guideTitle">
     <h2 id="guideTitle">دليل الاستخدام</h2>
     <ol class="guide">
-      <li>ابدأ والصفحة فارغة، واكتب أصنافك من نموذج الإضافة أو استورد ملف Excel أو CSV من عندك.
-      قبل ما يطبق الاستيراد، ستظهر معاينة فيها الأعمدة التي تعرف عليها التطبيق وأول صفوف صالحة
-      والأخطاء برقم الصف، والصفوف الخاطئة تتخطى والأكواد المكررة ترفض.</li>
-      <li>عناوين الأعمدة في ملفك تقبل بالعربي أو الإنجليزي وبأسماء مختلفة، مثل: كود الصنف أو رقم الصنف
+      <li>ابدأ من صفحة فارغة، واكتب أصنافك من نموذج الإضافة أو استورد ملف Excel أو CSV من عندك.
+      قبل تطبيق الاستيراد، ستظهر معاينة فيها الأعمدة التي تعرف التطبيق عليها وأول الصفوف الصالحة
+      والأخطاء برقم الصف، ويتم تخطي الصفوف الخاطئة ورفض الأكواد المكررة.</li>
+      <li>عناوين الأعمدة في ملفك تقبل بالعربية أو الإنجليزية وبأسماء مختلفة، مثل: كود الصنف أو رقم الصنف
       أو SKU، والكمية في الدفاتر أو الرصيد الدفتري أو bookQty، والكمية المعدودة فعليا أو الكمية الفعلية،
-      وتكلفة الوحدة أو سعر الوحدة. الأعمدة الزائدة التي لا يعرفها التطبيق تتجاهل ويخبرك بها في المعاينة.</li>
+      وتكلفة الوحدة أو سعر الوحدة. الأعمدة الزائدة التي لا يعرفها التطبيق يتم تجاهلها ويخبرك التطبيق بها في المعاينة.</li>
       <li>كل التواريخ تكتب وتظهر بصيغة يوم/شهر/سنة، مثل 27/12/2026. والاستيراد يقبل أيضا تاريخا
       مكتوبا بالسنة أولا ثم الشهر ثم اليوم، أو خلية تاريخ حقيقية في Excel، وشهر الجرد يقبل 01/12/2026 أو 12/2026.
-      الأرقام تقبل بالفواصل، مثل 1,200.50، وبالأرقام العربية ١٢٠٠.</li>
-      <li>ملف Excel الذي تنزله من هنا أول شيت فيه اسمه «بيانات الجرد» وفيه كل البيانات بعناوين عربية
-      واضحة وتواريخ حقيقية بصيغة يوم/شهر/سنة، وتقدر تستورده مرة أخرى كما هو. وملف CSV المنزل
-      بنفس العناوين والتواريخ ويستورد مرة أخرى أيضا.</li>
-      <li>لعد الصنف من غير ما يرى من يعد الكمية في الدفاتر، فعل الخيار في أعلى الصفحة،
-      وبعد ما يخلص العد اضغط زر إظهار النتائج.</li>
+      تقبل الأرقام بفواصل الآلاف، مثل 1,200.50، وبالأرقام العربية ١٢٠٠.</li>
+      <li>ملف Excel الذي تنزله من هنا أول ورقة فيه اسمها «بيانات الجرد» وفيه كل البيانات بعناوين عربية
+      واضحة وتواريخ حقيقية بصيغة يوم/شهر/سنة، ويمكنك استيراده مرة أخرى كما هو. وملف CSV الذي تنزله
+      بنفس العناوين والتواريخ ويمكن استيراده مرة أخرى أيضا.</li>
+      <li>لعد الصنف من دون أن يرى من يقوم بالعد الكمية في الدفاتر، شغل الخيار في أعلى الصفحة،
+      وبعد انتهاء العد اضغط زر إظهار النتائج.</li>
       <li>الصنف الذي فرقه أكبر من الحد المسموح يحتاج إعادة عد وسبب فرق مكتوبا قبل الاعتماد.
       وبعد الاعتماد يقفل الصنف من التعديل، وإعادة فتحه تحتاج سببا مكتوبا.</li>
       <li>تصنيف ABC يرتب الأصناف حسب قيمتها في الدفاتر: A الأعلى قيمة ويجرد كل شهر،
@@ -514,11 +518,11 @@
       <li>قائمة أصناف تعد اليوم تجمع المتأخر عن موعده ومن يحتاج عدا إضافيا والراكد، بعدد أقصى تختاره،
       واطبعها ورقة عد فيها الاسم والمكان والوحدة فقط.</li>
       <li>أسباب الفروق مرتبة من الأكبر إلى الأصغر بقيمة الفرق، ودقة كل فئة ABC تظهر تحتها.
-      اكتب سبب كل فرق من القائمة عشان تعرف بعد شهر أين المشكلة الحقيقية.</li>
-      <li>قائمة إعادة العد ترتب الأصناف التي فرقها أكبر من الحد بقيمة الفرق، مع عدد الأيام من ظهور الحاجة
+      اكتب سبب كل فرق من القائمة حتى تعرف بعد شهر أين المشكلة الحقيقية.</li>
+      <li>قائمة إعادة العد مرتبة فيها الأصناف التي فرقها أكبر من الحد بقيمة الفرق، مع عدد الأيام من ظهور الحاجة
       لإعادة العد. وإذا بقي الفرق أكبر من الحد بعد إعادة العد، يقرر المعتمد: قبول الفرق كما هو أو عد ثالث،
       مع ملاحظة مكتوبة، قبل الاعتماد.</li>
-      <li>خطة الجرد الدوري تعمل جدول عد من 4 إلى 8 أسابيع حسب مواعيد كل فئة ABC وتاريخ آخر عد،
+      <li>خطة الجرد الدوري تجهز جدول عد من 4 إلى 8 أسابيع حسب مواعيد كل فئة ABC وتاريخ آخر عد،
       بعدد أقصى في اليوم تختاره والمتأخر أولا، وتطبع مع عدد أصناف كل أسبوع.</li>
       <li>تقرير العجز حسب الشهر يجمع العجز والزيادة والصافي ونسبة العجز من القيمة في الدفاتر
       ودقة الجرد حسب شهر الجرد وفئة ABC، من أصنافك المسجلة فقط.</li>
@@ -554,9 +558,9 @@ var REASONS = ["تلف","فقد أو سرقة","خطأ إدخال","خطأ في 
 var REASON_ALIASES = {"فقد او سرقة":"فقد أو سرقة","خطا ادخال":"خطأ إدخال","خطا عد":"خطأ في العد",
   "انتهاء صلاحية":"انتهاء الصلاحية","صرف بدون إذن":"صرف بدون إذن","خلط أصناف متشابهة":"خلط أصناف متشابهة",
   "خطأ في وحدة القياس":"خطأ في وحدة القياس","اخرى":"أخرى"};
-var TRIGGERS = ["","موعد الجرد الدوري","الرصيد في الدفاتر صفر أو سالب","شكوى أن الصنف نفد","استلام كبير","عينة عشوائية","صنف راكد يحتاج قرار"];
+var TRIGGERS = ["","موعد الجرد الدوري","الرصيد في الدفاتر صفر أو سالب","شكوى أن الصنف نفد","استلام كبير","عينة عشوائية","صنف راكد يحتاج إلى قرار"];
 var TRIGGER_ALIASES = {"دوري حسب ABC":"موعد الجرد الدوري","رصيد صفر او سالب":"الرصيد في الدفاتر صفر أو سالب",
-  "شكوى نفاد":"شكوى أن الصنف نفد","راكد يحتاج قرار":"صنف راكد يحتاج قرار"};
+  "شكوى نفاد":"شكوى أن الصنف نفد","راكد يحتاج إلى قرار":"صنف راكد يحتاج إلى قرار"};
 var ESCALATION_DECISIONS = ["", "accept_variance", "third_count"];
 var ESCALATION_LABELS = {"": "", accept_variance: "قبول الفرق كما هو", third_count: "عد ثالث"};
 var RECOUNT_STATES = {pending:"بانتظار إعادة العد", recounted:"تمت إعادة العد وانتهى الفرق",
@@ -708,7 +712,7 @@ function sampleState(){
     n.countMonth = "2026-12"; n.countDate = "2026-12-27"; n.counterName = "من قام بالعد (SAMPLE)";
     var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بدون إذن",lastMovementDate:"2026-12-20"},
       "INV-003":{bin:"F-2-1",reason:"خطأ في وحدة القياس",lastMovementDate:"2026-12-26",movedDuringCount:true},
-      "INV-006":{bin:"B-3-2",reason:"خلط أصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"صنف راكد يحتاج قرار"},
+      "INV-006":{bin:"B-3-2",reason:"خلط أصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"صنف راكد يحتاج إلى قرار"},
       "INV-009":{bin:"A-2-1",reason:"استلام غير مسجل",lastMovementDate:"2026-12-18"},
       "INV-010":{bin:"C-1-3",reason:"تلف",lastMovementDate:"2026-12-25"}}[n.code];
     if (extra) Object.keys(extra).forEach(function(k){ n[k] = extra[k]; });
@@ -786,12 +790,12 @@ function applyRecount(state, code, recountQty, counterName, dateStr){
     return {ok:false, error:"كمية إعادة العد يجب أن تكون رقما، ولا تقبل رقما سالبا"};
   if (!str(counterName)) return {ok:false, error:"اسم من قام بإعادة العد مطلوب"};
   if (item.counterName && str(counterName).toLowerCase() === str(item.counterName).toLowerCase())
-    return {ok:false, error:"إعادة العد لازم تكون بشخص غير من قام بالعد الأول"};
+    return {ok:false, error:"يجب أن تكون إعادة العد بشخص غير من قام بالعد الأول"};
   var date = isValidDateStr(dateStr) ? dateStr : new Date().toISOString().slice(0, 10);
   if (!item.recountFlaggedAt) item.recountFlaggedAt = isValidDateStr(item.countDate) ? item.countDate : date;
   if (item.escalationDecision === "third_count" && item.recountQty !== null && item.recountQty != null){
     if (item.recountBy && str(counterName).toLowerCase() === str(item.recountBy).toLowerCase())
-      return {ok:false, error:"العد الثالث لازم يكون بشخص غير من قام بإعادة العد"};
+      return {ok:false, error:"يجب أن يكون العد الثالث بشخص غير من قام بإعادة العد"};
     item.thirdCountQty = Number(recountQty);
     item.thirdCountBy = str(counterName);
     item.escalationDecision = "";
@@ -824,13 +828,13 @@ function escalateRecount(state, code, decision, note, byName, dateStr){
   var guard = guardItemEditable(state, item);
   if (guard) return {ok:false, error:guard};
   if (["accept_variance","third_count"].indexOf(str(decision)) < 0)
-    return {ok:false, error:"قرار المعتمد لازم يكون: قبول الفرق كما هو، أو عد ثالث"};
+    return {ok:false, error:"يجب أن يكون قرار المعتمد: قبول الفرق كما هو، أو عد ثالث"};
   if (!str(note)) return {ok:false, error:"اكتب ملاحظة توضح سبب قرار المعتمد"};
   if (!str(byName)) return {ok:false, error:"اسم المعتمد صاحب القرار مطلوب"};
   var by = str(byName).toLowerCase();
   if ((item.counterName && by === str(item.counterName).toLowerCase()) ||
       (item.recountBy && by === str(item.recountBy).toLowerCase()))
-    return {ok:false, error:"صاحب القرار هو المعتمد، ولازم يكون غير من قام بالعد ومن قام بإعادة العد"};
+    return {ok:false, error:"صاحب القرار هو المعتمد، ويجب أن يكون غير من قام بالعد ومن قام بإعادة العد"};
   if (recountStateOf(item, state.thresholds) !== "escalated")
     return {ok:false, error:"هذا الصنف لا يحتاج قرار معتمد الآن، القرار يكون فقط إذا بقي الفرق فوق الحد بعد إعادة العد"};
   item.escalationDecision = str(decision);
@@ -852,9 +856,9 @@ function approveItem(state, code, approver, approvalDate){
   var ap = str(approver).toLowerCase();
   if ((item.counterName && ap === str(item.counterName).toLowerCase()) ||
       (item.recountBy && ap === str(item.recountBy).toLowerCase()))
-    return {ok:false, error:"المعتمد لازم يكون شخصا غير من قام بالعد ومن قام بإعادة العد"};
+    return {ok:false, error:"يجب أن يكون المعتمد شخصا غير من قام بالعد ومن قام بإعادة العد"};
   if (item.movedDuringCount && item.status !== "recounted" && !str(item.reasonNote))
-    return {ok:false, error:"حصل صرف أو استلام وقت العد، أعد العد أو اكتب ما حدث في ملاحظة سبب الفرق قبل الاعتماد"};
+    return {ok:false, error:"حدث صرف أو استلام وقت العد، أعد العد أو اكتب ما حدث في ملاحظة سبب الفرق قبل الاعتماد"};
   if (recountStateOf(item, state.thresholds) === "escalated")
     return {ok:false, error:"الفرق بقي فوق الحد بعد إعادة العد، سجل قرار المعتمد أولا: قبول الفرق كما هو أو عد ثالث، مع ملاحظة توضح السبب"};
   var r = calcVariance(item, state.thresholds);
@@ -938,8 +942,8 @@ function dailyCountQueue(items, todayStr, cap){
     if (!it.countDate) reasons.push("لا يوجد تاريخ عد مسجل له");
     if (it.trigger) reasons.push(it.trigger);
     if (num(it.bookQty) === 0) reasons.push("الكمية في الدفاتر صفر");
-    if (isSlowMoving(it, today)) reasons.push("راكد، لا حركة عليه من أكثر من 180 يوم");
-    if (it.movedDuringCount && it.status !== "recounted") reasons.push("حصل صرف أو استلام وقت العد، يحتاج إعادة عد");
+    if (isSlowMoving(it, today)) reasons.push("راكد، لا حركة عليه منذ أكثر من 180 يوما");
+    if (it.movedDuringCount && it.status !== "recounted") reasons.push("حدث صرف أو استلام وقت العد، يحتاج إعادة عد");
     return {code:it.code, name:it.name, cls:a.cls || "C", location:it.location, bin:it.bin,
       unit:it.unit, bookValue:a.bookValue || 0, nextDue:a.nextDue || "", overdueDays:overdueDays,
       reasons:reasons, score:(a.overdue ? 1000 + overdueDays : 0) + (it.trigger ? 500 : 0) +
@@ -1180,7 +1184,7 @@ var FIELD_LABELS = {code:"كود الصنف", name:"اسم الصنف", category
   countMonth:"شهر الجرد", countDate:"تاريخ العد", status:"حالة الصنف", reason:"سبب الفرق",
   reasonNote:"ملاحظة عن سبب الفرق", approver:"اسم المعتمد", approvalDate:"تاريخ الاعتماد",
   lastMovementDate:"تاريخ آخر حركة", trigger:"سبب إضافي لعد الصنف",
-  movedDuringCount:"حصل صرف أو استلام وقت العد", recountFlaggedAt:"تاريخ بدء الحاجة لإعادة العد",
+  movedDuringCount:"حدث صرف أو استلام وقت العد", recountFlaggedAt:"تاريخ بدء الحاجة لإعادة العد",
   recountDate:"تاريخ إعادة العد", thirdCountQty:"كمية العد الثالث",
   thirdCountBy:"اسم من قام بالعد الثالث", escalationDecision:"قرار المعتمد عند بقاء الفرق",
   escalationNote:"ملاحظة قرار المعتمد", escalationBy:"اسم صاحب قرار المعتمد",
@@ -1339,7 +1343,7 @@ var HEADER_ALIASES = [
  ["approvalDate",["approvaldate","تاريخ الاعتماد"]],
  ["lastMovementDate",["lastmovementdate","lastmovement","تاريخ آخر حركة","آخر حركة","تاريخ اخر حركة"]],
  ["trigger",["trigger","محفز العد","محفز عد إضافي","سبب العد الإضافي","سبب إضافي لعد الصنف","سبب إضافي للعد"]],
- ["movedDuringCount",["movedduringcount","حركة أثناء العد","حصل صرف أو استلام وقت العد","حركة وقت العد"]],
+ ["movedDuringCount",["movedduringcount","حركة أثناء العد","حدث صرف أو استلام وقت العد","حصل صرف أو استلام وقت العد","حركة وقت العد"]],
  ["recountFlaggedAt",["recountflaggedat","تاريخ بدء إعادة العد","تاريخ بدء الحاجة لإعادة العد"]],
  ["recountDate",["recountdate","تاريخ إعادة العد"]],
  ["thirdCountQty",["thirdcountqty","كمية العد الثالث","العد الثالث"]],
@@ -1413,7 +1417,7 @@ function importPreview(rows, existingCodes, lockedMonths){
   var required = ["code","name","bookQty","countedQty","unitCost"], missing = [];
   required.forEach(function(f){ if (idx[f] == null) missing.push(FIELD_LABELS[f]); });
   if (missing.length) throw new Error("الأعمدة المطلوبة غير موجودة في الملف: " +
-    missing.join("، ") + ". العناوين المقبولة بالعربي أو الإنجليزي، مثل: كود الصنف، " +
+    missing.join("، ") + ". العناوين المقبولة بالعربية أو الإنجليزية، مثل: كود الصنف، " +
     "اسم الصنف، الكمية في الدفاتر، الكمية المعدودة فعليا، تكلفة الوحدة.");
   var accepted = [], rejected = [], warnings = [], seen = (existingCodes || []).slice();
   var skippedTotals = 0;
@@ -1634,7 +1638,7 @@ function buildExportSheets(items, thresholds, accounts, today, settings){
       "تصنيف ABC","حالة الصنف","سبب الفرق","يحتاج إعادة عد؟"],
      totalRow:resultRows.length, rows:resultRows.concat([resultTotal])},
     {name:"جدول الجرد الدوري", headers:["كود الصنف","اسم الصنف","تصنيف ABC","القيمة في الدفاتر بالجنيه",
-      "كل كم يجرد؟","تاريخ آخر عد","تاريخ الجرد القادم","متأخر؟"], totalRow:-1,
+      "كل متى يجرد؟","تاريخ آخر عد","تاريخ الجرد القادم","متأخر؟"], totalRow:-1,
      rows:items.map(function(it){
        var a = abcMap[it.code] || {};
        return [it.code, it.name, a.cls || "", round2(a.bookValue || 0), a.cycleLabel || "",
@@ -1642,11 +1646,11 @@ function buildExportSheets(items, thresholds, accounts, today, settings){
          a.nextDue ? excelDateCell(a.nextDue) : "", a.overdue ? "نعم" : "لا"];
      })},
     {name:"قائمة العد اليومية", headers:["كود الصنف","اسم الصنف","تصنيف ABC","الموقع أو المخزن",
-      "مكان الصنف على الرف","الوحدة","لماذا يعد اليوم؟"], totalRow:-1,
+      "مكان الصنف على الرف","الوحدة","لماذا يتم عدها اليوم؟"], totalRow:-1,
      rows:dailyCountQueue(items, today, settings.dailyCap || 15).rows.map(function(r){
        return [r.code, r.name, r.cls, r.location, r.bin, r.unit, r.reasons.join("، ")]; })},
-    {name:"أسباب الفروق", headers:["سبب الفرق","عدد الأصناف","قيمة الفرق بالجنيه من غير إشارة",
-      "حصة السبب من القيمة %","المجموع التراكمي %","من أهم الأسباب؟"], totalRow:-1,
+    {name:"أسباب الفروق", headers:["سبب الفرق","عدد الأصناف","قيمة الفرق بالجنيه دون النظر إلى إشارته",
+      "حصة السبب من القيمة %","المجموع التراكمي %","هل هو من أهم الأسباب؟"], totalRow:-1,
      rows:rootCausePareto(items, thresholds).rows.map(function(r){
        return [r.reason, r.count, round2(r.absValue), Math.round(r.valueSharePct * 10) / 10,
          Math.round(r.cumValuePct * 10) / 10, r.vital ? "نعم، عالجه أولا" : "لا"]; })},
@@ -1662,7 +1666,7 @@ function buildExportSheets(items, thresholds, accounts, today, settings){
      rows:plan.weeks.map(function(w){
        return [w.week, excelDateCell(w.from), excelDateCell(w.to), w.total, w.A, w.B, w.C, w.capacity]; })},
     {name:"قائمة إعادة العد", headers:["الأولوية","كود الصنف","اسم الصنف","قيمة الفرق بالجنيه",
-      "نسبة الفرق %","تجاوز الحد بسبب","الحالة","عدد الأيام من ظهور الحاجة لإعادة العد",
+      "نسبة الفرق %","سبب تجاوز الحد","الحالة","عدد الأيام منذ ظهور الحاجة لإعادة العد",
       "كمية إعادة العد","اسم من قام بإعادة العد","قرار المعتمد","ملاحظة القرار","اسم صاحب القرار"],
      totalRow:-1, rows:recountQueue(items, thresholds, today).rows.map(function(r){
        return [r.priority, r.code, r.name, round2(r.varianceValue),
@@ -1882,7 +1886,7 @@ if (typeof module !== "undefined" && module.exports){
   }
   function renderPareto(items){
     if (blindHidden()){
-      $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
+      $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       $("paretoCheck").textContent = ""; $("accuracyCards").innerHTML = ""; return;
     }
     var par = rootCausePareto(items, state.thresholds);
@@ -1929,8 +1933,8 @@ if (typeof module !== "undefined" && module.exports){
   function renderRecountQueue(){
     var q = recountQueue(state.items, state.thresholds, todayStr());
     if (blindHidden()){
-      $("recountQueueNote").textContent = "مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.";
-      $("recountQueueBody").innerHTML = '<tr><td colspan="9">مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
+      $("recountQueueNote").textContent = "مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.";
+      $("recountQueueBody").innerHTML = '<tr><td colspan="9">مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       return;
     }
     $("recountQueueNote").textContent = q.rows.length ?
@@ -2020,9 +2024,9 @@ if (typeof module !== "undefined" && module.exports){
   }
   function renderTrend(){
     if (blindHidden()){
-      $("trendChart").innerHTML = '<p class="note">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</p>';
-      $("trendBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
-      $("trendClassBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
+      $("trendChart").innerHTML = '<p class="note">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</p>';
+      $("trendBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
+      $("trendClassBody").innerHTML = '<tr><td colspan="8">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       $("trendCheck").textContent = "";
       return;
     }
@@ -2048,7 +2052,7 @@ if (typeof module !== "undefined" && module.exports){
   function renderJournal(items){
     var j = journalPreview(items, state.thresholds, state.settings.accounts);
     if (blindHidden()){
-      $("journalBody").innerHTML = '<tr><td colspan="4">مخفية الآن لأن العد من غير رؤية الدفاتر شغال، اضغط زر إظهار النتائج.</td></tr>';
+      $("journalBody").innerHTML = '<tr><td colspan="4">مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       $("journalCheck").textContent = "";
       return;
     }
@@ -2063,7 +2067,7 @@ if (typeof module !== "undefined" && module.exports){
     $("journalBody").innerHTML = j.lines.length ? html :
       '<tr><td colspan="4">لا توجد فروق في الأصناف المعروضة، فلا يوجد قيد تسوية مقترح.</td></tr>';
     $("journalCheck").textContent = j.lines.length
-      ? (j.balanced ? "القيد متوازن: المدين يساوي الدائن والفرق صفر. هذا شكل القيد للمراجعة فقط ولا يسجل أي قيد."
+      ? (j.balanced ? "القيد متوازن: المدين يساوي الدائن والفرق صفر. شكل القيد هذا للمراجعة فقط ولا يسجل أي قيد."
                     : "تنبيه: القيد غير متوازن، الفرق بين المدين والدائن " + fmt(j.difference) + " جنيه")
       : "";
   }
@@ -2114,7 +2118,7 @@ if (typeof module !== "undefined" && module.exports){
         '<td class="num ' + cls + '">' + mask(fmt(r.variancePct, 1) + "%") + "</td>" +
         "<td>" + (abcMap[it.code] ? abcMap[it.code].cls : "—") + "</td>" +
         '<td><span class="flag ' + (it.status === "approved" ? "no" : "info") + '">' + STATUS_LABELS[it.status] + "</span></td>" +
-        "<td>" + escHtml(it.reason || "—") + (it.movedDuringCount ? ' <span class="flag warn">حصل صرف أو استلام وقت العد</span>' : "") + "</td>" +
+        "<td>" + escHtml(it.reason || "—") + (it.movedDuringCount ? ' <span class="flag warn">حدث صرف أو استلام وقت العد</span>' : "") + "</td>" +
         "<td>" + (hidden ? "مخفي" : '<span class="flag ' + (r.recount ? "yes" : "no") + '">' +
           (r.recount ? "نعم، يحتاج إعادة عد" : "لا") + "</span>") + "</td>" +
         '<td class="no-print"><div class="actions">' +
@@ -2308,7 +2312,7 @@ if (typeof module !== "undefined" && module.exports){
       todayStr(), state.settings);
     download("\uFEFF" + buildExcelXml(sheets, todayStr()),
       "inventory-count-variance-report.xls", "application/vnd.ms-excel;charset=utf-8");
-    setStatus("تم تنزيل تقرير Excel منسق، أول شيت فيه «بيانات الجرد» بكل البيانات " +
+    setStatus("تم تنزيل تقرير Excel منسق، أول ورقة فيه «بيانات الجرد» بكل البيانات " +
       "وتواريخ حقيقية بصيغة يوم/شهر/سنة، وتقدر تستورده هنا مرة أخرى كما هو.");
   });
   $("backupBtn").addEventListener("click", function(){
@@ -2342,7 +2346,7 @@ if (typeof module !== "undefined" && module.exports){
     setStatus("ظهرت بيانات SAMPLE التجريبية، 10 أصناف خيالية للتعلم فقط وليست بيانات حقيقية.");
   });
   $("clearBtn").addEventListener("click", function(){
-    if (!window.confirm("هل تريد مسح كل البيانات والبدء من الصفر؟ خذ نسخة احتياطية أولا إذا كانت البيانات مهمة.")) return;
+    if (!window.confirm("هل تريد مسح كل البيانات والبدء من الصفر؟ احتفظ بنسخة احتياطية أولا إذا كانت البيانات مهمة.")) return;
     var typed = window.prompt("للتأكيد مرة ثانية اكتب كلمة: مسح");
     if (typed === null) return;
     if (typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، لأن كلمة التأكيد غير صحيحة."); return; }
@@ -2406,7 +2410,7 @@ if (typeof module !== "undefined" && module.exports){
     var entries = unzipEntries(buf);
     var sheetNames = Object.keys(entries)
       .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
-    if (!sheetNames.length) throw new Error("لا توجد شيتات داخل ملف Excel هذا");
+    if (!sheetNames.length) throw new Error("لا توجد أوراق داخل ملف Excel هذا");
     return Promise.all([
       entryText(entries, "xl/sharedStrings.xml"),
       entryText(entries, "xl/styles.xml"),
@@ -2485,13 +2489,13 @@ if (typeof module !== "undefined" && module.exports){
     $("importPreview").innerHTML =
       "<h3>معاينة الاستيراد من ملف: " + escHtml(name) + "</h3>" +
       "<p>صفوف صالحة ستضاف: <strong>" + preview.accepted.length +
-      "</strong>، وصفوف بها أخطاء ستتخطى: <strong>" + preview.rejected.length + "</strong>" +
-      (preview.skippedTotals ? "، وصفوف إجمالي تخطيت لأنها ليست أصنافا: <strong>" +
+      "</strong>، وصفوف بها أخطاء سيتم تخطيها: <strong>" + preview.rejected.length + "</strong>" +
+      (preview.skippedTotals ? "، وصفوف إجمالي تم تخطيها لأنها ليست أصنافا: <strong>" +
         preview.skippedTotals + "</strong>" : "") +
-      ". لن يضاف شيء قبل ما تضغط زر إضافة الصفوف الصالحة، والأصناف الصالحة تضاف إلى القائمة الحالية.</p>" +
-      "<p>الأعمدة التي تعرف عليها التطبيق: " + mappingText + ".</p>" +
+      ". لن يضاف شيء قبل أن تضغط زر إضافة الصفوف الصالحة، والأصناف الصالحة تضاف إلى القائمة الحالية.</p>" +
+      "<p>الأعمدة التي تعرف التطبيق عليها: " + mappingText + ".</p>" +
       (preview.ignored.length
-        ? "<p>أعمدة في ملفك لم تستخدم وتجاهلها التطبيق: " +
+        ? "<p>أعمدة في ملفك لم يتم استخدامها وتم تجاهلها: " +
           preview.ignored.map(function(h){ return "«" + escHtml(h) + "»"; }).join("، ") + ".</p>"
         : "") +
       (preview.warnings.length
@@ -2517,7 +2521,7 @@ if (typeof module !== "undefined" && module.exports){
       if (!pendingImport) return;
       var n = pendingImport.accepted.length;
       state.items = state.items.concat(pendingImport.accepted);
-      audit(state, "استيراد ملف", name + "، أضيف " + n + " صنفا صالحا وتخطي " +
+      audit(state, "استيراد ملف", name + "، أضيف " + n + " صنفا صالحا وتم تخطي " +
         pendingImport.rejected.length + " صفا به أخطاء");
       pendingImport = null; $("importPreview").innerHTML = "";
       render(); setStatus("تم الاستيراد: أضيف " + n + " صنفا صالحا، وتخطيت الصفوف التي بها أخطاء.");
