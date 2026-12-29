@@ -42,8 +42,8 @@ def test_files_and_html():
           "<script src" not in html and "<link" not in html
           and "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
           and "cdn" not in html.lower())
-    check("version banner v3 real use",
-          "الاصدار 3 — 2026-12-28 للاستخدام الحقيقي" in html)
+    check("version banner v4 real use",
+          "الاصدار 4 — 2026-12-29 للاستخدام الحقيقي" in html)
     check("no shadda in html", "\u0651" not in html)
     rems = [float(x) for x in re.findall(r"font-size:\s*([0-9.]+)rem", html)]
     check("no font below 13px in rem", all(v * 16 >= 13 for v in rems), str(rems))
@@ -57,7 +57,12 @@ def test_files_and_html():
                   "thresholdPct", "thresholdValue", "@media print",
                   "overflow-x:auto", "inventory-count-variance-control-v1",
                   "مسح", "دليل الاستخدام", "queueBody", "paretoBody", "dailyCap",
-                  "fBin", "fTrigger", "fMoved", "prefers-color-scheme"]:
+                  "fBin", "fTrigger", "fMoved", "prefers-color-scheme",
+                  "planWeeks", "planCapacity", "planBody", "planWeeksBody",
+                  "recountQueueBody", "trendBody", "trendClassBody", "trendChart",
+                  "escalateBtn", "wfEscalationDecision", "wfEscalationNote",
+                  "inventory-count-variance-control-v4",
+                  "inventory-count-variance-control-v3", "printPlanBtn"]:
         check(f"html contains {token}", token in html)
     rows = list(csv.DictReader((ROOT / "sample-data.csv").open(encoding="utf-8")))
     check("sample-data.csv has 10 SAMPLE rows",
@@ -139,7 +144,7 @@ assert.strictEqual(app.computeKpis(sample.items, sample.thresholds).totalVarianc
 const migrated = app.migrateState({items: app.SAMPLE_ITEMS, thresholds: {pct: 5, value: 500}});
 assert.strictEqual(migrated.items.length, 10);
 assert.strictEqual(migrated.items[0].status, "pending");
-assert.strictEqual(migrated.version, 3);
+assert.strictEqual(migrated.version, 4);
 
 // import Arabic headers, numbered errors, duplicates, skip bad rows
 let rows = [["كود الصنف","اسم الصنف","الفئة","الكمية الدفترية","الكمية المعدودة","تكلفة الوحدة","شهر الجرد"],
@@ -263,6 +268,114 @@ const v2backup = app.restoreBackup({app: app.APP_ID, version: 2, state: {items: 
 assert.strictEqual(v2backup.items[0].bin, "");
 assert.strictEqual(v2backup.settings.dailyCap, 15);
 
+
+// v4: recount queue priority, aging, escalation, third count, accept decision
+const rq = app.recountQueue(sample.items, T, "2027-01-06");
+assert.deepStrictEqual(rq.rows.map(r => r.code),
+  ["INV-003", "INV-010", "INV-006", "INV-001", "INV-009"]);
+assert.strictEqual(rq.rows[0].priority, 1);
+assert.strictEqual(rq.rows[0].ageDays, 10);
+assert.strictEqual(rq.counts.pending, 5);
+assert.strictEqual(rq.open, 5);
+let st4 = app.sampleState();
+assert.strictEqual(app.applyRecount(st4, "INV-003", 189, "مراجع", "2026-12-28").ok, true);
+assert.strictEqual(app.recountStateOf(st4.items[2], T), "escalated");
+assert.strictEqual(app.approveItem(st4, "INV-003", "مدير", "2026-12-29").ok, false);
+assert.strictEqual(app.escalateRecount(st4, "INV-003", "third_count", "", "مدير").ok, false);
+assert.strictEqual(app.escalateRecount(st4, "INV-003", "third_count", "فرق كبير", "مراجع").ok, false);
+assert.strictEqual(app.escalateRecount(st4, "INV-003", "third_count", "فرق كبير يحتاج حسم", "مدير", "2026-12-29").ok, true);
+assert.strictEqual(app.applyRecount(st4, "INV-003", 200, "مراجع").ok, false); // third counter differs
+const third = app.applyRecount(st4, "INV-003", 200, "عداد ثالث", "2026-12-29");
+assert.strictEqual(third.ok, true);
+assert.strictEqual(third.third, true);
+assert.strictEqual(app.calcVariance(st4.items[2], T).varianceValue, 0);
+assert.strictEqual(app.recountStateOf(st4.items[2], T), "recounted");
+assert.strictEqual(app.approveItem(st4, "INV-003", "مدير", "2026-12-29").ok, true);
+assert.strictEqual(app.applyRecount(st4, "INV-010", 42, "مراجع", "2026-12-28").ok, true);
+assert.strictEqual(app.recountStateOf(st4.items.find(i => i.code === "INV-010"), T), "escalated");
+assert.strictEqual(app.escalateRecount(st4, "INV-010", "accept_variance", "تلف موثق", "مدير").ok, true);
+assert.strictEqual(app.recountStateOf(st4.items.find(i => i.code === "INV-010"), T), "resolved");
+assert.strictEqual(app.approveItem(st4, "INV-010", "مدير", "2026-12-29").ok, true);
+assert.strictEqual(app.applyRecount(st4, "INV-001", 119, "مراجع").ok, true);
+assert.strictEqual(app.recountStateOf(st4.items[0], T), "recounted");
+// locked month blocks escalation too
+app.lockMonth(st4, "2026-12");
+assert.strictEqual(app.escalateRecount(st4, "INV-006", "accept_variance", "x", "مدير").ok, false);
+app.unlockMonth(st4, "2026-12", "تصحيح");
+
+// v4: cycle-count plan capacity, overdue first, workload, unscheduled spill
+const plan = app.cycleCountPlan(sample.items, "2026-12-29", {weeks: 8, capacityPerDay: 2});
+assert.strictEqual(plan.totalScheduled, 4);
+assert.strictEqual(plan.beyondHorizon, 6);
+assert.strictEqual(plan.weeks[4].total, 4);
+assert.strictEqual(plan.weeks[4].A, 4);
+assert.strictEqual(plan.weeks.reduce((s, w) => s + w.total, 0), plan.totalScheduled);
+const perDay = {};
+plan.rows.forEach(r => { perDay[r.scheduledDate] = (perDay[r.scheduledDate] || 0) + 1; });
+assert.ok(Object.values(perDay).every(n => n <= 2));
+const oldItems = sample.items.map(i => Object.assign({}, i, {countDate: "2026-10-27"}));
+const planOld = app.cycleCountPlan(oldItems, "2026-12-29", {weeks: 4, capacityPerDay: 2});
+assert.strictEqual(planOld.overdueCount, 4);
+assert.ok(planOld.rows.slice(0, 4).every(r => r.overdue && r.cls === "A"));
+assert.deepStrictEqual(planOld.rows.slice(0, 4).map(r => r.scheduledDate),
+  ["2026-12-29", "2026-12-29", "2026-12-30", "2026-12-30"]);
+const many = Array.from({length: 40}, (_, i) => app.normalizeItem(
+  {code: "M" + i, name: "صنف " + i, bookQty: 10, countedQty: 10, unitCost: 10, countMonth: "2026-12"}));
+const planMany = app.cycleCountPlan(many, "2026-12-29", {weeks: 4, capacityPerDay: 1});
+assert.strictEqual(planMany.totalScheduled, 28);
+assert.strictEqual(planMany.unscheduled.length, 12);
+
+// v4: shrinkage trend math, by class, zero checks, SAMPLE single month only
+const trend = app.shrinkageTrend(sample.items, T, "2026-12-29");
+assert.strictEqual(trend.months.length, 1);
+assert.strictEqual(trend.months[0].month, "2026-12");
+assert.strictEqual(trend.months[0].bookValue, 89330);
+assert.strictEqual(trend.months[0].shortage, -4342);
+assert.strictEqual(trend.months[0].overage, 295);
+assert.strictEqual(trend.months[0].net, -4047);
+assert.ok(Math.abs(trend.months[0].shrinkagePct - 4.8606) < 0.001);
+assert.strictEqual(trend.months[0].accuracyPct, 10);
+assert.strictEqual(trend.checkNet, 0);
+assert.strictEqual(trend.checkParts, 0);
+assert.strictEqual(trend.byClass.reduce((s, r) => s + r.net, 0), -4047);
+assert.strictEqual(trend.classTotals.find(r => r.cls === "A").net, -3498);
+const twoMonths = [
+  app.normalizeItem({code: "T1", name: "a", bookQty: 100, countedQty: 90, unitCost: 10, countMonth: "2026-11", countDate: "2026-11-27"}),
+  app.normalizeItem({code: "T2", name: "b", bookQty: 50, countedQty: 50, unitCost: 10, countMonth: "2026-12", countDate: "2026-12-27"}),
+  app.normalizeItem({code: "T3", name: "c", bookQty: 0, countedQty: 2, unitCost: 10, countMonth: "2026-12", countDate: "2026-12-27"})];
+const trend2 = app.shrinkageTrend(twoMonths, T, "2026-12-29");
+assert.strictEqual(trend2.months.length, 2);
+assert.strictEqual(trend2.months[0].shrinkagePct, 10);
+assert.strictEqual(trend2.months[1].accuracyPct, 50);
+assert.strictEqual(trend2.checkNet, 0);
+assert.strictEqual(app.shrinkageTrend([], T).months.length, 0);
+assert.strictEqual(app.shrinkageTrend([], T).totals.shrinkagePct, 0);
+
+// v4: export sheets present in local Excel XML
+const xml4 = app.buildExcelXml([
+  {name: "خطة الجرد الدوري", headers: ["الكود"], rows: [["INV-003"]], totalRow: -1},
+  {name: "قائمة اعادة العد", headers: ["الكود"], rows: [["INV-003"]], totalRow: -1},
+  {name: "اتجاه العجز", headers: ["الشهر"], rows: [["2026-12"]], totalRow: -1}], "2026-12-29");
+assert.ok(xml4.includes("خطة الجرد الدوري") && xml4.includes("قائمة اعادة العد") && xml4.includes("اتجاه العجز"));
+
+// v4: migration from v3 shape + backup/CSV carry new fields
+const v3backup = app.restoreBackup({app: app.APP_ID, version: 3, state: {
+  items: [{code: "X", name: "x", bookQty: 1, countedQty: 1, unitCost: 2, countMonth: "2026-12"}],
+  settings: {blind: false, revealed: true, dailyCap: 9}}});
+assert.strictEqual(v3backup.version, 4);
+assert.strictEqual(v3backup.settings.planWeeks, 6);
+assert.strictEqual(v3backup.settings.planCapacity, 5);
+assert.strictEqual(v3backup.settings.dailyCap, 9);
+assert.strictEqual(v3backup.items[0].escalationDecision, "");
+assert.strictEqual(v3backup.items[0].thirdCountQty, null);
+const backup4 = JSON.stringify(app.makeBackup(st4));
+assert.ok(backup4.includes("accept_variance") && backup4.includes("planWeeks"));
+const rt4 = app.parseCsv(app.toCsv(st4.items));
+assert.strictEqual(rt4.find(i => i.code === "INV-010").escalationDecision, "accept_variance");
+assert.strictEqual(rt4.find(i => i.code === "INV-003").thirdCountQty, 200);
+assert.ok(app.validateItem({code: "Y", name: "y", bookQty: 1, countedQty: 1,
+  unitCost: 1, countMonth: "2026-12", escalationDecision: "غلط"}, []).length > 0);
+
 console.log("node logic assertions: all passed");
 """
 
@@ -311,7 +424,7 @@ def test_workbook():
         if run.returncode != 0:
             return
         wb = load_workbook(out)
-        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "Pareto الاسباب", "فحوصات", "شرح"]
+        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "Pareto الاسباب", "خطة الجرد الدوري", "قائمة اعادة العد", "اتجاه العجز", "فحوصات", "شرح"]
         check("workbook sheets", wb.sheetnames == expected, str(wb.sheetnames))
         check("all sheets RTL",
               all(wb[s].sheet_view.rightToLeft for s in expected))
@@ -354,7 +467,7 @@ def test_workbook():
         checks = wb["فحوصات"]
         check("checks zero-difference formulas",
               str(checks["D4"].value) == "=B4-C4"
-              and "SUMPRODUCT(ABS(" in str(checks["D14"].value))
+              and "SUMPRODUCT(ABS(D4:D15))" in str(checks["D17"].value))
         check("entry v3 headers", [entry.cell(row=6, column=c).value for c in (22, 23, 24, 25, 26)]
               == ["خانة الرف", "القائم باعادة العد", "تاريخ اخر حركة", "محفز عد اضافي", "حركة اثناء العد"])
         pareto = wb["Pareto الاسباب"]
@@ -363,6 +476,28 @@ def test_workbook():
         queue = wb["قائمة العد اليومية"]
         check("daily queue blind sheet formulas", "إدخال" in str(queue["A4"].value)
               and queue["G4"].value is None)
+        check("entry v4 headers", [entry.cell(row=6, column=c).value for c in range(27, 35)]
+              == ["تاريخ بدء اعادة العد", "تاريخ اعادة العد", "قرار التصعيد",
+                  "ملاحظة التصعيد", "كمية العد الثالث", "القائم بالعد الثالث",
+                  "صاحب قرار التصعيد", "تاريخ التصعيد"])
+        check("entry variance uses third count first", "AE7" in str(entry["I7"].value))
+        plan_sheet = wb["خطة الجرد الدوري"]
+        check("plan inputs seeded", plan_sheet["B3"].value == 5 and plan_sheet["B4"].value == 6)
+        check("plan schedule + workload formulas",
+              "COUNTIFS" in str(plan_sheet["E8"].value)
+              and "INT(($I18-1)" in str(plan_sheet["J18"].value)
+              and "COUNTIF($L$18:$L$47" in str(plan_sheet["I18"].value))
+        recount_sheet = wb["قائمة اعادة العد"]
+        check("recount queue state + priority formulas",
+              "مصعد لقرار المعتمد" in str(recount_sheet["G4"].value)
+              and "SUMPRODUCT" in str(recount_sheet["A4"].value)
+              and "DATEVALUE" in str(recount_sheet["H4"].value))
+        trend_sheet = wb["اتجاه العجز"]
+        check("trend month + class formulas",
+              trend_sheet["A9"].value == "2026-12"
+              and "SUMIFS" in str(trend_sheet["D9"].value)
+              and str(trend_sheet["F16"].value) == "=SUM(F4:F15)"
+              and "SUMIFS" in str(trend_sheet["D19"].value))
         # Recompute SAMPLE totals in Python and compare with expected values.
         items = [(entry.cell(row=r, column=6).value,
                   entry.cell(row=r, column=7).value,

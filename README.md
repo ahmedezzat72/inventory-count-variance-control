@@ -1,6 +1,6 @@
 # التحكم في فروق جرد المخزون، Inventory Count Variance Control
 
-> الاصدار 3 — 2026-12-28 للاستخدام الحقيقي
+> الاصدار 4 — 2026-12-29 للاستخدام الحقيقي
 >
 > تطبيق ويب عربي RTL من ملف واحد مع ملف Excel مصاحب، لمقارنة الكمية الدفترية بالكمية
 > المعدودة فعلا، وحساب فروق الجرد واعادة العد والاعتماد وتصنيف ABC.
@@ -15,13 +15,38 @@
 | الواجهة | `index.html` ملف واحد، من غير مكتبات ومن غير اتصال بالانترنت |
 | اللغة والاتجاه | عربي RTL، خطوط لا تقل عن 13px، تصميم متجاوب من 320 الى 1440 |
 | الهوية البصرية | بنفسجي عميق plum وviolet مع لمسات ذهبية |
-| ملف Excel | يبنى بـ `build_workbook.py`، عشرة شيتات عربية RTL، Home اول شيت والشرح اخر شيت |
+| ملف Excel | يبنى بـ `build_workbook.py`، ثلاثة عشر شيتا عربيا RTL، Home اول شيت والشرح اخر شيت |
 | البيانات | بداية فارغة، و10 اصناف SAMPLE اختيارية في التطبيق و`sample-data.csv` وملف Excel |
-| الحفظ | `localStorage` في متصفحك فقط، مع ترحيل بيانات الاصدارين الاول والثاني تلقائيا |
+| الحفظ | `localStorage` في متصفحك فقط، مع ترحيل بيانات الاصدارات الاول والثاني والثالث تلقائيا |
 
 اجماليات SAMPLE ثابتة كما هي: 10 اصناف، اجمالي قيمة الفرق ‎-4,047 جنيه،
 قيمة العجز ‎-4,342 جنيه، قيمة الزيادة 295 جنيه، اصناف تحتاج اعادة عد 5،
 دقة الجرد 10%، واكبر عجز لصنف واحد INV-003 بقيمة ‎-1,740 جنيه.
+
+## مميزات الاصدار 4
+
+- خطة جرد دوري حسب ABC: جدول عد من 4 الى 8 اسابيع يبنى من دورية كل فئة (A شهري وB كل
+  ثلاثة اشهر وC كل ستة اشهر) وتاريخ اخر عد المسجل، بسعة عد يومية قابلة للتعديل لا تتجاوز
+  في اي يوم، والمتاخر عن دوريته يجدول اولا ثم الاقرب استحقاقا، مع عبء كل اسبوع اجمالا
+  وحسب الفئة، وعدد ما بعد افق الخطة وما لم يجد مكانا بالسعة الحالية. الخطة تطبع، وايامها
+  متتالية فعدل السعة حسب ايام شغلك الفعلية. الصنف بلا تاريخ عد يعتبر مستحقا فورا، والصنف
+  المعتمد لا يجدول.
+- قائمة اعادة عد وتصعيد: كل صنف تجاوز حد النسبة او القيمة يظهر مرتبا بقيمة فرقه المطلقة
+  الاكبر اولا، مع سبب التجاوز وعمره بالايام من تاريخ بدء الحاجة لاعادة العد او تاريخ العد.
+  الحالات: بانتظار اعادة العد، تمت اعادة العد وحل الفرق، مصعد لقرار المعتمد لو فضل الفرق
+  فوق الحد بعد اعادة العد، ومحلول. التصعيد يحتاج قرار معتمد غير القائم بالعد واعادة العد:
+  قبول الفرق او عد ثالث، مع ملاحظة مكتوبة، والاعتماد يقف لحد تسجيل القرار. كمية العد الثالث
+  ان سجلت هي الكمية النهائية، والقائم به غير القائم باعادة العد.
+- تقرير اتجاه العجز: العجز والزيادة والصافي والقيمة الدفترية ونسبة العجز منها ودقة الجرد
+  حسب شهر الجرد، مع رسم SVG وتفصيل حسب فئة ABC وفحصي صفر. التقرير يشتق من الاصناف
+  المسجلة فقط، فبيانات SAMPLE تظهر شهرا واحدا هو 2026-12 من غير اي شهور سابقة مضافة:
+  قيمة دفترية 89,330 جنيه، عجز ‎-4,342، زيادة 295، صافي ‎-4,047، نسبة عجز 4.86%، دقة 10%.
+- تصدير Excel من الويب زاد شيتات خطة الجرد الدوري وعبء اسابيع الخطة وقائمة اعادة العد
+  واتجاه العجز والعجز حسب ABC. ملف Excel المصاحب زاد شيتات خطة الجرد الدوري وقائمة اعادة
+  العد واتجاه العجز بصيغ حية من شيت ادخال، واعمدة تاريخ بدء اعادة العد وقرار التصعيد
+  وملاحظته وكمية العد الثالث، وفحوصات مطابقة جديدة فروقها صفر بعد اعادة الحساب.
+- ترحيل بيانات الاصدار الثالث تلقائيا: الحقول الجديدة تبدأ فارغة واعدادات الخطة بقيم
+  افتراضية (6 اسابيع، 5 اصناف في اليوم)، ونسخة JSON وCSV تحملان الحقول الجديدة.
 
 ## مميزات الاصدار 3
 
@@ -58,8 +83,9 @@
   تحرك الجدول والمؤشرات والرسوم معا.
 
 ### ملف Excel المصاحب
-- عشرة شيتات: Home بروابط لكل الشيتات، لوحة المتابعة، ادخال، تقرير، قيد التسوية،
-  جدول الجرد الدوري، قائمة العد اليومية، Pareto الاسباب، فحوصات، شرح في الاخر. كل شيت بعد Home فيه رابط رجوع الى Home.
+- ثلاثة عشر شيتا: Home بروابط لكل الشيتات، لوحة المتابعة، ادخال، تقرير، قيد التسوية،
+  جدول الجرد الدوري، قائمة العد اليومية، Pareto الاسباب، خطة الجرد الدوري، قائمة اعادة
+  العد، اتجاه العجز، فحوصات، شرح في الاخر. كل شيت بعد Home فيه رابط رجوع الى Home.
 - شيت ادخال فيه الحالة وسبب الفرق والقائم بالعد وكمية اعادة العد والمعتمد وتاريخ الاعتماد
   وشهر الجرد والقيمة الدفترية وتصنيف ABC، مع ملاحظة قفل الشهر.
 - خلايا صفراء للادخال وزرقاء للمعادلات، وصفوف احتياطية، وتجميد عناوين وفلاتر وطباعة A4.
@@ -134,14 +160,14 @@ inventory-count-variance-control/
 
 ## English summary
 
-**Inventory Count Variance Control v3 (2026-12-28)** is a single-file Arabic RTL web app
+**Inventory Count Variance Control v4 (2026-12-29)** is a single-file Arabic RTL web app
 plus a companion Excel workbook. It starts empty for real data, keeps the labelled SAMPLE
-data optional, migrates v1 and v2 browser data, imports xlsx, formatted xls, and CSV with Arabic
+data optional, migrates v1, v2, and v3 browser data, imports xlsx, formatted xls, and CSV with Arabic
 or English headers and a preview with numbered row errors, and exports CSV, formatted
 Excel locally with no CDN, and validated JSON backups. It adds blind counting, a recount
 and approval workflow with variance reasons, ABC cycle-count scheduling, an adjustment
 journal preview only, month locking with an audit log, and an in-app Arabic guide.
-Version 3 adds a capped daily count queue with a printable blind count sheet, root-cause Pareto by count and value with zero checks, accuracy by ABC class, separation of counter, recounter, and approver, a movement-during-count approval guard, bin locations, last-movement and slow-moving flags, and automatic dark mode. The workbook has Home first, a guide last, and ten RTL sheets. SAMPLE totals are
+Version 3 adds a capped daily count queue with a printable blind count sheet, root-cause Pareto by count and value with zero checks, accuracy by ABC class, separation of counter, recounter, and approver, a movement-during-count approval guard, bin locations, last-movement and slow-moving flags, and automatic dark mode. Version 4 adds an ABC cycle-count plan for the next 4 to 8 weeks with a configurable daily capacity, overdue items first, and weekly workload by class; a recount queue ordered by absolute variance value with aging and an escalation workflow (accept the variance or a third count, with a written note, before approval); and a shrinkage trend report by count month and ABC class with an SVG chart and zero checks, derived only from recorded items, so SAMPLE shows its single month 2026-12 with no added history. Web Excel export and the companion workbook both gain count-plan, recount-queue, and shrinkage-trend sheets. The workbook has Home first, a guide last, and thirteen RTL sheets. SAMPLE totals are
 unchanged: total variance -4,047 EGP, shortage -4,342 EGP, surplus 295 EGP, 5 recounts.
 All SAMPLE data is fictional. This is a portfolio and learning project by Ahmed Ezzat
 Ahmed, an accountant working in financial reporting, P&L, and revenue reconciliation
