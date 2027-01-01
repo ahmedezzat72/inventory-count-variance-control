@@ -144,7 +144,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="badge">الإصدار 4 بتاريخ 29/12/2026</span>
+    <span class="badge">الإصدار 5 بتاريخ 01/01/2027</span>
     <span class="badge soft">بياناتك محفوظة في متصفحك فقط</span>
     <h1><span class="gold">فروق جرد المخزون</span></h1>
     <p>قارن الكمية المكتوبة في الدفاتر بالكمية المعدودة فعليا في المخزن لكل صنف،
@@ -198,6 +198,10 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
         <label for="thresholdValue">أكبر قيمة فرق مسموحة (جنيه)</label>
         <input type="number" id="thresholdValue" min="0" step="10" value="500">
       </div>
+      <div class="field">
+        <label for="approvalValueLimit">حد اعتماد القيمة (جنيه)</label>
+        <input type="number" id="approvalValueLimit" min="0" step="100" value="5000">
+      </div>
       <div class="field"><label for="dailyCap">أقصى عدد أصناف يتم عدها في اليوم</label><input type="number" id="dailyCap" min="1" max="200" step="1" value="15"></div>
       <label class="check" for="blindToggle"><input type="checkbox" id="blindToggle"> عد من دون رؤية الكمية في الدفاتر ولا الفرق</label>
       <div class="field">
@@ -206,7 +210,11 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       </div>
     </div>
     <p class="note">يحتاج الصنف إعادة عد إذا كانت نسبة فرقه، بالزيادة أو النقص، أكبر من النسبة المسموحة
-    أو كانت قيمة فرقه أكبر من القيمة المسموحة. وفي العد من دون رؤية الدفاتر، من يقوم بالعد لا يرى الكمية
+    أو كانت قيمة فرقه أكبر من القيمة المسموحة. وحد اعتماد القيمة حد منفصل عن حد إعادة العد:
+    إذا تجاوزت قيمة الفرق، بالزيادة أو النقص، هذا الحد، يظهر الصنف بعلامة «فوق حد اعتماد القيمة»
+    ويقف اعتماده حتى يسجل المعتمد قراره، والمعتمد غير من قام بالعد ومن قام بإعادة العد.
+    هذا الحد سياسة داخلية عندك في مكان شغلك تقدر تعدلها، وليس قاعدة قانونية.
+    وفي العد من دون رؤية الدفاتر، من يقوم بالعد لا يرى الكمية
     المكتوبة في الدفاتر ولا الفرق، وبعد انتهاء العد اضغط زر إظهار النتائج.</p>
   </section>
 
@@ -242,6 +250,22 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
           <option>الرصيد في الدفاتر صفر أو سالب</option><option>شكوى أن الصنف نفد</option><option>استلام كبير</option>
           <option>عينة عشوائية</option><option>صنف راكد يحتاج إلى قرار</option></select></div>
         <label class="check" for="fMoved"><input type="checkbox" id="fMoved"> حدث صرف أو استلام وقت العد</label>
+        <div class="field"><label for="fInvClass">تصنيف تحقيق الفرق</label>
+          <select id="fInvClass"><option value="">لسه ما اتصنفش</option>
+          <option>خطأ عد</option><option>حركة غير مسجلة</option><option>عجز غير مفسر</option>
+          <option>زيادة غير مفسرة</option><option>تلف أو انخفاض قيمة</option><option>لسه بيتحقق</option></select></div>
+        <div class="field"><label for="fCorrectiveAction">الإجراء التصحيحي</label><input id="fCorrectiveAction" placeholder="ما الذي سيتم عمله لعلاج سبب الفرق؟"></div>
+        <div class="field"><label for="fActionOwner">مسؤول الإجراء التصحيحي</label><input id="fActionOwner" placeholder="اسم المسؤول عن التنفيذ"></div>
+        <div class="field"><label for="fActionDue">تاريخ استحقاق الإجراء (يوم/شهر/سنة)</label><input type="date" id="fActionDue"></div>
+        <div class="field"><label for="fActionStatus">حالة الإجراء التصحيحي</label>
+          <select id="fActionStatus"><option value="">لا توجد حالة بعد</option>
+          <option>مفتوح</option><option>تم</option><option>مش مطلوب</option></select></div>
+        <label class="check" for="fDocReceipt"><input type="checkbox" id="fDocReceipt"> راجع مستندات الاستلام</label>
+        <label class="check" for="fDocIssue"><input type="checkbox" id="fDocIssue"> راجع مستندات الصرف</label>
+        <label class="check" for="fDocTransfers"><input type="checkbox" id="fDocTransfers"> راجع التحويلات</label>
+        <label class="check" for="fDocReturns"><input type="checkbox" id="fDocReturns"> راجع المرتجعات</label>
+        <label class="check" for="fDocUnit"><input type="checkbox" id="fDocUnit"> راجع وحدة القياس</label>
+        <label class="check" for="fDocDamage"><input type="checkbox" id="fDocDamage"> راجع التلف</label>
       </div>
       <div class="row">
         <button type="submit" id="submitBtn">إضافة الصنف</button>
@@ -259,7 +283,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <div class="field"><label for="wfApprover">اسم المعتمد *</label><input id="wfApprover" placeholder="اسم المعتمد"></div>
       <div class="field"><label for="wfApprovalDate">تاريخ الاعتماد (يوم/شهر/سنة)</label><input type="date" id="wfApprovalDate"></div>
       <div class="field"><label for="wfReopenReason">سبب إعادة فتح الصنف المعتمد</label><input id="wfReopenReason" placeholder="يجب كتابته لفتح صنف معتمد"></div>
-      <div class="field"><label for="wfEscalationDecision">قرار المعتمد إذا بقي الفرق أكبر من الحد بعد إعادة العد</label>
+      <div class="field"><label for="wfEscalationDecision">قرار المعتمد إذا بقي الفرق أكبر من الحد بعد إعادة العد أو تجاوز حد اعتماد القيمة</label>
         <select id="wfEscalationDecision"><option value="">اختر القرار</option>
         <option value="accept_variance">قبول الفرق كما هو</option>
         <option value="third_count">عد ثالث</option></select></div>
@@ -278,7 +302,9 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     إعادة العد تكون بشخص غير من قام بالعد الأول، والمعتمد شخص ثالث غير الاثنين.
     إذا حدث صرف أو استلام وقت العد، يتوقف الاعتماد حتى تعيد العد أو تكتب ما حدث في ملاحظة سبب الفرق.
     وإذا بقي الفرق أكبر من الحد بعد إعادة العد، يجب أن يقرر المعتمد أولا: قبول الفرق كما هو أو عد ثالث،
-    مع ملاحظة مكتوبة توضح السبب، وبعدها فقط يمكن الاعتماد.</p>
+    مع ملاحظة مكتوبة توضح السبب، وبعدها فقط يمكن الاعتماد.
+    والصنف الذي تتجاوز قيمة فرقه حد اعتماد القيمة يقف اعتماده حتى يسجل المعتمد قراره بنفس الطريقة،
+    حتى لو كانت نسبة فرقه داخل حد إعادة العد.</p>
   </section>
 
   <section class="panel" aria-labelledby="tableTitle">
@@ -399,8 +425,47 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <th scope="col">إعادة العد أو قرار المعتمد</th></tr></thead>
       <tbody id="recountQueueBody"></tbody></table></div>
     <p class="note">الحالات: بانتظار إعادة العد، ثم تمت إعادة العد وانتهى الفرق، أو بانتظار قرار المعتمد
-    إذا بقي الفرق أكبر من الحد، ثم انتهى بقبول الفرق أو بالاعتماد.
-    عدد الأيام يحسب منذ تاريخ ظهور الحاجة لإعادة العد أو من تاريخ العد المسجل.</p>
+    إذا بقي الفرق أكبر من الحد أو تجاوز حد اعتماد القيمة، ثم انتهى بقبول الفرق أو بالاعتماد.
+    الصنف الذي تتجاوز قيمة فرقه حد اعتماد القيمة يظهر بعلامة «فوق حد اعتماد القيمة» وسبب تجاوز الحد يوضح الفرق
+    بين حد إعادة العد وحد اعتماد القيمة. عدد الأيام يحسب منذ تاريخ ظهور الحاجة لإعادة العد أو من تاريخ العد المسجل.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="investigationTitle">
+    <h2 id="investigationTitle">سجل تحقيق الفروق والإجراءات التصحيحية</h2>
+    <p class="note">كل صنف له فرق، أو له تصنيف تحقيق مسجل، يظهر هنا بتفاصيله أولا ثم يأتي الملخص بعده.
+    صنف كل فرق بعد مراجعة المستندات: خطأ عد، أو حركة غير مسجلة، أو عجز غير مفسر، أو زيادة غير مفسرة،
+    أو تلف أو انخفاض قيمة، أو لسه بيتحقق. واكتب الإجراء التصحيحي ومسؤوله وتاريخ استحقاقه وحالته،
+    فالإجراء المفتوح الذي عدى تاريخ استحقاقه يظهر متأخرا. فروق كل موقع تعرض لوحدها ولا تخصم من فروق موقع ثان،
+    والصنف الذي يظهر فرقه في أكثر من شهر جرد يظهر بعلامة «فرق متكرر» مع عدد الشهور.</p>
+    <div class="toolbar no-print">
+      <div class="field"><label for="invSearch">ابحث في سجل التحقيق بالكود أو الاسم أو الموقع</label><input id="invSearch" type="search" placeholder="ابحث هنا"></div>
+      <div class="field"><label for="invClassFilter">اعرض تصنيفا واحدا</label>
+        <select id="invClassFilter"><option value="">كل التصنيفات</option>
+        <option>خطأ عد</option><option>حركة غير مسجلة</option><option>عجز غير مفسر</option>
+        <option>زيادة غير مفسرة</option><option>تلف أو انخفاض قيمة</option><option>لسه بيتحقق</option>
+        <option value="__none">من غير تصنيف</option></select></div>
+      <div class="field"><label for="invStatusFilter">اعرض حالة إجراء واحدة</label>
+        <select id="invStatusFilter"><option value="">كل الحالات</option>
+        <option>مفتوح</option><option>تم</option><option>مش مطلوب</option>
+        <option value="__none">لا توجد حالة بعد</option></select></div>
+    </div>
+    <p class="note" id="investigationNote"></p>
+    <div class="table-wrap"><table>
+      <caption>تفاصيل تحقيق كل فرق والإجراء التصحيحي الخاص به، والمستندات المراجعة من 6: استلام وصرف وتحويلات ومرتجعات ووحدة قياس وتلف</caption>
+      <thead><tr><th scope="col">كود الصنف</th><th scope="col">اسم الصنف</th><th scope="col">الموقع أو المخزن</th>
+      <th scope="col">شهر الجرد</th><th scope="col" class="num">فرق الكمية</th><th scope="col" class="num">قيمة الفرق بالجنيه</th>
+      <th scope="col">تصنيف تحقيق الفرق</th><th scope="col" class="num">المستندات المراجعة</th>
+      <th scope="col">الإجراء التصحيحي</th><th scope="col">مسؤول الإجراء</th><th scope="col">تاريخ الاستحقاق</th>
+      <th scope="col">حالة الإجراء</th><th scope="col">تنبيهات</th></tr></thead>
+      <tbody id="investigationBody"></tbody></table></div>
+    <h3>ملخص سجل التحقيق حسب التصنيف</h3>
+    <div class="table-wrap"><table class="narrow">
+      <caption>عدد الأصناف وقيمة الفرق في كل تصنيف تحقيق، ومجموعها يساوي إجمالي قيمة فرق أصناف السجل</caption>
+      <thead><tr><th scope="col">تصنيف تحقيق الفرق</th><th scope="col" class="num">عدد الأصناف</th>
+      <th scope="col" class="num">قيمة الفرق بالجنيه</th></tr></thead>
+      <tbody id="investigationSummaryBody"></tbody></table></div>
+    <p class="note" id="investigationCheck"></p>
+    <div class="insights" id="investigationCards"></div>
   </section>
 
   <section class="panel" aria-labelledby="planTitle">
@@ -529,19 +594,31 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       بعدد أقصى في اليوم تختاره والمتأخر أولا، وتطبع مع عدد أصناف كل أسبوع.</li>
       <li>تقرير العجز حسب الشهر يجمع العجز والزيادة والصافي ونسبة العجز من القيمة في الدفاتر
       ودقة الجرد حسب شهر الجرد وفئة ABC، من أصنافك المسجلة فقط.</li>
+      <li>حد اعتماد القيمة في أعلى الصفحة حد منفصل عن حد إعادة العد، وقيمته الافتراضية 5,000 جنيه
+      وتقدر تعدلها حسب سياسة مكان شغلك الداخلية، وهي ليست قاعدة قانونية. الصنف الذي تتجاوز قيمة فرقه
+      هذا الحد يظهر بعلامة «فوق حد اعتماد القيمة» في قائمة إعادة العد وقرار المعتمد، ويقف اعتماده حتى
+      يسجل المعتمد قراره: قبول الفرق كما هو أو عد ثالث، مع ملاحظة مكتوبة، والمعتمد غير من قام بالعد
+      ومن قام بإعادة العد.</li>
+      <li>سجل تحقيق الفروق والإجراءات التصحيحية يعرض تفاصيل كل صنف له فرق أولا ثم ملخصا حسب التصنيف:
+      خطأ عد، حركة غير مسجلة، عجز غير مفسر، زيادة غير مفسرة، تلف أو انخفاض قيمة، أو لسه بيتحقق.
+      راجع المستندات الستة وحدد ما راجعته منها: استلام وصرف وتحويلات ومرتجعات ووحدة قياس وتلف،
+      واكتب الإجراء التصحيحي ومسؤوله وتاريخ استحقاقه وحالته من نموذج الصنف. الإجراء المفتوح المتأخر عن
+      تاريخ استحقاقه يظهر بوضوح، والصنف الذي يتكرر فرقه في أكثر من شهر جرد يظهر بعلامة «فرق متكرر»،
+      وفروق كل موقع تعرض لوحدها ولا تخصم من فروق موقع ثان. وتقدر تصفي السجل بالتصنيف وحالة الإجراء والبحث،
+      ويطبع مع التقرير.</li>
       <li>زر بيانات SAMPLE يعرض 10 أصناف خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تأكيدك،
       فلا تستخدمه على بيانات حقيقية إلا بعد أخذ نسخة احتياطية.</li>
     </ol>
   </section>
 
-  <footer>الإصدار 4 بتاريخ 29/12/2026. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
+  <footer>الإصدار 5 بتاريخ 01/01/2027. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
 </div>
 
 <script>
 "use strict";
 /* ===== Pure logic, also loadable headless for tests ===== */
 var APP_ID = "inventory-count-variance-control";
-var APP_VERSION = 4;
+var APP_VERSION = 5;
 var SAMPLE_ITEMS = [
   {code:"INV-001",name:"أرز بسمتي (SAMPLE)",category:"مواد غذائية",unit:"كجم",location:"المخزن الرئيسي",bookQty:120,countedQty:114,unitCost:68},
   {code:"INV-002",name:"زيت قلي (SAMPLE)",category:"مواد غذائية",unit:"لتر",location:"المخزن الرئيسي",bookQty:80,countedQty:82,unitCost:95},
@@ -569,6 +646,40 @@ var ESCALATION_LABELS = {"": "", accept_variance: "قبول الفرق كما ه
 var RECOUNT_STATES = {pending:"بانتظار إعادة العد", recounted:"تمت إعادة العد وانتهى الفرق",
   escalated:"بانتظار قرار المعتمد", resolved:"انتهى"};
 var DEFAULT_ACCOUNTS = {shortage:"فروق الجرد - عجز", surplus:"فروق الجرد - زيادة", inventory:"المخزون"};
+/* v5: value approval limit is an internal policy setting, separate from the
+   recount threshold. Default 5000 EGP, editable, not a legal rule. */
+var DEFAULT_APPROVAL_VALUE_LIMIT = 5000;
+var INVESTIGATION_CLASSES = ["خطأ عد", "حركة غير مسجلة", "عجز غير مفسر",
+  "زيادة غير مفسرة", "تلف أو انخفاض قيمة", "لسه بيتحقق"];
+var INVESTIGATION_ALIASES = {"خطأ في العد":"خطأ عد", "خطا عد":"خطأ عد",
+  "حركة غير مسجله":"حركة غير مسجلة", "عجز غير مفسر":"عجز غير مفسر",
+  "زيادة غير مفسرة":"زيادة غير مفسرة", "تلف":"تلف أو انخفاض قيمة",
+  "انخفاض قيمة":"تلف أو انخفاض قيمة", "لسه بيتحقق":"لسه بيتحقق",
+  "قيد التحقيق":"لسه بيتحقق", "جاري التحقيق":"لسه بيتحقق"};
+var ACTION_STATUSES = ["", "مفتوح", "تم", "مش مطلوب"];
+var ACTION_STATUS_ALIASES = {"مفتوحة":"مفتوح", "مفتوحه":"مفتوح", "انتهى":"تم",
+  "منتهي":"تم", "لا يلزم":"مش مطلوب", "غير مطلوب":"مش مطلوب", "مش مطلوب":"مش مطلوب"};
+var DOC_FIELDS = ["docReceipt", "docIssue", "docTransfers", "docReturns", "docUnit", "docDamage"];
+var DOC_LABELS = {docReceipt:"استلام", docIssue:"صرف", docTransfers:"تحويلات",
+  docReturns:"مرتجعات", docUnit:"وحدة قياس", docDamage:"تلف"};
+function boolValue(v){
+  return v === true || str(v) === "نعم" ||
+    ["yes","true","1"].indexOf(str(v).toLowerCase()) >= 0;
+}
+function approvalLimitOf(thresholds){
+  var v = thresholds && thresholds.approvalValueLimit;
+  if (v === "" || v == null || !isFinite(Number(v)) || Number(v) < 0)
+    return DEFAULT_APPROVAL_VALUE_LIMIT;
+  return Number(v);
+}
+function effectiveThresholds(state){
+  var t = (state && state.thresholds) || {};
+  var limit = state && state.settings ? state.settings.approvalValueLimit : t.approvalValueLimit;
+  return {pct:num(t.pct), value:num(t.value), approvalValueLimit:approvalLimitOf({approvalValueLimit:limit})};
+}
+function isOverApprovalLimit(item, thresholds){
+  return Math.abs(calcVariance(item, thresholds).varianceValue) > approvalLimitOf(thresholds);
+}
 
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -585,7 +696,14 @@ function normalizeItem(raw){
     counterName: str(raw.counterName), recountBy: str(raw.recountBy),
     lastMovementDate: str(raw.lastMovementDate),
     trigger: TRIGGER_ALIASES[str(raw.trigger)] || str(raw.trigger),
-    movedDuringCount: raw.movedDuringCount === true || str(raw.movedDuringCount) === "نعم" || ["yes","true","1"].indexOf(str(raw.movedDuringCount).toLowerCase()) >= 0,
+    movedDuringCount: boolValue(raw.movedDuringCount),
+    investigationClass: INVESTIGATION_ALIASES[str(raw.investigationClass)] || str(raw.investigationClass),
+    docReceipt: boolValue(raw.docReceipt), docIssue: boolValue(raw.docIssue),
+    docTransfers: boolValue(raw.docTransfers), docReturns: boolValue(raw.docReturns),
+    docUnit: boolValue(raw.docUnit), docDamage: boolValue(raw.docDamage),
+    correctiveAction: str(raw.correctiveAction), actionOwner: str(raw.actionOwner),
+    actionDueDate: str(raw.actionDueDate),
+    actionStatus: ACTION_STATUS_ALIASES[str(raw.actionStatus)] || str(raw.actionStatus),
     countMonth: str(raw.countMonth) || "2026-12",
     countDate: str(raw.countDate),
     status: STATUSES.indexOf(raw.status) >= 0 ? raw.status : "pending",
@@ -689,6 +807,12 @@ function validateItem(item, existingCodes, selfCode){
   });
   if (it.thirdCountQty !== null && it.thirdCountQty < 0)
     errors.push("كمية العد الثالث لا تقبل رقما سالبا");
+  if (it.investigationClass && INVESTIGATION_CLASSES.indexOf(it.investigationClass) < 0)
+    errors.push("تصنيف تحقيق الفرق غير مفهوم: «" + it.investigationClass +
+      "». اكتب واحدا من: " + INVESTIGATION_CLASSES.join("، "));
+  if (it.actionStatus && ACTION_STATUSES.indexOf(it.actionStatus) < 0)
+    errors.push("حالة الإجراء التصحيحي غير مفهومة: «" + it.actionStatus +
+      "». اكتب: مفتوح، أو تم، أو مش مطلوب");
   if (rawEscalationDecision(item) && ESCALATION_DECISIONS.indexOf(rawEscalationDecision(item)) < 0)
     errors.push("قرار المعتمد غير مفهوم: «" + rawEscalationDecision(item) +
       "». اكتب: قبول الفرق كما هو، أو عد ثالث");
@@ -705,6 +829,7 @@ function validateItem(item, existingCodes, selfCode){
 function emptyState(){
   return {version:APP_VERSION, items:[], thresholds:clone(DEFAULT_THRESHOLDS),
     settings:{blind:false, revealed:true, dailyCap:15, planWeeks:6, planCapacity:5,
+      approvalValueLimit:DEFAULT_APPROVAL_VALUE_LIMIT,
       accounts:clone(DEFAULT_ACCOUNTS)},
     lockedMonths:{}, auditLog:[]};
 }
@@ -713,11 +838,20 @@ function sampleState(){
   st.items = SAMPLE_ITEMS.map(function(it){
     var n = normalizeItem(it);
     n.countMonth = "2026-12"; n.countDate = "2026-12-27"; n.counterName = "من قام بالعد (SAMPLE)";
-    var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بدون إذن",lastMovementDate:"2026-12-20"},
-      "INV-003":{bin:"F-2-1",reason:"خطأ في وحدة القياس",lastMovementDate:"2026-12-26",movedDuringCount:true},
+    var extra = {"INV-001":{bin:"A-1-2",reason:"صرف بدون إذن",lastMovementDate:"2026-12-20",
+        investigationClass:"حركة غير مسجلة",docIssue:true,docTransfers:true,
+        correctiveAction:"مطابقة أذون الصرف مع الكميات الخارجة من المخزن الرئيسي (SAMPLE)",
+        actionOwner:"مسؤول المخزن (SAMPLE)",actionDueDate:"2027-01-05",actionStatus:"مفتوح"},
+      "INV-003":{bin:"F-2-1",reason:"خطأ في وحدة القياس",lastMovementDate:"2026-12-26",movedDuringCount:true,
+        investigationClass:"لسه بيتحقق",docReceipt:true,docIssue:true,docUnit:true,
+        correctiveAction:"مراجعة أوزان الاستلام ووحدة القياس مع مسؤول الفريزر (SAMPLE)",
+        actionOwner:"مسؤول الفريزر (SAMPLE)",actionDueDate:"2026-12-30",actionStatus:"مفتوح"},
       "INV-006":{bin:"B-3-2",reason:"خلط أصناف متشابهة",lastMovementDate:"2026-05-10",trigger:"صنف راكد يحتاج إلى قرار"},
       "INV-009":{bin:"A-2-1",reason:"استلام غير مسجل",lastMovementDate:"2026-12-18"},
-      "INV-010":{bin:"C-1-3",reason:"تلف",lastMovementDate:"2026-12-25"}}[n.code];
+      "INV-010":{bin:"C-1-3",reason:"تلف",lastMovementDate:"2026-12-25",
+        investigationClass:"تلف أو انخفاض قيمة",docReceipt:true,docIssue:true,docReturns:true,docDamage:true,
+        correctiveAction:"عزل الكمية التالفة وكتابة محضر تلف ومراجعة حرارة الثلاجة (SAMPLE)",
+        actionOwner:"مسؤول الثلاجة (SAMPLE)",actionDueDate:"2026-12-29",actionStatus:"تم"}}[n.code];
     if (extra) Object.keys(extra).forEach(function(k){ n[k] = extra[k]; });
     return n;
   });
@@ -734,6 +868,7 @@ function migrateState(raw){
     st.settings.dailyCap = Math.max(1, Math.min(200, num(raw.settings.dailyCap) || 15));
     st.settings.planWeeks = [4,6,8].indexOf(num(raw.settings.planWeeks)) >= 0 ? num(raw.settings.planWeeks) : 6;
     st.settings.planCapacity = Math.max(1, Math.min(200, num(raw.settings.planCapacity) || 5));
+    st.settings.approvalValueLimit = approvalLimitOf(raw.settings);
     if (raw.settings.accounts) st.settings.accounts = {
       shortage:str(raw.settings.accounts.shortage) || DEFAULT_ACCOUNTS.shortage,
       surplus:str(raw.settings.accounts.surplus) || DEFAULT_ACCOUNTS.surplus,
@@ -796,6 +931,17 @@ function applyRecount(state, code, recountQty, counterName, dateStr){
     return {ok:false, error:"يجب أن تكون إعادة العد بشخص غير من قام بالعد الأول"};
   var date = isValidDateStr(dateStr) ? dateStr : new Date().toISOString().slice(0, 10);
   if (!item.recountFlaggedAt) item.recountFlaggedAt = isValidDateStr(item.countDate) ? item.countDate : date;
+  if (item.escalationDecision === "third_count" &&
+      (item.recountQty === null || item.recountQty == null)){
+    item.recountQty = Number(recountQty);
+    item.recountBy = str(counterName);
+    item.recountDate = date;
+    item.escalationDecision = "";
+    item.status = "recounted";
+    audit(state, "إعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.recountBy +
+      " بعد قرار المعتمد بعد ثالث");
+    return {ok:true, item:item};
+  }
   if (item.escalationDecision === "third_count" && item.recountQty !== null && item.recountQty != null){
     if (item.recountBy && str(counterName).toLowerCase() === str(item.recountBy).toLowerCase())
       return {ok:false, error:"يجب أن يكون العد الثالث بشخص غير من قام بإعادة العد"};
@@ -813,6 +959,19 @@ function applyRecount(state, code, recountQty, counterName, dateStr){
   audit(state, "إعادة عد", code + " بكمية " + item.recountQty + " بواسطة " + item.recountBy);
   return {ok:true, item:item};
 }
+function needsApproverDecision(item, thresholds){
+  if (item.status === "approved") return false;
+  if (item.escalationDecision === "accept_variance") return false;
+  var finalR = calcVariance(item, thresholds);
+  var recounted = (item.recountQty !== null && item.recountQty != null) ||
+    (item.thirdCountQty !== null && item.thirdCountQty != null);
+  var overLimit = Math.abs(finalR.varianceValue) > approvalLimitOf(thresholds);
+  if (recounted && (finalR.overThreshold || overLimit)) return true;
+  /* Over the value approval limit but inside the recount threshold: the
+     approver decision is needed now, without forcing a recount first. */
+  if (!recounted && overLimit && !finalR.overThreshold) return true;
+  return false;
+}
 function recountStateOf(item, thresholds){
   var initial = calcVariance({bookQty:item.bookQty, countedQty:item.countedQty,
     recountQty:null, thirdCountQty:null, unitCost:item.unitCost}, thresholds);
@@ -821,8 +980,9 @@ function recountStateOf(item, thresholds){
     (item.thirdCountQty !== null && item.thirdCountQty != null);
   if (item.status === "approved") return "resolved";
   if (item.escalationDecision === "accept_variance") return "resolved";
-  if (recounted && finalR.overThreshold) return "escalated";
-  if (recounted) return initial.overThreshold ? "recounted" : "resolved";
+  if (needsApproverDecision(item, thresholds)) return "escalated";
+  if (recounted) return (initial.overThreshold ||
+    Math.abs(initial.varianceValue) > approvalLimitOf(thresholds)) ? "recounted" : "resolved";
   return initial.overThreshold ? "pending" : "resolved";
 }
 function escalateRecount(state, code, decision, note, byName, dateStr){
@@ -838,8 +998,8 @@ function escalateRecount(state, code, decision, note, byName, dateStr){
   if ((item.counterName && by === str(item.counterName).toLowerCase()) ||
       (item.recountBy && by === str(item.recountBy).toLowerCase()))
     return {ok:false, error:"صاحب القرار هو المعتمد، ويجب أن يكون غير من قام بالعد ومن قام بإعادة العد"};
-  if (recountStateOf(item, state.thresholds) !== "escalated")
-    return {ok:false, error:"هذا الصنف لا يحتاج قرار معتمد الآن، القرار يكون فقط إذا بقي الفرق فوق الحد بعد إعادة العد"};
+  if (recountStateOf(item, effectiveThresholds(state)) !== "escalated")
+    return {ok:false, error:"هذا الصنف لا يحتاج قرار معتمد الآن، القرار يكون فقط إذا بقي الفرق فوق حد إعادة العد بعد إعادة العد، أو تجاوزت قيمة الفرق حد اعتماد القيمة"};
   item.escalationDecision = str(decision);
   item.escalationNote = str(note);
   item.escalationBy = str(byName);
@@ -862,9 +1022,15 @@ function approveItem(state, code, approver, approvalDate){
     return {ok:false, error:"يجب أن يكون المعتمد شخصا غير من قام بالعد ومن قام بإعادة العد"};
   if (item.movedDuringCount && item.status !== "recounted" && !str(item.reasonNote))
     return {ok:false, error:"حدث صرف أو استلام وقت العد، أعد العد أو اكتب ما حدث في ملاحظة سبب الفرق قبل الاعتماد"};
-  if (recountStateOf(item, state.thresholds) === "escalated")
+  var effT = effectiveThresholds(state);
+  var r = calcVariance(item, effT);
+  if (Math.abs(r.varianceValue) > approvalLimitOf(effT) &&
+      item.escalationDecision !== "accept_variance")
+    return {ok:false, error:"قيمة الفرق فوق حد اعتماد القيمة (" + approvalLimitOf(effT) +
+      " جنيه)، الاعتماد واقف حتى يسجل المعتمد قراره: قبول الفرق كما هو أو عد ثالث، مع ملاحظة توضح السبب. " +
+      "وإذا كان الفرق فوق حد إعادة العد أيضا فأعد العد أولا ثم سجل القرار"};
+  if (recountStateOf(item, effT) === "escalated")
     return {ok:false, error:"الفرق بقي فوق الحد بعد إعادة العد، سجل قرار المعتمد أولا: قبول الفرق كما هو أو عد ثالث، مع ملاحظة توضح السبب"};
-  var r = calcVariance(item, state.thresholds);
   if (r.overThreshold && !str(item.reason))
     return {ok:false, error:"الفرق أكبر من الحد المسموح، اكتب سبب الفرق قبل الاعتماد"};
   item.status = "approved"; item.approver = str(approver); item.approvalDate = date;
@@ -1011,8 +1177,13 @@ function addDays(dateStr, days){
 function breachType(r, thresholds){
   var byPct = Math.abs(r.variancePct) >= Math.abs(num(thresholds && thresholds.pct));
   var byValue = Math.abs(r.varianceValue) >= Math.abs(num(thresholds && thresholds.value));
+  var overLimit = Math.abs(r.varianceValue) > approvalLimitOf(thresholds);
   if (r.varianceQty === 0) return "";
-  return byPct && byValue ? "النسبة والقيمة معا" : (byValue ? "قيمة الفرق" : "نسبة الفرق");
+  var base = (byPct || byValue)
+    ? (byPct && byValue ? "النسبة والقيمة معا" : (byValue ? "قيمة الفرق" : "نسبة الفرق"))
+    : "";
+  if (overLimit) return base ? base + "، وفوق حد اعتماد القيمة" : "فوق حد اعتماد القيمة";
+  return base;
 }
 function recountQueue(items, thresholds, todayStr){
   var today = isValidDateStr(todayStr) ? todayStr : new Date().toISOString().slice(0,10);
@@ -1021,7 +1192,9 @@ function recountQueue(items, thresholds, todayStr){
     var initial = calcVariance({bookQty:it.bookQty, countedQty:it.countedQty,
       recountQty:null, thirdCountQty:null, unitCost:it.unitCost}, thresholds);
     var finalR = calcVariance(it, thresholds);
-    if (!initial.overThreshold && !finalR.overThreshold) return;
+    var overLimit = Math.abs(finalR.varianceValue) > approvalLimitOf(thresholds);
+    if (!initial.overThreshold && !finalR.overThreshold && !overLimit &&
+        Math.abs(initial.varianceValue) <= approvalLimitOf(thresholds)) return;
     var state = recountStateOf(it, thresholds);
     var flaggedAt = isValidDateStr(it.recountFlaggedAt) ? it.recountFlaggedAt :
       (isValidDateStr(it.countDate) ? it.countDate : "");
@@ -1037,6 +1210,8 @@ function recountQueue(items, thresholds, todayStr){
       escalationDecision:str(it.escalationDecision),
       escalationLabel:ESCALATION_LABELS[str(it.escalationDecision)] || "",
       escalationNote:str(it.escalationNote), escalationBy:str(it.escalationBy),
+      overApprovalLimit:overLimit, approvalValueLimit:approvalLimitOf(thresholds),
+      investigationClass:str(it.investigationClass),
       status:it.status, countMonth:it.countMonth});
   });
   rows.sort(function(a, b){ return b.absValue - a.absValue || (a.code < b.code ? -1 : 1); });
@@ -1158,6 +1333,89 @@ function shrinkageTrend(items, thresholds, todayStr){
     checkParts:Math.round((totals.shortage + totals.overage - totals.net) * 100) / 100};
 }
 
+/* ---- v5: variance investigation register and corrective actions ---- */
+function docsReviewedCount(item){
+  return DOC_FIELDS.filter(function(f){ return !!item[f]; }).length;
+}
+function investigationRegister(items, thresholds, todayStr, opts){
+  opts = opts || {};
+  var today = isValidDateStr(todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+  var limit = approvalLimitOf(thresholds);
+  /* Repeat variance: same code with a variance in 2+ count months.
+     Rows stay separate per location, nothing is netted across locations. */
+  var monthsByCode = {};
+  (items || []).forEach(function(it){
+    if (calcVariance(it, thresholds).varianceQty === 0) return;
+    var month = isValidMonth(it.countMonth) ? it.countMonth : "";
+    if (!month) return;
+    monthsByCode[it.code] = monthsByCode[it.code] || {};
+    monthsByCode[it.code][month] = true;
+  });
+  var allRows = (items || []).map(function(it){
+    var r = calcVariance(it, thresholds);
+    var repeatMonths = monthsByCode[it.code] ? Object.keys(monthsByCode[it.code]).length : 0;
+    return {code:it.code, name:it.name, location:it.location, bin:it.bin,
+      countMonth:it.countMonth, varianceQty:r.varianceQty, varianceValue:r.varianceValue,
+      investigationClass:str(it.investigationClass),
+      docsReviewed:docsReviewedCount(it), docsTotal:DOC_FIELDS.length,
+      docsList:DOC_FIELDS.filter(function(f){ return !!it[f]; })
+        .map(function(f){ return DOC_LABELS[f]; }),
+      correctiveAction:str(it.correctiveAction), actionOwner:str(it.actionOwner),
+      actionDueDate:str(it.actionDueDate), actionStatus:str(it.actionStatus),
+      overdue:str(it.actionStatus) === "مفتوح" && isValidDateStr(it.actionDueDate) &&
+        str(it.actionDueDate) < today,
+      overApprovalLimit:Math.abs(r.varianceValue) > limit, approvalValueLimit:limit,
+      repeatMonths:repeatMonths, repeat:repeatMonths >= 2};
+  }).filter(function(row){
+    return row.varianceQty !== 0 || row.investigationClass !== "";
+  });
+  var q = str(opts.search).toLowerCase();
+  var rows = allRows.filter(function(row){
+    if (opts.classification === "__none" && row.investigationClass !== "") return false;
+    if (opts.classification && opts.classification !== "__none" &&
+        row.investigationClass !== opts.classification) return false;
+    if (opts.actionStatus === "__none" && row.actionStatus !== "") return false;
+    if (opts.actionStatus && opts.actionStatus !== "__none" &&
+        row.actionStatus !== opts.actionStatus) return false;
+    if (q && (row.code + " " + row.name + " " + row.location).toLowerCase().indexOf(q) === -1)
+      return false;
+    return true;
+  });
+  rows.sort(function(a, b){
+    return Math.abs(b.varianceValue) - Math.abs(a.varianceValue) ||
+      (a.code < b.code ? -1 : 1);
+  });
+  function bucket(label){ return {classification:label, count:0, value:0}; }
+  var byClass = INVESTIGATION_CLASSES.map(bucket);
+  var unclassified = bucket("من غير تصنيف");
+  var totalValue = 0;
+  rows.forEach(function(row){
+    totalValue += row.varianceValue;
+    var target = byClass.filter(function(b){
+      return b.classification === row.investigationClass; })[0] || unclassified;
+    target.count += 1; target.value += row.varianceValue;
+  });
+  var summary = byClass.concat([unclassified]);
+  summary.forEach(function(b){ b.value = Math.round(b.value * 100) / 100; });
+  var classTotal = summary.reduce(function(s, b){ return s + b.value; }, 0);
+  var repeatCodes = Object.keys(monthsByCode).filter(function(code){
+    return Object.keys(monthsByCode[code]).length >= 2;
+  }).sort().map(function(code){
+    return {code:code, months:Object.keys(monthsByCode[code]).length,
+      monthList:Object.keys(monthsByCode[code]).sort()};
+  });
+  return {rows:rows, totalRows:allRows.length, byClass:summary,
+    totalVarianceValue:Math.round(totalValue * 100) / 100,
+    classificationTotal:Math.round(classTotal * 100) / 100,
+    check:Math.round((classTotal - totalValue) * 100) / 100,
+    openActions:rows.filter(function(r){ return r.actionStatus === "مفتوح"; }).length,
+    overdueActions:rows.filter(function(r){ return r.overdue; }).length,
+    missingClassification:rows.filter(function(r){ return !r.investigationClass; }).length,
+    incompleteDocs:rows.filter(function(r){ return r.docsReviewed < r.docsTotal; }).length,
+    overLimitCount:rows.filter(function(r){ return r.overApprovalLimit; }).length,
+    repeatCodes:repeatCodes, approvalValueLimit:limit};
+}
+
 /* ---- adjustment journal preview, preview only ---- */
 function journalPreview(items, thresholds, accounts){
   var acc = accounts || DEFAULT_ACCOUNTS;
@@ -1191,9 +1449,14 @@ var FIELD_LABELS = {code:"كود الصنف", name:"اسم الصنف", category
   recountDate:"تاريخ إعادة العد", thirdCountQty:"كمية العد الثالث",
   thirdCountBy:"اسم من قام بالعد الثالث", escalationDecision:"قرار المعتمد عند بقاء الفرق",
   escalationNote:"ملاحظة قرار المعتمد", escalationBy:"اسم صاحب قرار المعتمد",
-  escalationDate:"تاريخ قرار المعتمد"};
+  escalationDate:"تاريخ قرار المعتمد", investigationClass:"تصنيف تحقيق الفرق",
+  docReceipt:"راجع مستندات الاستلام", docIssue:"راجع مستندات الصرف",
+  docTransfers:"راجع التحويلات", docReturns:"راجع المرتجعات",
+  docUnit:"راجع وحدة القياس", docDamage:"راجع التلف",
+  correctiveAction:"الإجراء التصحيحي", actionOwner:"مسؤول الإجراء التصحيحي",
+  actionDueDate:"تاريخ استحقاق الإجراء التصحيحي", actionStatus:"حالة الإجراء التصحيحي"};
 var DATE_FIELDS = ["countDate","approvalDate","lastMovementDate","recountFlaggedAt",
-  "recountDate","escalationDate"];
+  "recountDate","escalationDate","actionDueDate"];
 function pad2(n){ return (n < 10 ? "0" : "") + n; }
 function formatDateDMY(iso){
   var s = str(iso).slice(0, 10);
@@ -1276,13 +1539,16 @@ var CSV_FIELDS = ["code","name","category","unit","location","bin","bookQty","co
   "recountQty","counterName","recountBy","countMonth","countDate","status","reason","reasonNote",
   "approver","approvalDate","lastMovementDate","trigger","movedDuringCount",
   "recountFlaggedAt","recountDate","thirdCountQty","thirdCountBy",
-  "escalationDecision","escalationNote","escalationBy","escalationDate"];
+  "escalationDecision","escalationNote","escalationBy","escalationDate",
+  "investigationClass","docReceipt","docIssue","docTransfers","docReturns","docUnit",
+  "docDamage","correctiveAction","actionOwner","actionDueDate","actionStatus"];
 function exportCellValue(item, field){
   var n = normalizeItem(item);
   if (field === "countMonth") return formatMonthDMY(n.countMonth);
   if (DATE_FIELDS.indexOf(field) >= 0) return n[field] ? formatDateDMY(n[field]) : "";
   if (field === "status") return STATUS_LABELS[n.status] || n.status;
   if (field === "movedDuringCount") return n.movedDuringCount ? "نعم" : "لا";
+  if (DOC_FIELDS.indexOf(field) >= 0) return n[field] ? "نعم" : "لا";
   if (field === "escalationDecision") return ESCALATION_LABELS[n.escalationDecision] || "";
   return n[field] == null ? "" : n[field];
 }
@@ -1354,7 +1620,18 @@ var HEADER_ALIASES = [
  ["escalationDecision",["escalationdecision","قرار التصعيد","قرار المعتمد عند بقاء الفرق","قرار المعتمد"]],
  ["escalationNote",["escalationnote","ملاحظة التصعيد","ملاحظة قرار المعتمد"]],
  ["escalationBy",["escalationby","صاحب قرار التصعيد","اسم صاحب قرار المعتمد","صاحب القرار"]],
- ["escalationDate",["escalationdate","تاريخ التصعيد","تاريخ قرار المعتمد"]]
+ ["escalationDate",["escalationdate","تاريخ التصعيد","تاريخ قرار المعتمد"]],
+ ["investigationClass",["investigationclass","varianceclassification","investigationclassification","تصنيف تحقيق الفرق","تصنيف الفرق","نتيجة التحقيق","تصنيف التحقيق"]],
+ ["docReceipt",["docreceipt","receiptreviewed","reviewedreceipt","راجع مستندات الاستلام","راجع الاستلام","مراجعة الاستلام","مستندات الاستلام"]],
+ ["docIssue",["docissue","issuereviewed","reviewedissue","راجع مستندات الصرف","راجع الصرف","مراجعة الصرف","مستندات الصرف"]],
+ ["docTransfers",["doctransfers","transfersreviewed","reviewedtransfers","راجع التحويلات","مراجعة التحويلات","مستندات التحويلات"]],
+ ["docReturns",["docreturns","returnsreviewed","reviewedreturns","راجع المرتجعات","مراجعة المرتجعات","مستندات المرتجعات"]],
+ ["docUnit",["docunit","unitreviewed","reviewedunit","راجع وحدة القياس","مراجعة وحدة القياس","وحدة القياس مراجعة"]],
+ ["docDamage",["docdamage","damagereviewed","revieweddamage","راجع التلف","مراجعة التلف","مستندات التلف"]],
+ ["correctiveAction",["correctiveaction","الإجراء التصحيحي","الاجراء التصحيحي","إجراء تصحيحي","خطة العلاج"]],
+ ["actionOwner",["actionowner","correctiveactionowner","مسؤول الإجراء التصحيحي","مسؤول الإجراء","صاحب الإجراء","المسؤول عن الإجراء"]],
+ ["actionDueDate",["actionduedate","correctiveactionduedate","تاريخ استحقاق الإجراء التصحيحي","تاريخ استحقاق الإجراء","موعد الإجراء","تاريخ تنفيذ الإجراء"]],
+ ["actionStatus",["actionstatus","correctiveactionstatus","حالة الإجراء التصحيحي","حالة الإجراء","حالة التنفيذ"]]
 ];
 var HEADER_MAP = {}, HEADER_ALIAS_LIST = [];
 HEADER_ALIASES.forEach(function(pair){
@@ -1441,7 +1718,8 @@ function importPreview(rows, existingCodes, lockedMonths){
       trigger:cellText(r,"trigger"), reason:cellText(r,"reason"),
       reasonNote:cellText(r,"reasonNote"), approver:cellText(r,"approver"),
       thirdCountBy:cellText(r,"thirdCountBy"),
-      escalationNote:cellText(r,"escalationNote"), escalationBy:cellText(r,"escalationBy")};
+      escalationNote:cellText(r,"escalationNote"), escalationBy:cellText(r,"escalationBy"),
+      correctiveAction:cellText(r,"correctiveAction"), actionOwner:cellText(r,"actionOwner")};
     ["bookQty","countedQty","unitCost"].forEach(function(f){
       var cellValue = cell(r, f);
       if (str(cellValue) === ""){ errors.push(FIELD_LABELS[f] + " فارغة، اكتب رقما"); return; }
@@ -1487,6 +1765,32 @@ function importPreview(rows, existingCodes, lockedMonths){
         " ليس في شهر الجرد " + formatMonthDMY(raw.countMonth));
     var movedText = normHeader(cellText(r, "movedDuringCount"));
     raw.movedDuringCount = ["نعم","yes","true","1","حصل"].indexOf(movedText) >= 0;
+    DOC_FIELDS.forEach(function(f){
+      var t = normHeader(cellText(r, f));
+      raw[f] = ["نعم","yes","true","1","تمتالمراجعه","تمتالمراجعة"].indexOf(t) >= 0;
+    });
+    var classRaw = cellText(r, "investigationClass");
+    if (classRaw){
+      var classMap = {"coun\u0074error":"خطأ عد","unrecordedmovement":"حركة غير مسجلة",
+        "unexplainedshortage":"عجز غير مفسر","unexplainedsurplus":"زيادة غير مفسرة",
+        "damageorvalue":"تلف أو انخفاض قيمة","damage":"تلف أو انخفاض قيمة",
+        "stillinvestigating":"لسه بيتحقق","underinvestigation":"لسه بيتحقق"};
+      var mappedClass = INVESTIGATION_ALIASES[classRaw] ||
+        (INVESTIGATION_CLASSES.indexOf(classRaw) >= 0 ? classRaw : classMap[normHeader(classRaw)]);
+      if (!mappedClass) errors.push("تصنيف تحقيق الفرق غير مفهوم: «" + classRaw +
+        "». اكتب واحدا من: " + INVESTIGATION_CLASSES.join("، "));
+      else raw.investigationClass = mappedClass;
+    }
+    var actionStatusRaw = cellText(r, "actionStatus");
+    if (actionStatusRaw){
+      var statusMap = {"open":"مفتوح","done":"تم","completed":"تم",
+        "notrequired":"مش مطلوب","na":"مش مطلوب"};
+      var mappedStatus = ACTION_STATUS_ALIASES[actionStatusRaw] ||
+        (ACTION_STATUSES.indexOf(actionStatusRaw) >= 0 ? actionStatusRaw : statusMap[normHeader(actionStatusRaw)]);
+      if (!mappedStatus) errors.push("حالة الإجراء التصحيحي غير مفهومة: «" + actionStatusRaw +
+        "». اكتب: مفتوح، أو تم، أو مش مطلوب");
+      else raw.actionStatus = mappedStatus;
+    }
     var escRaw = cellText(r, "escalationDecision");
     if (escRaw){
       var escMapped = ESCALATION_ALIASES[normHeader(escRaw)];
@@ -1557,7 +1861,7 @@ function buildExcelXml(sheets, dateStr){
     out += '<Row ss:Height="26"><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="title"><Data ss:Type="String">' +
       escXml("فروق جرد المخزون - " + sh.name) + "</Data></Cell></Row>";
     out += '<Row><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="sub"><Data ss:Type="String">' +
-      escXml("تاريخ التقرير " + formatDateDMY(dateStr) + " | الإصدار 4 بتاريخ 29/12/2026 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
+      escXml("تاريخ التقرير " + formatDateDMY(dateStr) + " | الإصدار 5 بتاريخ 01/01/2027 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
     out += '<Row ss:Height="30">' + sh.headers.map(function(h){
       return '<Cell ss:StyleID="head"><Data ss:Type="String">' + escXml(h) + "</Data></Cell>";
     }).join("") + "</Row>";
@@ -1590,6 +1894,11 @@ function buildExcelXml(sheets, dateStr){
 function round2(n){ return Math.round(num(n) * 100) / 100; }
 function buildExportSheets(items, thresholds, accounts, today, settings){
   settings = settings || {};
+  thresholds = {pct:num(thresholds && thresholds.pct), value:num(thresholds && thresholds.value),
+    approvalValueLimit:approvalLimitOf({approvalValueLimit:
+      settings.approvalValueLimit != null ? settings.approvalValueLimit
+        : (thresholds && thresholds.approvalValueLimit)})};
+  var register = investigationRegister(items, thresholds, today);
   var abcMap = abcClassification(items, today);
   var kpis = computeKpis(items, thresholds);
   var j = journalPreview(items, thresholds, accounts);
@@ -1634,7 +1943,11 @@ function buildExportSheets(items, thresholds, accounts, today, settings){
       ["إجمالي قيمة الفرق بالجنيه", round2(kpis.totalVariance)],
       ["قيمة العجز بالجنيه", round2(kpis.shortage)],
       ["قيمة الزيادة بالجنيه", round2(kpis.surplus)],
-      ["أصناف تحتاج إعادة عد", kpis.recountCount]]},
+      ["أصناف تحتاج إعادة عد", kpis.recountCount],
+      ["حد اعتماد القيمة بالجنيه، سياسة داخلية", thresholds.approvalValueLimit],
+      ["أصناف فوق حد اعتماد القيمة", register.overLimitCount],
+      ["إجراءات تصحيحية مفتوحة", register.openActions],
+      ["إجراءات تصحيحية متأخرة", register.overdueActions]]},
     {name:"نتائج الجرد", headers:["كود الصنف","اسم الصنف","الفئة","الموقع أو المخزن","شهر الجرد",
       "تاريخ العد","الكمية في الدفاتر","الكمية المعدودة فعليا","كمية إعادة العد",
       "تكلفة الوحدة بالجنيه","فرق الكمية","قيمة الفرق بالجنيه","نسبة الفرق %",
@@ -1670,12 +1983,43 @@ function buildExportSheets(items, thresholds, accounts, today, settings){
        return [w.week, excelDateCell(w.from), excelDateCell(w.to), w.total, w.A, w.B, w.C, w.capacity]; })},
     {name:"قائمة إعادة العد", headers:["الأولوية","كود الصنف","اسم الصنف","قيمة الفرق بالجنيه",
       "نسبة الفرق %","سبب تجاوز الحد","الحالة","عدد الأيام منذ ظهور الحاجة لإعادة العد",
-      "كمية إعادة العد","اسم من قام بإعادة العد","قرار المعتمد","ملاحظة القرار","اسم صاحب القرار"],
+      "كمية إعادة العد","اسم من قام بإعادة العد","قرار المعتمد","ملاحظة القرار","اسم صاحب القرار",
+      "فوق حد اعتماد القيمة؟"],
      totalRow:-1, rows:recountQueue(items, thresholds, today).rows.map(function(r){
        return [r.priority, r.code, r.name, round2(r.varianceValue),
          Math.round(r.variancePct * 10) / 10, r.breach, r.stateLabel,
          r.ageDays === null ? "" : r.ageDays, r.recountQty === null ? "" : r.recountQty,
-         r.recountBy, r.escalationLabel, r.escalationNote, r.escalationBy]; })},
+         r.recountBy, r.escalationLabel, r.escalationNote, r.escalationBy,
+         r.overApprovalLimit ? "نعم" : "لا"]; })},
+    {name:"تحقيق الفروق", headers:["كود الصنف","اسم الصنف","الموقع أو المخزن","شهر الجرد",
+      "فرق الكمية","قيمة الفرق بالجنيه","تصنيف تحقيق الفرق","المستندات المراجعة من 6",
+      "المستندات التي تمت مراجعتها","الإجراء التصحيحي","مسؤول الإجراء التصحيحي",
+      "تاريخ استحقاق الإجراء التصحيحي","حالة الإجراء التصحيحي","متأخر؟",
+      "فوق حد اعتماد القيمة؟","فرق متكرر؟"],
+     totalRow:register.rows.length,
+     rows:register.rows.map(function(r){
+       return [r.code, r.name, r.location, excelMonthCell(r.countMonth),
+         round2(r.varianceQty), round2(r.varianceValue),
+         r.investigationClass || "من غير تصنيف", r.docsReviewed + "/6",
+         r.docsList.join("، "), r.correctiveAction, r.actionOwner,
+         r.actionDueDate ? excelDateCell(r.actionDueDate) : "", r.actionStatus,
+         r.overdue ? "نعم، متأخر" : "لا", r.overApprovalLimit ? "نعم" : "لا",
+         r.repeat ? "فرق متكرر في " + r.repeatMonths + " شهور جرد" : "لا"];
+     }).concat([["الإجمالي","","","", "", register.totalVarianceValue,
+       "مراجعة التصنيفات، الفرق صفر كما يجب: " + register.check,
+       "","","","","","","","",""]])},
+    {name:"ملخص تحقيق الفروق", headers:["تصنيف تحقيق الفرق","عدد الأصناف","قيمة الفرق بالجنيه"],
+     totalRow:register.byClass.length,
+     rows:register.byClass.map(function(b){
+       return [b.classification, b.count, b.value]; })
+       .concat([["الإجمالي", register.rows.length, register.classificationTotal],
+         ["إجمالي قيمة فرق أصناف السجل", "", register.totalVarianceValue],
+         ["الفرق في المراجعة، يجب أن يكون صفرا", "", register.check],
+         ["إجراءات تصحيحية مفتوحة", register.openActions, ""],
+         ["إجراءات تصحيحية متأخرة", register.overdueActions, ""],
+         ["أصناف من غير تصنيف تحقيق", register.missingClassification, ""],
+         ["أصناف مستنداتها المراجعة ناقصة عن 6", register.incompleteDocs, ""],
+         ["أصناف فوق حد اعتماد القيمة", register.overLimitCount, ""]])},
     {name:"العجز حسب الشهر", headers:["شهر الجرد","عدد الأصناف","القيمة في الدفاتر بالجنيه",
       "العجز بالجنيه","الزيادة بالجنيه","الصافي بالجنيه","نسبة العجز من القيمة في الدفاتر %",
       "دقة الجرد %","أصناف تحتاج إعادة عد"], totalRow:-1,
@@ -1752,6 +2096,13 @@ if (typeof module !== "undefined" && module.exports){
     rootCausePareto:rootCausePareto, accuracyByClass:accuracyByClass,
     ESCALATION_DECISIONS:ESCALATION_DECISIONS, ESCALATION_LABELS:ESCALATION_LABELS,
     RECOUNT_STATES:RECOUNT_STATES, recountStateOf:recountStateOf,
+    DEFAULT_APPROVAL_VALUE_LIMIT:DEFAULT_APPROVAL_VALUE_LIMIT,
+    INVESTIGATION_CLASSES:INVESTIGATION_CLASSES, ACTION_STATUSES:ACTION_STATUSES,
+    DOC_FIELDS:DOC_FIELDS, DOC_LABELS:DOC_LABELS,
+    approvalLimitOf:approvalLimitOf, effectiveThresholds:effectiveThresholds,
+    isOverApprovalLimit:isOverApprovalLimit, needsApproverDecision:needsApproverDecision,
+    docsReviewedCount:docsReviewedCount, investigationRegister:investigationRegister,
+    breachType:breachType,
     escalateRecount:escalateRecount, recountQueue:recountQueue,
     cycleCountPlan:cycleCountPlan, shrinkageTrend:shrinkageTrend, addDays:addDays,
     journalPreview:journalPreview, toCsv:toCsv, parseCsv:parseCsv, parseCsvRows:parseCsvRows,
@@ -1769,20 +2120,22 @@ if (typeof module !== "undefined" && module.exports){
 "use strict";
 /* ===== Browser UI ===== */
 (function(){
-  var STORAGE_KEY = "inventory-count-variance-control-v4";
-  var OLD_KEY = "inventory-count-variance-control-v3";
-  var OLDER2_KEY = "inventory-count-variance-control-v2";
-  var OLDER_KEY = "inventory-count-variance-control-v1";
+  var STORAGE_KEY = "inventory-count-variance-control-v5";
+  var OLD_KEY = "inventory-count-variance-control-v4";
+  var OLDER2_KEY = "inventory-count-variance-control-v3";
+  var OLDER_KEY = "inventory-count-variance-control-v2";
+  var OLDEST_KEY = "inventory-count-variance-control-v1";
   function $(id){ return document.getElementById(id); }
   function loadState(){
     try{
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) return migrateState(JSON.parse(raw));
       var old = window.localStorage.getItem(OLD_KEY) ||
-        window.localStorage.getItem(OLDER2_KEY) || window.localStorage.getItem(OLDER_KEY);
+        window.localStorage.getItem(OLDER2_KEY) || window.localStorage.getItem(OLDER_KEY) ||
+        window.localStorage.getItem(OLDEST_KEY);
       if (old){
         var migrated = migrateState(JSON.parse(old));
-        audit(migrated, "نقل بيانات قديمة", "نقلت بيانات إصدار سابق إلى الإصدار 4");
+        audit(migrated, "نقل بيانات قديمة", "نقلت بيانات إصدار سابق إلى الإصدار 5");
         return migrated;
       }
     }catch(e){ /* storage unavailable, start empty */ }
@@ -1816,7 +2169,7 @@ if (typeof module !== "undefined" && module.exports){
     var recountOnly = $("recountOnly").checked;
     var abcMap = abcClassification(state.items, todayStr());
     return state.items.filter(function(it){
-      var r = calcVariance(it, state.thresholds);
+      var r = calcVariance(it, effectiveThresholds(state));
       var hay = (it.code + " " + it.name + " " + it.location).toLowerCase();
       if (q && hay.indexOf(q) === -1) return false;
       if (cat && it.category !== cat) return false;
@@ -1862,11 +2215,11 @@ if (typeof module !== "undefined" && module.exports){
     return out + "</svg>";
   }
   function renderCharts(items){
-    var cats = varianceByCategory(items, state.thresholds).map(function(c){
+    var cats = varianceByCategory(items, effectiveThresholds(state)).map(function(c){
       return {label:c.category, value:c.value, color:c.value < 0 ? "#6d28a8" : "#c9a227"};
     });
     $("categoryChart").innerHTML = barChartSvg(cats);
-    var bal = shortageSurplus(items, state.thresholds);
+    var bal = shortageSurplus(items, effectiveThresholds(state));
     $("balanceChart").innerHTML = barChartSvg([
       {label:"العجز", value:bal.shortage, color:"#b4233a"},
       {label:"الزيادة", value:bal.surplus, color:"#16794c"}
@@ -1892,7 +2245,7 @@ if (typeof module !== "undefined" && module.exports){
       $("paretoBody").innerHTML = '<tr><td colspan="6">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       $("paretoCheck").textContent = ""; $("accuracyCards").innerHTML = ""; return;
     }
-    var par = rootCausePareto(items, state.thresholds);
+    var par = rootCausePareto(items, effectiveThresholds(state));
     $("paretoBody").innerHTML = par.rows.map(function(r){
       return "<tr><td>" + escHtml(r.reason) + '<div class="pareto-bar" style="width:' +
         Math.max(2, Math.min(100, r.valueSharePct)).toFixed(1) + '%"></div></td>' +
@@ -1903,7 +2256,7 @@ if (typeof module !== "undefined" && module.exports){
     $("paretoCheck").textContent = par.rows.length ?
       "مراجعة سريعة: مجموع عدد الأصناف في الأسباب يساوي عدد الأصناف التي لها فرق، " +
       "والمجموع التراكمي ينتهي عند 100%، والفرق في المراجعة صفر كما يجب." : "";
-    var acc = accuracyByClass(state.items, state.thresholds, todayStr());
+    var acc = accuracyByClass(state.items, effectiveThresholds(state), todayStr());
     $("accuracyCards").innerHTML = ["A","B","C"].map(function(c){
       var o = acc[c];
       return '<div class="insight"><div class="label">دقة فئة ' + c + "، فرقها داخل الحد المسموح</div>" +
@@ -1934,7 +2287,7 @@ if (typeof module !== "undefined" && module.exports){
   }
 
   function renderRecountQueue(){
-    var q = recountQueue(state.items, state.thresholds, todayStr());
+    var q = recountQueue(state.items, effectiveThresholds(state), todayStr());
     if (blindHidden()){
       $("recountQueueNote").textContent = "مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.";
       $("recountQueueBody").innerHTML = '<tr><td colspan="9">مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
@@ -1944,7 +2297,10 @@ if (typeof module !== "undefined" && module.exports){
       "في القائمة " + q.rows.length + " صنفا فرقه أكبر من الحد المسموح: بانتظار إعادة العد " +
       q.counts.pending + "، وبانتظار قرار المعتمد " + q.counts.escalated +
       "، وانتهى بعد إعادة العد " + q.counts.recounted + "، وانتهى نهائيا " + q.counts.resolved +
-      ". الذي ما زال مفتوحا الآن " + q.open + " صنفا." :
+      ". الذي ما زال مفتوحا الآن " + q.open + " صنفا، ومنها " +
+      q.rows.filter(function(r){ return r.overApprovalLimit; }).length +
+      " فوق حد اعتماد القيمة (" + fmt(state.settings.approvalValueLimit) +
+      " جنيه) واعتمادها واقف حتى قرار المعتمد." :
       "لا توجد أصناف فرقها أكبر من الحد المسموح بالحدود الحالية.";
     $("recountQueueBody").innerHTML = q.rows.map(function(r){
       var flagCls = r.state === "escalated" ? "yes" : (r.state === "pending" ? "warn" : "no");
@@ -1953,13 +2309,74 @@ if (typeof module !== "undefined" && module.exports){
       if (r.thirdCountQty !== null) detail.push("كمية العد الثالث " + fmt(r.thirdCountQty));
       if (r.escalationLabel) detail.push("قرار المعتمد: " + r.escalationLabel + (r.escalationBy ? " بواسطة " + r.escalationBy : ""));
       if (r.escalationNote) detail.push(r.escalationNote);
+      if (r.overApprovalLimit) detail.push("فوق حد اعتماد القيمة");
       return "<tr><td>" + r.priority + "</td><td>" + escHtml(r.code) + "</td><td>" + escHtml(r.name) + "</td>" +
         '<td class="num ' + (r.varianceValue < 0 ? "neg" : "surplus") + '">' + fmt(r.varianceValue) + "</td>" +
         '<td class="num">' + fmt(r.variancePct, 1) + "%</td><td>" + escHtml(r.breach || "—") + "</td>" +
-        '<td><span class="flag ' + flagCls + '">' + escHtml(r.stateLabel) + "</span></td>" +
+        '<td><span class="flag ' + flagCls + '">' + escHtml(r.stateLabel) + "</span>" +
+        (r.overApprovalLimit ? ' <span class="flag yes">فوق حد اعتماد القيمة</span>' : "") + "</td>" +
         '<td class="num">' + (r.ageDays === null ? "التاريخ غير مسجل" : fmt(r.ageDays)) + "</td>" +
         "<td>" + escHtml(detail.join("، ") || "لم تسجل إعادة عد بعد") + "</td></tr>";
     }).join("") || '<tr><td colspan="9">لا توجد أصناف في قائمة إعادة العد.</td></tr>';
+  }
+  function renderInvestigation(){
+    var reg = investigationRegister(state.items, effectiveThresholds(state), todayStr(), {
+      classification:$("invClassFilter").value,
+      actionStatus:$("invStatusFilter").value,
+      search:$("invSearch").value});
+    if (blindHidden()){
+      $("investigationNote").textContent = "مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.";
+      $("investigationBody").innerHTML = '<tr><td colspan="13">مخفي الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
+      $("investigationSummaryBody").innerHTML = '<tr><td colspan="3">مخفي الآن.</td></tr>';
+      $("investigationCheck").textContent = ""; $("investigationCards").innerHTML = "";
+      return;
+    }
+    $("investigationNote").textContent = reg.totalRows ?
+      "في السجل " + reg.totalRows + " صنفا له فرق أو تصنيف تحقيق، والمعروض الآن " + reg.rows.length +
+      " صنفا حسب البحث والتصفية. حد اعتماد القيمة الحالي " + fmt(reg.approvalValueLimit) +
+      " جنيه، وهو سياسة داخلية تقدر تعدلها من أعلى الصفحة." :
+      "لا توجد فروق مسجلة بعد، فالسجل فارغ. اكتب الأصناف ونتائج عدها أولا.";
+    $("investigationBody").innerHTML = reg.rows.map(function(r){
+      var flags = [];
+      if (r.overdue) flags.push('<span class="flag yes">إجراء متأخر</span>');
+      if (r.overApprovalLimit) flags.push('<span class="flag yes">فوق حد اعتماد القيمة</span>');
+      if (r.repeat) flags.push('<span class="flag warn">فرق متكرر في ' + r.repeatMonths + ' شهور جرد</span>');
+      if (!r.investigationClass) flags.push('<span class="flag warn">من غير تصنيف</span>');
+      if (r.docsReviewed < r.docsTotal) flags.push('<span class="flag info">مستندات ناقصة</span>');
+      return "<tr><td>" + escHtml(r.code) + "</td><td>" + escHtml(r.name) + "</td><td>" +
+        escHtml([r.location, r.bin].filter(Boolean).join(" / ") || "غير مسجل") + "</td><td>" +
+        escHtml(formatMonthDMY(r.countMonth)) + '</td><td class="num">' + fmt(r.varianceQty) +
+        '</td><td class="num ' + (r.varianceValue < 0 ? "neg" : "surplus") + '">' + fmt(r.varianceValue) +
+        "</td><td>" + escHtml(r.investigationClass || "لسه ما اتصنفش") + '</td><td class="num">' +
+        r.docsReviewed + "/6" + (r.docsList.length ? "<br>" + escHtml(r.docsList.join("، ")) : "") +
+        "</td><td>" + escHtml(r.correctiveAction || "لم يكتب بعد") + "</td><td>" +
+        escHtml(r.actionOwner || "غير مسجل") + "</td><td>" +
+        escHtml(r.actionDueDate ? formatDateDMY(r.actionDueDate) : "غير مسجل") + "</td><td>" +
+        escHtml(r.actionStatus || "لا توجد حالة بعد") + "</td><td>" +
+        (flags.join(" ") || '<span class="flag no">لا تنبيهات</span>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="13">لا توجد أصناف في السجل حسب البحث والتصفية الحالية.</td></tr>';
+    $("investigationSummaryBody").innerHTML = reg.byClass.map(function(b){
+      return "<tr><td>" + escHtml(b.classification) + '</td><td class="num">' + fmt(b.count) +
+        '</td><td class="num ' + (b.value < 0 ? "neg" : "surplus") + '">' + fmt(b.value) + "</td></tr>";
+    }).join("") +
+      '<tr><td><strong>الإجمالي</strong></td><td class="num"><strong>' + fmt(reg.rows.length) +
+      '</strong></td><td class="num"><strong>' + fmt(reg.classificationTotal) + "</strong></td></tr>";
+    $("investigationCheck").textContent = reg.rows.length ?
+      "مراجعة سريعة: مجموع قيمة الفرق حسب التصنيفات يساوي إجمالي قيمة فرق أصناف السجل المعروضة (" +
+      fmt(reg.totalVarianceValue) + " جنيه)، والفرق في المراجعة صفر كما يجب." +
+      (reg.repeatCodes.length ? " أصناف فرقها متكرر: " + reg.repeatCodes.map(function(x){
+        return x.code + " في " + x.months + " شهور جرد"; }).join("، ") + "." : "") : "";
+    var cards = [
+      ["إجراءات تصحيحية مفتوحة", reg.openActions],
+      ["إجراءات تصحيحية متأخرة", reg.overdueActions],
+      ["أصناف من غير تصنيف تحقيق", reg.missingClassification],
+      ["أصناف مستنداتها المراجعة ناقصة عن 6", reg.incompleteDocs],
+      ["أصناف فوق حد اعتماد القيمة", reg.overLimitCount],
+      ["أصناف فرقها متكرر", reg.repeatCodes.length]];
+    $("investigationCards").innerHTML = cards.map(function(c){
+      return '<div class="insight"><div class="label">' + escHtml(c[0]) +
+        '</div><div class="value">' + fmt(c[1]) + "</div></div>";
+    }).join("");
   }
   function currentPlan(){
     return cycleCountPlan(state.items, todayStr(),
@@ -2033,7 +2450,7 @@ if (typeof module !== "undefined" && module.exports){
       $("trendCheck").textContent = "";
       return;
     }
-    var trend = shrinkageTrend(state.items, state.thresholds, todayStr());
+    var trend = shrinkageTrend(state.items, effectiveThresholds(state), todayStr());
     $("trendChart").innerHTML = trendChartSvg(trend.months);
     $("trendBody").innerHTML = trend.months.map(function(m){
       return "<tr><td>" + escHtml(formatMonthDMY(m.month)) + '</td><td class="num">' + m.items +
@@ -2053,7 +2470,7 @@ if (typeof module !== "undefined" && module.exports){
       "والفرق في المراجعة صفر كما يجب." : "";
   }
   function renderJournal(items){
-    var j = journalPreview(items, state.thresholds, state.settings.accounts);
+    var j = journalPreview(items, effectiveThresholds(state), state.settings.accounts);
     if (blindHidden()){
       $("journalBody").innerHTML = '<tr><td colspan="4">مخفية الآن لأن العد من دون رؤية الدفاتر يعمل، اضغط زر إظهار النتائج.</td></tr>';
       $("journalCheck").textContent = "";
@@ -2088,7 +2505,7 @@ if (typeof module !== "undefined" && module.exports){
     refreshCategoryFilter();
     refreshWorkflowSelect();
     var items = filteredItems();
-    var kpis = computeKpis(items, state.thresholds);
+    var kpis = computeKpis(items, effectiveThresholds(state));
     var hidden = blindHidden();
     $("kpiCount").textContent = fmt(kpis.count);
     $("kpiVariance").textContent = hidden ? "مخفي" : fmt(kpis.totalVariance);
@@ -2099,6 +2516,7 @@ if (typeof module !== "undefined" && module.exports){
     if (!hidden) renderCharts(items);
     $("thresholdPct").value = state.thresholds.pct;
     $("thresholdValue").value = state.thresholds.value;
+    $("approvalValueLimit").value = state.settings.approvalValueLimit;
     $("blindToggle").checked = state.settings.blind;
     $("accShortage").value = state.settings.accounts.shortage;
     $("accSurplus").value = state.settings.accounts.surplus;
@@ -2106,7 +2524,7 @@ if (typeof module !== "undefined" && module.exports){
 
     var abcMap = abcClassification(state.items, todayStr());
     var html = items.map(function(it){
-      var r = calcVariance(it, state.thresholds);
+      var r = calcVariance(it, effectiveThresholds(state));
       var cls = r.varianceValue < 0 ? "neg" : (r.varianceValue > 0 ? "surplus" : "");
       var locked = guardItemEditable(state, it) !== "";
       var mask = function(v){ return hidden ? "مخفي" : v; };
@@ -2135,6 +2553,7 @@ if (typeof module !== "undefined" && module.exports){
     renderPareto(items);
     renderAbc(items);
     renderRecountQueue();
+    renderInvestigation();
     renderPlan();
     renderTrend();
     renderJournal(items);
@@ -2166,7 +2585,13 @@ if (typeof module !== "undefined" && module.exports){
       countMonth:$("fCountMonth").value, countDate:$("fCountDate").value,
       counterName:$("fCounter").value, reason:$("fReason").value, reasonNote:$("fReasonNote").value,
       lastMovementDate:$("fLastMovement").value, trigger:$("fTrigger").value,
-      movedDuringCount:$("fMoved").checked
+      movedDuringCount:$("fMoved").checked,
+      investigationClass:$("fInvClass").value,
+      docReceipt:$("fDocReceipt").checked, docIssue:$("fDocIssue").checked,
+      docTransfers:$("fDocTransfers").checked, docReturns:$("fDocReturns").checked,
+      docUnit:$("fDocUnit").checked, docDamage:$("fDocDamage").checked,
+      correctiveAction:$("fCorrectiveAction").value, actionOwner:$("fActionOwner").value,
+      actionDueDate:$("fActionDue").value, actionStatus:$("fActionStatus").value
     });
     var existing = state.items.map(function(i){ return i.code; });
     var errors = validateItem(item, existing, editingCode);
@@ -2210,6 +2635,14 @@ if (typeof module !== "undefined" && module.exports){
       $("fReason").value = it.reason; $("fReasonNote").value = it.reasonNote;
       $("fLastMovement").value = it.lastMovementDate || ""; $("fTrigger").value = it.trigger || "";
       $("fMoved").checked = !!it.movedDuringCount;
+      $("fInvClass").value = it.investigationClass || "";
+      $("fDocReceipt").checked = !!it.docReceipt; $("fDocIssue").checked = !!it.docIssue;
+      $("fDocTransfers").checked = !!it.docTransfers; $("fDocReturns").checked = !!it.docReturns;
+      $("fDocUnit").checked = !!it.docUnit; $("fDocDamage").checked = !!it.docDamage;
+      $("fCorrectiveAction").value = it.correctiveAction || "";
+      $("fActionOwner").value = it.actionOwner || "";
+      $("fActionDue").value = it.actionDueDate || "";
+      $("fActionStatus").value = it.actionStatus || "";
       $("submitBtn").textContent = "حفظ التعديل";
       $("cancelEditBtn").hidden = false;
       $("wfCode").value = it.code;
@@ -2238,6 +2671,15 @@ if (typeof module !== "undefined" && module.exports){
       state.thresholds.value = num($("thresholdValue").value);
       render();
     });
+  });
+  $("approvalValueLimit").addEventListener("input", function(){
+    var v = num($("approvalValueLimit").value);
+    state.settings.approvalValueLimit = v < 0 ? 0 : v;
+    render();
+  });
+  ["invSearch","invClassFilter","invStatusFilter"].forEach(function(id){
+    $(id).addEventListener("input", renderInvestigation);
+    $(id).addEventListener("change", renderInvestigation);
   });
   ["searchInput","categoryFilter","statusFilter","abcFilter","recountOnly"].forEach(function(id){
     $(id).addEventListener("input", render);
@@ -2311,7 +2753,7 @@ if (typeof module !== "undefined" && module.exports){
   });
   $("excelBtn").addEventListener("click", function(){
     var items = filteredItems();
-    var sheets = buildExportSheets(items, state.thresholds, state.settings.accounts,
+    var sheets = buildExportSheets(items, effectiveThresholds(state), state.settings.accounts,
       todayStr(), state.settings);
     download("\uFEFF" + buildExcelXml(sheets, todayStr()),
       "inventory-count-variance-report.xls", "application/vnd.ms-excel;charset=utf-8");

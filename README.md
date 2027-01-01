@@ -1,6 +1,6 @@
 # فروق جرد المخزون، Inventory Count Variance Control
 
-> الإصدار 4 بتاريخ 29/12/2026
+> الإصدار 5 بتاريخ 01/01/2027
 >
 > تطبيق ويب عربي من ملف واحد مع ملف Excel مصاحب، لمقارنة الكمية المكتوبة في الدفاتر
 > بالكمية المعدودة فعليا في المخزن، وحساب فرق الكمية وقيمته بالجنيه ونسبته،
@@ -18,9 +18,9 @@
 | الواجهة | `index.html` ملف واحد، من غير مكتبات ومن غير اتصال بالإنترنت |
 | اللغة والاتجاه | عربي من اليمين لليسار، خطوط لا تقل عن 13px، تصميم يناسب الشاشات من 320 إلى 1440 |
 | الهوية البصرية | بنفسجي عميق مع لمسات ذهبية |
-| ملف Excel المصاحب | يبنى بـ `build_workbook.py`، ثلاث عشرة ورقة عربية من اليمين إلى اليسار، ورقة Home أولا وورقة الشرح أخيرا، وكل تواريخه تواريخ Excel حقيقية بصيغة يوم/شهر/سنة |
+| ملف Excel المصاحب | يبنى بـ `build_workbook.py`، أربع عشرة ورقة عربية من اليمين إلى اليسار، ورقة Home أولا وورقة الشرح أخيرا، وكل تواريخه تواريخ Excel حقيقية بصيغة يوم/شهر/سنة |
 | البيانات | بداية فارغة، و10 أصناف SAMPLE اختيارية في التطبيق و`sample-data.csv` وملف Excel |
-| الحفظ | في متصفحك فقط، مع نقل بيانات الإصدارات الأول والثاني والثالث تلقائيا |
+| الحفظ | في متصفحك فقط، مع نقل بيانات الإصدارات من الأول إلى الرابع تلقائيا |
 
 إجماليات SAMPLE ثابتة كما هي: 10 أصناف، إجمالي قيمة الفرق ‎-4,047 جنيه،
 قيمة العجز ‎-4,342 جنيه، قيمة الزيادة 295 جنيه، أصناف تحتاج إعادة عد 5،
@@ -45,10 +45,47 @@
 - ملف Excel الذي يتم تنزيله من التطبيق أول ورقة فيه اسمها «بيانات الجرد» وفيه كل البيانات
   بعناوين عربية واضحة وتواريخ حقيقية بصيغة يوم/شهر/سنة وأرقام تبقى أرقاما،
   وبعده أوراق الملخص ونتائج الجرد بصف إجمالي وجدول الجرد الدوري وقائمة العد اليومية
-  وأسباب الفروق وخطة الجرد وقائمة إعادة العد والعجز حسب الشهر وحسب ABC وشكل قيد التسوية.
+  وأسباب الفروق وخطة الجرد وقائمة إعادة العد وتحقيق الفروق وملخص تحقيق الفروق
+  والعجز حسب الشهر وحسب ABC وشكل قيد التسوية.
   ويمكنك استيراد الملف الذي نزلته نفسه مرة أخرى كما هو فترجع الأصناف والإجماليات نفسها.
 - ملف CSV الذي يتم تنزيله بالعناوين نفسها العربية والتواريخ بصيغة يوم/شهر/سنة،
   ويستورد مرة أخرى كما هو أيضا.
+
+## مميزات الإصدار 5: تحقيق الفرق والإجراء التصحيحي وحد اعتماد القيمة
+
+- حد اعتماد القيمة حد منفصل عن حد إعادة العد، وقيمته الافتراضية 5,000 جنيه وتقدر تعدلها
+  من أعلى الصفحة أو من خلية B5 في ورقة إدخال ملف Excel. هذا الحد سياسة داخلية عندك في مكان
+  شغلك، وليس قاعدة قانونية. الصنف الذي تتجاوز قيمة فرقه، بالزيادة أو النقص، هذا الحد يظهر
+  بعلامة «فوق حد اعتماد القيمة» في قائمة إعادة العد وقرار المعتمد وفي سجل التحقيق، وسبب تجاوز
+  الحد يوضح الفرق بين حد إعادة العد وحد اعتماد القيمة، ويقف اعتماد الصنف حتى يسجل المعتمد
+  قراره بنفس طريقة قرار المعتمد الحالية: قبول الفرق كما هو أو عد ثالث، مع ملاحظة مكتوبة،
+  والمعتمد غير من قام بالعد ومن قام بإعادة العد. وإذا كان الفرق فوق حد إعادة العد أيضا
+  فإعادة العد تكون أولا ثم قرار المعتمد.
+- لكل صنف حقول تحقيق جديدة في النموذج والحفظ والاستيراد والتصدير: تصنيف تحقيق الفرق
+  (خطأ عد، حركة غير مسجلة، عجز غير مفسر، زيادة غير مفسرة، تلف أو انخفاض قيمة، لسه بيتحقق)،
+  والمستندات التي تمت مراجعتها من ستة (استلام، صرف، تحويلات، مرتجعات، وحدة قياس، تلف)،
+  والإجراء التصحيحي ومسؤوله وتاريخ استحقاقه بصيغة يوم/شهر/سنة وحالته (مفتوح، تم، مش مطلوب).
+  الاستيراد يقبل عناوين هذه الحقول بالعربي والإنجليزي، والنسخة الاحتياطية بالإصدار 5
+  وتقبل النسخ الأقدم، وبيانات الإصدار الرابع تنقل تلقائيا والحقول الجديدة تبدأ فارغة.
+- لوحة «سجل تحقيق الفروق والإجراءات التصحيحية» تعرض التفاصيل أولا: كل صنف له فرق أو له
+  تصنيف مسجل، بالكود والاسم والموقع وشهر الجرد وفرق الكمية وقيمته والتصنيف والمستندات
+  المراجعة من 6 والإجراء ومسؤوله وتاريخ استحقاقه وحالته، مع علامات الإجراء المتأخر
+  وفوق حد اعتماد القيمة والفرق المتكرر. وبعد التفاصيل يأتي ملخص بعدد الأصناف وقيمة الفرق
+  حسب كل تصنيف، ومجموعه يساوي إجمالي قيمة فرق أصناف السجل والفرق في المراجعة صفر،
+  مع عدد الإجراءات المفتوحة والمتأخرة والأصناف من غير تصنيف والمستندات الناقصة.
+  وتقدر تصفي السجل بالتصنيف وحالة الإجراء والبحث، ويطبع مع التقرير.
+- الصنف الذي يظهر فرقه في أكثر من شهر جرد يظهر بعلامة «فرق متكرر» مع عدد الشهور،
+  وفروق كل موقع تعرض لوحدها ولا تخصم من فروق موقع ثان.
+- في بيانات SAMPLE ثلاثة أصناف لها حقول تحقيق للتعلم من غير تغيير أي كمية أو تكلفة:
+  INV-003 لسه بيتحقق وإجراؤه مفتوح ومتأخر عن تاريخ استحقاقه 30/12/2026،
+  وINV-010 تصنيفه تلف أو انخفاض قيمة وإجراؤه تم، وINV-001 تصنيفه حركة غير مسجلة
+  وإجراؤه مفتوح وتاريخ استحقاقه 05/01/2027. وإجماليات SAMPLE كما هي تماما:
+  10 أصناف، قيمة الفرق ‎-4,047 جنيه، العجز ‎-4,342، الزيادة 295، القيمة في الدفاتر 89,330.
+- ملف Excel المصاحب أصبح أربع عشرة ورقة: ورقة «تحقيق الفروق» جديدة فيها التفاصيل أولا
+  ثم ملخص حسب التصنيف بمعادلات حية ومراجعة فرقها صفر وعدد الإجراءات المفتوحة والمتأخرة،
+  وأعمدة التحقيق الجديدة في ورقة الإدخال، وحد اعتماد القيمة في الخلية B5، وعمود
+  «فوق حد اعتماد القيمة؟» في قائمة إعادة العد. أعيد حساب الملف وكانت كل الفحوصات صفرا
+  ومن غير أي أخطاء في المعادلات.
 
 ## مميزات الإصدار 4
 
@@ -126,9 +163,9 @@
 
 ### ملف Excel المصاحب
 
-- ثلاث عشرة ورقة: Home بروابط لكل الأوراق، لوحة المتابعة، إدخال، تقرير، قيد التسوية،
+- أربع عشرة ورقة: Home بروابط لكل الأوراق، لوحة المتابعة، إدخال، تقرير، قيد التسوية،
   جدول الجرد الدوري، قائمة العد اليومية، أسباب الفروق، خطة الجرد الدوري،
-  قائمة إعادة العد، العجز حسب الشهر، فحوصات، شرح في الآخر.
+  قائمة إعادة العد، العجز حسب الشهر، تحقيق الفروق، فحوصات، شرح في الآخر.
   كل ورقة بعد Home فيها رابط رجوع إلى الصفحة الرئيسية.
 - ورقة الإدخال فيها حالة الصنف وسبب الفرق واسم من قام بالعد وكمية إعادة العد
   واسم المعتمد وتاريخ الاعتماد وشهر الجرد والقيمة في الدفاتر وتصنيف ABC،
@@ -215,10 +252,10 @@ inventory-count-variance-control/
 
 ## English summary
 
-**Inventory Count Variance Control v4 dated 29/12/2026** is a single-file Arabic RTL web app
+**Inventory Count Variance Control v5 dated 01/01/2027** is a single-file Arabic RTL web app
 plus a companion Excel workbook. Every date is shown as day/month/year, and the count
 month is written as day 01 of the month, for example 01/12/2026. It starts empty for
-real data, keeps the labelled SAMPLE data optional, migrates v1, v2, and v3 browser
+real data, keeps the labelled SAMPLE data optional, migrates v1 to v4 browser
 data, and imports xlsx, the app's own exported xls report, and CSV with Arabic or
 English headers under many real-world synonyms, with a preview that shows the column
 mapping, the first valid rows, and numbered row errors in plain Arabic. Import accepts
@@ -238,9 +275,19 @@ by class; a recount queue ordered by absolute variance value with aging and an
 approver-decision workflow (accept the variance as it is or a third count, with a
 written note, before approval); and a shortage report by count month and ABC class
 with an SVG chart and zero checks, derived only from recorded items, so SAMPLE shows
-its single month 01/12/2026 with no added history. The workbook has Home first, a guide
-last, and thirteen RTL sheets with real dd/mm/yyyy dates. SAMPLE totals are unchanged:
-total variance -4,047 EGP, shortage -4,342 EGP, surplus 295 EGP, 5 recounts.
+its single month 01/12/2026 with no added history. Version 5 adds a value approval limit
+(default 5,000 EGP, editable, an internal policy setting and not a legal rule) that is
+separate from the recount threshold: an item whose variance value exceeds it is flagged
+in the recount and approver-decision queue and its approval is blocked until the approver,
+who must differ from the counter and the recounter, records a decision. It also adds
+per-item investigation fields (classification, a six-document review checklist, corrective
+action, owner, due date, and status) and a variance investigation register with detail
+first, then a summary by classification with a zero-difference check, open and overdue
+actions, repeat-variance flags across count months, and no netting across locations.
+The workbook has Home first, a guide last, and fourteen RTL sheets with real dd/mm/yyyy
+dates, including a live-formula investigation sheet. SAMPLE totals are unchanged:
+10 items, book value 89,330 EGP, total variance -4,047 EGP, shortage -4,342 EGP,
+surplus 295 EGP, 5 recounts.
 All SAMPLE data is fictional. This is a portfolio and learning project by Ahmed Ezzat
 Ahmed, an accountant working in financial reporting, P&L, and revenue reconciliation
 with Microsoft 365 Excel.
