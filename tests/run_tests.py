@@ -45,8 +45,8 @@ def test_files_and_html():
           "<script src" not in html and "<link" not in html
           and "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
           and "cdn" not in html.lower())
-    check("version banner v4 with day/month/year date",
-          "الإصدار 4 بتاريخ 29/12/2026" in html and "2026-12-29" not in html)
+    check("version banner v5 with day/month/year date",
+          "الإصدار 5 بتاريخ 01/01/2027" in html and "الإصدار 5 بتاريخ 2027-01-01" not in html)
     check("plain Arabic, no old jargon labels",
           all(x not in html for x in ["الوضع الاعمى مفعول", "مصعد", "قرار التصعيد عند",
               "محفز عد اضافي", "افق الخطة", "عبء اسابيع", "قيد العد", "الصيغة YYYY",
@@ -70,8 +70,15 @@ def test_files_and_html():
                   "planWeeks", "planCapacity", "planBody", "planWeeksBody",
                   "recountQueueBody", "trendBody", "trendClassBody", "trendChart",
                   "escalateBtn", "wfEscalationDecision", "wfEscalationNote",
+                  "inventory-count-variance-control-v5",
                   "inventory-count-variance-control-v4",
-                  "inventory-count-variance-control-v3", "printPlanBtn"]:
+                  "inventory-count-variance-control-v3", "printPlanBtn",
+                  "approvalValueLimit", "investigationBody",
+                  "investigationSummaryBody", "invClassFilter", "invStatusFilter",
+                  "invSearch", "fInvClass", "fDocReceipt", "fDocDamage",
+                  "fCorrectiveAction", "fActionOwner", "fActionDue", "fActionStatus",
+                  "سجل تحقيق الفروق والإجراءات التصحيحية", "فوق حد اعتماد القيمة",
+                  "فرق متكرر", "لسه بيتحقق"]:
         check(f"html contains {token}", token in html)
     rows = list(csv.DictReader((ROOT / "sample-data.csv").open(encoding="utf-8")))
     check("sample-data.csv has 10 SAMPLE rows",
@@ -79,7 +86,11 @@ def test_files_and_html():
     check("sample-data.csv Arabic headers and day/month/year dates",
           list(rows[0].keys()) == ["كود الصنف", "اسم الصنف", "الفئة", "الوحدة",
               "الموقع أو المخزن", "الكمية في الدفاتر", "الكمية المعدودة فعليا",
-              "تكلفة الوحدة بالجنيه", "شهر الجرد", "تاريخ العد"]
+              "تكلفة الوحدة بالجنيه", "شهر الجرد", "تاريخ العد",
+              "تصنيف تحقيق الفرق", "راجع مستندات الاستلام", "راجع مستندات الصرف",
+              "راجع التحويلات", "راجع المرتجعات", "راجع وحدة القياس", "راجع التلف",
+              "الإجراء التصحيحي", "مسؤول الإجراء التصحيحي",
+              "تاريخ استحقاق الإجراء التصحيحي", "حالة الإجراء التصحيحي"]
           and rows[0]["شهر الجرد"] == "01/12/2026"
           and rows[0]["تاريخ العد"] == "27/12/2026")
     return html
@@ -156,7 +167,7 @@ assert.strictEqual(app.computeKpis(sample.items, sample.thresholds).totalVarianc
 const migrated = app.migrateState({items: app.SAMPLE_ITEMS, thresholds: {pct: 5, value: 500}});
 assert.strictEqual(migrated.items.length, 10);
 assert.strictEqual(migrated.items[0].status, "pending");
-assert.strictEqual(migrated.version, 4);
+assert.strictEqual(migrated.version, 5);
 
 // import Arabic headers, numbered errors, duplicates, skip bad rows
 let rows = [["كود الصنف","اسم الصنف","الفئة","الكمية الدفترية","الكمية المعدودة","تكلفة الوحدة","شهر الجرد"],
@@ -370,13 +381,13 @@ const xml4 = app.buildExcelXml([
   {name: "قائمة إعادة العد", headers: ["كود الصنف"], rows: [["INV-003"]], totalRow: -1},
   {name: "العجز حسب الشهر", headers: ["شهر الجرد"], rows: [[{excelDate: "2026-12-01"}]], totalRow: -1}], "2026-12-29");
 assert.ok(xml4.includes("خطة الجرد الدوري") && xml4.includes("قائمة إعادة العد") && xml4.includes("العجز حسب الشهر"));
-assert.ok(xml4.includes("29/12/2026") && xml4.includes("dd/mm/yyyy") && xml4.includes("DisplayRightToLeft"));
+assert.ok(xml4.includes("01/01/2027") && xml4.includes("dd/mm/yyyy") && xml4.includes("DisplayRightToLeft"));
 
 // v4: migration from v3 shape + backup/CSV carry new fields
 const v3backup = app.restoreBackup({app: app.APP_ID, version: 3, state: {
   items: [{code: "X", name: "x", bookQty: 1, countedQty: 1, unitCost: 2, countMonth: "2026-12"}],
   settings: {blind: false, revealed: true, dailyCap: 9}}});
-assert.strictEqual(v3backup.version, 4);
+assert.strictEqual(v3backup.version, 5);
 assert.strictEqual(v3backup.settings.planWeeks, 6);
 assert.strictEqual(v3backup.settings.planCapacity, 5);
 assert.strictEqual(v3backup.settings.dailyCap, 9);
@@ -500,6 +511,195 @@ assert.ok(!badText.includes("bookQty") && !badText.includes("countDate"));
 assert.throws(() => app.importPreview([["أ", "ب"], ["1", "2"]], [], {}),
   /الأعمدة المطلوبة غير موجودة/);
 
+
+// v5: SAMPLE investigation fields, totals and book value unchanged
+const sample5 = app.sampleState();
+assert.strictEqual(sample5.version, 5);
+assert.strictEqual(sample5.settings.approvalValueLimit, 5000);
+const k5 = app.computeKpis(sample5.items, app.effectiveThresholds(sample5));
+assert.strictEqual(k5.count, 10);
+assert.strictEqual(k5.totalVariance, -4047);
+assert.strictEqual(k5.shortage, -4342);
+assert.strictEqual(k5.surplus, 295);
+assert.strictEqual(sample5.items.reduce((s, i) => s + i.bookQty * i.unitCost, 0), 89330);
+assert.strictEqual(sample5.items.find(i => i.code === "INV-003").investigationClass, "لسه بيتحقق");
+assert.strictEqual(sample5.items.find(i => i.code === "INV-010").actionStatus, "تم");
+const reg5 = app.investigationRegister(sample5.items, app.effectiveThresholds(sample5), "2027-01-01");
+assert.strictEqual(reg5.rows.length, 9);
+assert.strictEqual(reg5.totalVarianceValue, -4047);
+assert.strictEqual(reg5.check, 0);
+assert.strictEqual(reg5.byClass.reduce((s, b) => s + b.value, 0), -4047);
+assert.strictEqual(reg5.byClass.reduce((s, b) => s + b.count, 0), 9);
+assert.strictEqual(reg5.openActions, 2);
+assert.strictEqual(reg5.overdueActions, 1); // INV-003 open, due 30/12/2026
+assert.strictEqual(reg5.rows.find(r => r.code === "INV-003").overdue, true);
+assert.strictEqual(reg5.rows.find(r => r.code === "INV-001").overdue, false);
+assert.strictEqual(reg5.rows.find(r => r.code === "INV-010").docsReviewed, 4);
+assert.strictEqual(reg5.missingClassification, 6);
+assert.strictEqual(reg5.overLimitCount, 0);
+// register filters
+assert.strictEqual(app.investigationRegister(sample5.items, app.effectiveThresholds(sample5),
+  "2027-01-01", {classification: "لسه بيتحقق"}).rows.length, 1);
+assert.strictEqual(app.investigationRegister(sample5.items, app.effectiveThresholds(sample5),
+  "2027-01-01", {actionStatus: "تم"}).rows[0].code, "INV-010");
+assert.strictEqual(app.investigationRegister(sample5.items, app.effectiveThresholds(sample5),
+  "2027-01-01", {search: "INV-001"}).rows.length, 1);
+assert.strictEqual(app.investigationRegister(sample5.items, app.effectiveThresholds(sample5),
+  "2027-01-01", {classification: "__none"}).rows.length, 6);
+
+// v5: migration v4 -> v5 defaults empty, JSON v5 and older backups accepted
+const v4backup = app.restoreBackup({app: app.APP_ID, version: 4, state: {
+  items: [{code: "X", name: "x", bookQty: 1, countedQty: 1, unitCost: 2, countMonth: "2026-12"}],
+  thresholds: {pct: 5, value: 500}, settings: {blind: false, revealed: true, dailyCap: 9}}});
+assert.strictEqual(v4backup.version, 5);
+assert.strictEqual(v4backup.settings.approvalValueLimit, 5000);
+assert.strictEqual(v4backup.items[0].investigationClass, "");
+assert.strictEqual(v4backup.items[0].docReceipt, false);
+assert.strictEqual(v4backup.items[0].correctiveAction, "");
+assert.strictEqual(v4backup.items[0].actionStatus, "");
+const backup5 = app.makeBackup(sample5);
+assert.strictEqual(backup5.version, 5);
+assert.ok(JSON.stringify(backup5).includes("approvalValueLimit"));
+assert.ok(JSON.stringify(backup5).includes("لسه بيتحقق"));
+assert.strictEqual(app.restoreBackup(JSON.parse(JSON.stringify(backup5))).items.length, 10);
+assert.strictEqual(app.restoreBackup({app: app.APP_ID, version: 1,
+  state: {items: [{code: "Y", name: "y", bookQty: 1, countedQty: 1, unitCost: 1}]}}).version, 5);
+// custom limit survives migration, bad limit falls back to default
+assert.strictEqual(app.migrateState({items: [], settings: {approvalValueLimit: 2500}})
+  .settings.approvalValueLimit, 2500);
+assert.strictEqual(app.migrateState({items: [], settings: {approvalValueLimit: -3}})
+  .settings.approvalValueLimit, 5000);
+
+// v5: value approval limit separate from recount threshold, decision blocks approval
+let st5 = app.emptyState();
+st5.thresholds = {pct: 5, value: 10000}; // recount value threshold high
+st5.items = [app.normalizeItem({code: "BIG", name: "صنف كبير", bookQty: 10000,
+  countedQty: 9940, unitCost: 100, countMonth: "2026-12", counterName: "العداد",
+  reason: "تلف"})]; // variance -6000, pct -0.6: inside recount, over approval limit
+const eff5 = app.effectiveThresholds(st5);
+assert.strictEqual(app.calcVariance(st5.items[0], eff5).overThreshold, false);
+assert.strictEqual(app.isOverApprovalLimit(st5.items[0], eff5), true);
+assert.strictEqual(app.needsApproverDecision(st5.items[0], eff5), true);
+assert.strictEqual(app.recountStateOf(st5.items[0], eff5), "escalated");
+assert.strictEqual(app.breachType(app.calcVariance(st5.items[0], eff5), eff5),
+  "فوق حد اعتماد القيمة");
+const rq5 = app.recountQueue(st5.items, eff5, "2027-01-01");
+assert.strictEqual(rq5.rows.length, 1);
+assert.strictEqual(rq5.rows[0].overApprovalLimit, true);
+assert.strictEqual(app.approveItem(st5, "BIG", "المعتمد", "2027-01-01").ok, false);
+assert.strictEqual(app.escalateRecount(st5, "BIG", "accept_variance", "سبب", "العداد").ok, false);
+assert.strictEqual(app.escalateRecount(st5, "BIG", "accept_variance", "", "المعتمد").ok, false);
+assert.strictEqual(app.escalateRecount(st5, "BIG", "accept_variance",
+  "راجعنا المستندات والفرق مقبول", "المعتمد", "2027-01-01").ok, true);
+assert.strictEqual(app.approveItem(st5, "BIG", "المعتمد", "2027-01-01").ok, true);
+// exactly at the limit is not over it; raising the limit unblocks
+let st5b = app.emptyState();
+st5b.items = [app.normalizeItem({code: "EQ", name: "x", bookQty: 100, countedQty: 50,
+  unitCost: 100, countMonth: "2026-12", counterName: "العداد", reason: "تلف"})];
+assert.strictEqual(app.isOverApprovalLimit(st5b.items[0], app.effectiveThresholds(st5b)), false);
+st5b.settings.approvalValueLimit = 4000;
+assert.strictEqual(app.isOverApprovalLimit(st5b.items[0], app.effectiveThresholds(st5b)), true);
+// over both limits: recount first, then decision, approver differs from recounter
+let st5c = app.emptyState();
+st5c.items = [app.normalizeItem({code: "BOTH", name: "x", bookQty: 1000, countedQty: 900,
+  unitCost: 100, countMonth: "2026-12", counterName: "العداد", reason: "تلف"})];
+assert.strictEqual(app.recountStateOf(st5c.items[0], app.effectiveThresholds(st5c)), "pending");
+assert.strictEqual(app.approveItem(st5c, "BOTH", "المعتمد", "2027-01-01").ok, false);
+assert.strictEqual(app.escalateRecount(st5c, "BOTH", "accept_variance", "سبب", "المعتمد").ok, false);
+assert.strictEqual(app.applyRecount(st5c, "BOTH", 905, "المراجع", "2027-01-01").ok, true);
+assert.strictEqual(app.recountStateOf(st5c.items[0], app.effectiveThresholds(st5c)), "escalated");
+assert.ok(app.breachType(app.calcVariance(st5c.items[0], app.effectiveThresholds(st5c)),
+  app.effectiveThresholds(st5c)).includes("فوق حد اعتماد القيمة"));
+assert.strictEqual(app.escalateRecount(st5c, "BOTH", "accept_variance", "سبب", "المراجع").ok, false);
+assert.strictEqual(app.escalateRecount(st5c, "BOTH", "accept_variance", "سبب موثق", "المعتمد").ok, true);
+assert.strictEqual(app.approveItem(st5c, "BOTH", "المعتمد", "2027-01-01").ok, true);
+// third-count decision before any recount: next count is the extra count
+let st5d = app.emptyState();
+st5d.thresholds = {pct: 5, value: 10000};
+st5d.items = [app.normalizeItem({code: "TC", name: "x", bookQty: 10000, countedQty: 9940,
+  unitCost: 100, countMonth: "2026-12", counterName: "العداد", reason: "تلف"})];
+assert.strictEqual(app.escalateRecount(st5d, "TC", "third_count", "عد إضافي", "المعتمد").ok, true);
+assert.strictEqual(app.approveItem(st5d, "TC", "المعتمد", "2027-01-01").ok, false);
+assert.strictEqual(app.applyRecount(st5d, "TC", 10000, "المراجع", "2027-01-01").ok, true);
+assert.strictEqual(app.calcVariance(st5d.items[0], app.effectiveThresholds(st5d)).varianceValue, 0);
+assert.strictEqual(app.approveItem(st5d, "TC", "المعتمد", "2027-01-01").ok, true);
+
+// v5: overdue logic, repeat variance across months, no netting across locations
+const repeatItems = [
+  app.normalizeItem({code: "R1", name: "x", location: "مخزن أ", bookQty: 10, countedQty: 8,
+    unitCost: 10, countMonth: "2026-11", investigationClass: "عجز غير مفسر",
+    actionStatus: "مفتوح", actionDueDate: "2026-12-01"}),
+  app.normalizeItem({code: "R1", name: "x", location: "مخزن ب", bookQty: 10, countedQty: 12,
+    unitCost: 10, countMonth: "2026-12", investigationClass: "زيادة غير مفسرة",
+    actionStatus: "تم", actionDueDate: "2026-12-01"}),
+  app.normalizeItem({code: "R2", name: "y", location: "مخزن أ", bookQty: 5, countedQty: 5,
+    unitCost: 10, countMonth: "2026-12", investigationClass: "خطأ عد"})];
+const regR = app.investigationRegister(repeatItems, T, "2027-01-01");
+assert.strictEqual(regR.rows.length, 3); // zero variance with a class stays in the register
+assert.strictEqual(regR.repeatCodes.length, 1);
+assert.strictEqual(regR.repeatCodes[0].code, "R1");
+assert.strictEqual(regR.repeatCodes[0].months, 2);
+assert.ok(regR.rows.filter(r => r.code === "R1").every(r => r.repeat && r.repeatMonths === 2));
+assert.strictEqual(regR.rows.find(r => r.location === "مخزن أ").varianceValue, -20);
+assert.strictEqual(regR.rows.find(r => r.location === "مخزن ب").varianceValue, 20);
+assert.strictEqual(regR.check, 0);
+assert.strictEqual(regR.overdueActions, 1); // open + due before today; done is not overdue
+assert.strictEqual(app.investigationRegister(repeatItems, T, "2026-12-01").overdueActions, 0);
+
+// v5: import new headers Arabic and English, numbered errors for bad values
+let prev5 = app.importPreview([
+  ["كود الصنف","اسم الصنف","الكمية في الدفاتر","الكمية المعدودة فعليا","تكلفة الوحدة",
+   "تصنيف تحقيق الفرق","راجع مستندات الاستلام","راجع الصرف","الإجراء التصحيحي",
+   "مسؤول الإجراء","تاريخ استحقاق الإجراء","حالة الإجراء"],
+  ["I1","صنف",10,8,5,"خطأ عد","نعم","لا","تدريب العدادين","أمين المخزن","15/01/2027","مفتوح"],
+  ["I2","صنف ثان",10,8,5,"تصنيف غلط","نعم","لا","","","","مفتوح"]], [], {});
+assert.strictEqual(prev5.accepted.length, 1);
+assert.strictEqual(prev5.accepted[0].investigationClass, "خطأ عد");
+assert.strictEqual(prev5.accepted[0].docReceipt, true);
+assert.strictEqual(prev5.accepted[0].docIssue, false);
+assert.strictEqual(prev5.accepted[0].actionDueDate, "2027-01-15");
+assert.strictEqual(prev5.accepted[0].actionStatus, "مفتوح");
+assert.strictEqual(prev5.rejected.length, 1);
+assert.strictEqual(prev5.rejected[0].row, 3);
+assert.ok(prev5.rejected[0].errors.join(" ").includes("تصنيف تحقيق الفرق"));
+prev5 = app.importPreview([
+  ["code","name","bookQty","countedQty","unitCost","investigationClass","docReceipt",
+   "docDamage","correctiveAction","actionOwner","actionDueDate","actionStatus"],
+  ["I3","item",10,12,5,"unexplained surplus","yes","no","check returns","owner",
+   "2027-02-01","open"]], [], {});
+assert.strictEqual(prev5.accepted.length, 1);
+assert.strictEqual(prev5.accepted[0].investigationClass, "زيادة غير مفسرة");
+assert.strictEqual(prev5.accepted[0].docReceipt, true);
+assert.strictEqual(prev5.accepted[0].actionStatus, "مفتوح");
+assert.strictEqual(prev5.accepted[0].actionDueDate, "2027-02-01");
+// shipped sample-data.csv carries investigation fields and same totals
+const shipped5 = app.parseCsv(fs.readFileSync(process.argv[3], "utf8"));
+assert.strictEqual(shipped5.find(i => i.code === "INV-003").investigationClass, "لسه بيتحقق");
+assert.strictEqual(shipped5.find(i => i.code === "INV-003").actionDueDate, "2026-12-30");
+assert.strictEqual(app.computeKpis(shipped5, T).totalVariance, -4047);
+// CSV and Excel export round-trip preserve investigation fields and totals
+const rt5 = app.parseCsv(app.toCsv(sample5.items));
+assert.strictEqual(rt5.find(i => i.code === "INV-010").investigationClass, "تلف أو انخفاض قيمة");
+assert.strictEqual(rt5.find(i => i.code === "INV-010").docDamage, true);
+assert.strictEqual(rt5.find(i => i.code === "INV-001").actionOwner, "مسؤول المخزن (SAMPLE)");
+assert.strictEqual(app.computeKpis(rt5, T).totalVariance, -4047);
+const sheets5 = app.buildExportSheets(sample5.items, app.effectiveThresholds(sample5),
+  app.DEFAULT_ACCOUNTS, "2027-01-01", sample5.settings);
+const invSheet = sheets5.find(s => s.name === "تحقيق الفروق");
+assert.ok(invSheet && sheets5.find(s => s.name === "ملخص تحقيق الفروق"));
+assert.strictEqual(invSheet.rows[invSheet.totalRow][5], -4047);
+assert.ok(sheets5.find(s => s.name === "ملخص").rows.some(r => r[1] === 5000));
+const xml5 = app.buildExcelXml(sheets5, "2027-01-01");
+assert.ok(xml5.includes("تحقيق الفروق") && xml5.includes("الإصدار 5 بتاريخ 01/01/2027"));
+const back5 = app.importPreview(app.parseSpreadsheetMlRows(xml5), [], {});
+assert.strictEqual(back5.accepted.length, 10);
+assert.strictEqual(back5.rejected.length, 0);
+assert.strictEqual(app.computeKpis(back5.accepted, T).totalVariance, -4047);
+assert.strictEqual(back5.accepted.find(i => i.code === "INV-003").investigationClass, "لسه بيتحقق");
+assert.strictEqual(back5.accepted.find(i => i.code === "INV-003").docUnit, true);
+assert.strictEqual(back5.accepted.find(i => i.code === "INV-001").actionDueDate, "2027-01-05");
+assert.strictEqual(back5.accepted.find(i => i.code === "INV-010").actionStatus, "تم");
+
 console.log("node logic assertions: all passed");
 """
 
@@ -549,7 +749,7 @@ def test_workbook():
         if run.returncode != 0:
             return
         wb = load_workbook(out)
-        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "أسباب الفروق", "خطة الجرد الدوري", "قائمة إعادة العد", "العجز حسب الشهر", "فحوصات", "شرح"]
+        expected = ["Home", "لوحة المتابعة", "إدخال", "تقرير", "قيد التسوية", "جدول الجرد الدوري", "قائمة العد اليومية", "أسباب الفروق", "خطة الجرد الدوري", "قائمة إعادة العد", "العجز حسب الشهر", "تحقيق الفروق", "فحوصات", "شرح"]
         check("workbook sheets", wb.sheetnames == expected, str(wb.sheetnames))
         check("all sheets RTL",
               all(wb[s].sheet_view.rightToLeft for s in expected))
@@ -600,7 +800,7 @@ def test_workbook():
         checks = wb["فحوصات"]
         check("checks zero-difference formulas",
               str(checks["D4"].value) == "=B4-C4"
-              and "SUMPRODUCT(ABS(D4:D15))" in str(checks["D17"].value))
+              and "SUMPRODUCT(ABS(D4:D17))" in str(checks["D19"].value))
         check("entry v3 headers", [entry.cell(row=6, column=c).value for c in (22, 23, 24, 25, 26)]
               == ["مكان الصنف على الرف", "اسم من قام بإعادة العد", "تاريخ آخر حركة",
                   "سبب إضافي لعد الصنف", "حدث صرف أو استلام وقت العد؟"])
@@ -656,6 +856,65 @@ def test_workbook():
               and isinstance(fix["بيانات الجرد"]["J2"].value, _dt2)
               and fix["بيانات الجرد"]["J2"].number_format == "dd/mm/yyyy"
               and fix["بيانات الجرد"]["A5"].value == "الإجمالي")
+        check("approval value limit setting seeded in entry B5",
+              entry["B5"].value == 5000
+              and entry["B5"].fill.fgColor.rgb.endswith("FFF2CC"))
+        check("entry v5 investigation headers",
+              [entry.cell(row=6, column=c).value for c in range(35, 46)]
+              == ["تصنيف تحقيق الفرق", "راجع مستندات الاستلام", "راجع مستندات الصرف",
+                  "راجع التحويلات", "راجع المرتجعات", "راجع وحدة القياس", "راجع التلف",
+                  "الإجراء التصحيحي", "مسؤول الإجراء التصحيحي",
+                  "تاريخ استحقاق الإجراء التصحيحي", "حالة الإجراء التصحيحي"])
+        from datetime import datetime as _dt3
+        check("entry investigation sample values and real due date",
+              entry["AI9"].value == "لسه بيتحقق" and entry["AJ9"].value == "نعم"
+              and isinstance(entry["AR9"].value, _dt3)
+              and entry["AR9"].number_format == "dd/mm/yyyy"
+              and entry["AS16"].value == "تم")
+        inv_sheet = wb["تحقيق الفروق"]
+        check("investigation detail before summary formulas",
+              "COUNTIF" in str(inv_sheet["H4"].value)
+              and "TODAY" in str(inv_sheet["M4"].value)
+              and "$B$5" in str(inv_sheet["N4"].value)
+              and "COUNTIFS" in str(inv_sheet["B37"].value)
+              and "SUMIFS" in str(inv_sheet["C37"].value)
+              and str(inv_sheet["C45"].value) == "=C43-C44"
+              and inv_sheet["A36"].value == "خطأ عد"
+              and inv_sheet["A43"].value == "الإجمالي")
+        check("recount queue over-limit column formula",
+              "$B$5" in str(recount_sheet["M4"].value)
+              and "فوق حد اعتماد القيمة" in str(recount_sheet["F4"].value))
+        # LibreOffice recalc: zero checks and no formula errors anywhere
+        soffice = shutil.which("soffice") or shutil.which("libreoffice")
+        if soffice:
+            lo_dir = Path(tmp) / "lo"
+            lo_dir.mkdir()
+            conv = subprocess.run(
+                [soffice, "--headless", "--calc", "--convert-to", "xlsx",
+                 "--outdir", str(lo_dir), str(out)],
+                capture_output=True, text=True, timeout=180)
+            check("LibreOffice recalc conversion runs", conv.returncode == 0,
+                  conv.stderr[-300:])
+            if conv.returncode == 0:
+                recalc = load_workbook(lo_dir / out.name, data_only=True)
+                formula_errors = [
+                    f"{ws.title}!{c.coordinate}={c.value}"
+                    for ws in recalc.worksheets for row in ws.iter_rows() for c in row
+                    if isinstance(c.value, str) and c.value.startswith("#")]
+                check("LibreOffice recalc has no formula errors",
+                      not formula_errors, ", ".join(formula_errors[:5]))
+                lo_checks = recalc["فحوصات"]
+                check("LibreOffice recalc checks all zero",
+                      all(abs((lo_checks.cell(row=r, column=4).value or 0)) < 0.01
+                          for r in range(4, 18))
+                      and "صفر" in str(lo_checks["D19"].value))
+                lo_inv = recalc["تحقيق الفروق"]
+                check("LibreOffice investigation totals",
+                      lo_inv["B43"].value == 9 and lo_inv["C43"].value == -4047
+                      and lo_inv["C45"].value == 0 and lo_inv["B46"].value == 2
+                      and lo_inv["B47"].value == 1)
+        else:
+            print("[SKIP] LibreOffice not available — recalc checks skipped")
         # Recompute SAMPLE totals in Python and compare with expected values.
         items = [(entry.cell(row=r, column=6).value,
                   entry.cell(row=r, column=7).value,
